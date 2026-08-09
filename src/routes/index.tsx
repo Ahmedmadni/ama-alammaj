@@ -19,12 +19,14 @@ import {
   CTASection,
   Footer,
 } from "@/components/masar/closing";
+import { listPublicProjects } from "@/lib/projects.functions";
 
 const title = "مسار | حلول أعمال ونمو متكاملة للشركات الناشئة والمنشآت";
 const description =
   "مسار منصة سعودية تجمع التنظيم والتقنية والتصميم والتسويق ودعم التشغيل لمساعدة مشروعك على الانطلاق والنمو في مكان واحد.";
 
 export const Route = createFileRoute("/")({
+  loader: () => listPublicProjects(),
   head: () => ({
     meta: [
       { title },
@@ -36,16 +38,26 @@ export const Route = createFileRoute("/")({
     ],
   }),
   component: Index,
+  errorComponent: () => (
+    <div className="grid min-h-screen place-items-center px-4 text-center text-navy">
+      تعذّر تحميل الصفحة، حاول التحديث.
+    </div>
+  ),
+  notFoundComponent: () => (
+    <div className="grid min-h-screen place-items-center px-4 text-navy">الصفحة غير موجودة</div>
+  ),
 });
 
 function Index() {
+  const projects = Route.useLoaderData();
+
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
       <main>
         <Hero />
         <TrustStrip />
-        <PortfolioShowcase />
+        <PortfolioShowcase projects={projects} />
         <ChallengesTicker />
         <Solutions />
         <GrowthJourney />
@@ -54,7 +66,7 @@ function Index() {
         <ProjectStages />
         <SystemsCarousel />
         <StatsBar />
-        <CaseStudies />
+        <CaseStudies projects={projects} />
         <PartnerMarquee />
         <Assessment />
         <CTASection />

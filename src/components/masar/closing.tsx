@@ -3,7 +3,7 @@ import { motion, useInView } from "motion/react";
 import { Link } from "@tanstack/react-router";
 import ctaImage from "@/assets/cta-professional.jpg";
 import { stats, assessmentQuestions, footerColumns, legalNote } from "@/data/site";
-import { featuredProjects } from "@/data/projects";
+import type { Project } from "@/data/projects";
 import { SectionHeader, Reveal } from "./section";
 import { Logo } from "./navigation";
 import { BrowserFrame } from "./portfolio";
@@ -75,7 +75,8 @@ export function PartnerMarquee() {
   );
 }
 
-export function CaseStudies() {
+export function CaseStudies({ projects }: { projects: Project[] }) {
+  const featured = projects.filter((p) => p.featured);
   return (
     <section className="py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -86,7 +87,7 @@ export function CaseStudies() {
           align="start"
         />
         <div className="mt-10 grid gap-6 lg:grid-cols-3">
-          {featuredProjects.slice(0, 3).map((p, i) => (
+          {featured.slice(0, 3).map((p, i) => (
             <Reveal key={p.id} delay={i * 0.06}>
               <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-hairline bg-background p-3 shadow-soft">
                 <BrowserFrame project={p} />

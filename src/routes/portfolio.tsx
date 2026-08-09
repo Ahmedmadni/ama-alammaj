@@ -4,7 +4,8 @@ import { Navigation } from "@/components/masar/navigation";
 import { Footer } from "@/components/masar/closing";
 import { ProjectCard } from "@/components/masar/portfolio";
 import { Reveal } from "@/components/masar/section";
-import { projects, projectCategories } from "@/data/projects";
+import { sortProjects } from "@/data/projects";
+import { listPublicProjects } from "@/lib/projects.functions";
 import { cn } from "@/lib/utils";
 
 const title = "أعمالنا | مسار — مواقع ومنصات ومتاجر رقمية";
@@ -12,6 +13,7 @@ const description =
   "استعرض المشاريع الرقمية والمنصات والمتاجر التي عملنا على تصميمها وتطويرها في مسار.";
 
 export const Route = createFileRoute("/portfolio")({
+  loader: () => listPublicProjects(),
   head: () => ({
     meta: [
       { title },
@@ -23,13 +25,21 @@ export const Route = createFileRoute("/portfolio")({
     ],
   }),
   component: PortfolioPage,
+  errorComponent: () => (
+    <div className="grid min-h-screen place-items-center px-4 text-navy">
+      تعذّر تحميل الأعمال، حاول التحديث.
+    </div>
+  ),
+  notFoundComponent: () => (
+    <div className="grid min-h-screen place-items-center px-4 text-navy">الصفحة غير موجودة</div>
+  ),
 });
 
 function PortfolioPage() {
+  const projects = Route.useLoaderData();
   const [filter, setFilter] = useState<string>("الكل");
-  const list = projects
-    .filter((p) => filter === "الكل" || p.category === filter)
-    .sort((a, b) => Number(b.featured) - Number(a.featured) || a.order - b.order);
+  const categories = Array.from(new Set(projects.map((p) => p.category)));
+  const list = sortProjects(projects.filter((p) => filter === "الكل" || p.category === filter));
 
   return (
     <div className="min-h-screen bg-background">
@@ -52,7 +62,7 @@ function PortfolioPage() {
         <section className="py-12 lg:py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-2">
-              {["الكل", ...projectCategories].map((c) => (
+              {["الكل", ...categories].map((c) => (
                 <button
                   key={c}
                   type="button"
