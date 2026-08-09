@@ -11,9 +11,8 @@ import {
   ProjectStages,
   SystemsCarousel,
 } from "@/components/masar/sections";
-import { StatsBar, PartnerMarquee, CTASection, Footer } from "@/components/masar/closing";
+import { StatsBar, CTASection, Footer } from "@/components/masar/closing";
 import { Testimonials } from "@/components/masar/testimonials";
-import { ServiceRequestForm } from "@/components/masar/service-request";
 import { listPublicProjects } from "@/lib/projects.functions";
 import { solutions } from "@/data/site";
 
@@ -93,9 +92,7 @@ function Index() {
         <ProjectStages />
         <SystemsCarousel />
         <StatsBar />
-        <PartnerMarquee />
         <Testimonials />
-        <ServiceRequestForm />
         <CTASection />
       </main>
       <Footer />
