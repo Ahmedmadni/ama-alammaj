@@ -1,5 +1,9 @@
 import solutionDigital from "@/assets/solution-digital.jpg";
 import solutionMarketing from "@/assets/solution-marketing.jpg";
+import solutionStartups from "@/assets/solution-startups.jpg";
+import solutionOps from "@/assets/solution-ops.jpg";
+import solutionSystems from "@/assets/solution-systems.jpg";
+import solutionTeams from "@/assets/solution-teams.jpg";
 
 export const nav = [
   { label: "الرئيسية", to: "/" as const },
@@ -37,7 +41,7 @@ export const solutions = [
     title: "حلول الشركات الناشئة",
     desc: "بناء أساس منظم للانطلاق: الهوية، الحضور الرقمي، وترتيب الخطوات الأولى.",
     icon: "rocket",
-    image: null,
+    image: solutionStartups,
   },
   {
     id: "digital",
@@ -58,21 +62,21 @@ export const solutions = [
     title: "دعم التنظيم والتشغيل",
     desc: "ترتيب العمليات اليومية وتوثيق المسارات لتقليل التشتت.",
     icon: "settings",
-    image: null,
+    image: solutionOps,
   },
   {
     id: "systems",
     title: "البرامج والأنظمة",
     desc: "ترشيح الأدوات المناسبة والتدريب عليها قبل الاستثمار فيها.",
     icon: "layers",
-    image: null,
+    image: solutionSystems,
   },
   {
     id: "teams",
     title: "الكفاءات والفرق",
     desc: "تنسيق الاحتياج من الكفاءات وربطه بمتطلبات المرحلة.",
     icon: "users",
-    image: null,
+    image: solutionTeams,
   },
 ];
 

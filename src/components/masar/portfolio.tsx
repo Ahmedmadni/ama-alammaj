@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import { Link } from "@tanstack/react-router";
 import { useHorizontalCarousel } from "@/hooks/use-horizontal-carousel";
-import { projects, type Project } from "@/data/projects";
+import { sortProjects, type Project } from "@/data/projects";
 import { SectionHeader, CarouselArrows } from "./section";
 import { cn } from "@/lib/utils";
 
@@ -105,9 +105,9 @@ export function ProjectCard({ project, size = "lg" }: { project: Project; size?:
   );
 }
 
-export function PortfolioShowcase() {
+export function PortfolioShowcase({ projects }: { projects: Project[] }) {
   const c = useHorizontalCarousel({ autoPlay: true, interval: 6000 });
-  const ordered = [...projects].sort((a, b) => Number(b.featured) - Number(a.featured) || a.order - b.order);
+  const ordered = sortProjects(projects);
 
   return (
     <section id="work" className="py-20 lg:py-28">
