@@ -2,11 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "motion/react";
 import { Link } from "@tanstack/react-router";
 import ctaImage from "@/assets/cta-professional.jpg";
-import { stats, assessmentQuestions, footerColumns, legalNote } from "@/data/site";
-import type { Project } from "@/data/projects";
+import { stats, footerColumns, legalNote } from "@/data/site";
 import { SectionHeader, Reveal } from "./section";
 import { Logo } from "./navigation";
-import { BrowserFrame } from "./portfolio";
 import { cn } from "@/lib/utils";
 
 function Counter({ value }: { value: number }) {
@@ -70,153 +68,6 @@ export function PartnerMarquee() {
             </span>
           ))}
         </motion.div>
-      </div>
-    </section>
-  );
-}
-
-export function CaseStudies({ projects }: { projects: Project[] }) {
-  const featured = projects.filter((p) => p.featured);
-  return (
-    <section className="py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <SectionHeader
-          eyebrow="قصص"
-          title="قصص من أعمالنا"
-          subtitle="لمحة عن سياق بعض المشاريع التي عملنا عليها."
-          align="start"
-        />
-        <div className="mt-10 grid gap-6 lg:grid-cols-3">
-          {featured.slice(0, 3).map((p, i) => (
-            <Reveal key={p.id} delay={i * 0.06}>
-              <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-hairline bg-background p-3 shadow-soft">
-                <BrowserFrame project={p} />
-                <div className="flex flex-1 flex-col gap-3 p-4">
-                  <span className="text-xs font-semibold text-primary">{p.category}</span>
-                  <h3 className="text-lg font-bold text-navy">{p.title}</h3>
-                  <dl className="space-y-2 text-sm">
-                    <div>
-                      <dt className="font-semibold text-navy">الاحتياج</dt>
-                      <dd className="text-muted-foreground">حضور رقمي واضح يعبّر عن المشروع.</dd>
-                    </div>
-                    <div>
-                      <dt className="font-semibold text-navy">ما قدّمناه</dt>
-                      <dd className="text-muted-foreground">{p.description}</dd>
-                    </div>
-                  </dl>
-                  <a
-                    href={p.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-auto pt-3 text-sm font-semibold text-primary"
-                  >
-                    زيارة الموقع ↖
-                  </a>
-                </div>
-              </article>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function Assessment() {
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [done, setDone] = useState(false);
-  const total = assessmentQuestions.length;
-  const answered = Object.keys(answers).length;
-
-  const recommendations = () => {
-    const r: string[] = [];
-    if (answers["brand"] !== "نعم") r.push("ابدأ ببناء الهوية");
-    if (answers["ops"] !== "أنظمة منظمة") r.push("تحتاج إلى تنظيم العمليات");
-    if (answers["web"] !== "نعم") r.push("تحتاج إلى تطوير حضورك الرقمي");
-    if (answers["marketing"] !== "نعم") r.push("تحتاج إلى خطة تسويقية");
-    if (answers["systems"] !== "نعم") r.push("قد تستفيد من تقييم الأنظمة المستخدمة");
-    return r.length ? r : ["أساسك جيد — ركّز على القياس والتوسع المدروس"];
-  };
-
-  return (
-    <section id="assessment" className="bg-mist py-20 lg:py-28">
-      <div className="mx-auto max-w-4xl px-4 sm:px-6">
-        <SectionHeader
-          eyebrow="أداة تفاعلية"
-          title="مقياس جاهزية المشروع"
-          subtitle="أجب عن أسئلة سريعة لتحصل على صورة أولية عن أولوياتك."
-        />
-
-        <div className="mt-10 rounded-3xl border border-hairline bg-background p-6 shadow-soft sm:p-8">
-          <div className="mb-6 h-1.5 w-full overflow-hidden rounded-full bg-mist">
-            <motion.div
-              className="h-full rounded-full bg-primary"
-              animate={{ width: `${(answered / total) * 100}%` }}
-              transition={{ duration: 0.4 }}
-            />
-          </div>
-
-          <div className="space-y-6">
-            {assessmentQuestions.map((q) => (
-              <fieldset key={q.id}>
-                <legend className="text-sm font-bold text-navy">{q.q}</legend>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {q.options.map((o) => (
-                    <button
-                      key={o}
-                      type="button"
-                      onClick={() => setAnswers((a) => ({ ...a, [q.id]: o }))}
-                      className={cn(
-                        "rounded-full border px-4 py-2 text-sm transition-colors",
-                        answers[q.id] === o
-                          ? "border-primary bg-sky font-semibold text-primary"
-                          : "border-hairline text-navy/75 hover:border-primary hover:text-primary",
-                      )}
-                    >
-                      {o}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setDone(true)}
-            disabled={answered < total}
-            className="mt-8 w-full rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-secondary disabled:opacity-40 sm:w-auto"
-          >
-            اعرض النتيجة
-          </button>
-
-          {done && (
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mt-8 rounded-2xl border border-hairline bg-sky p-6"
-            >
-              <h3 className="text-base font-bold text-navy">ملخص جاهزيتك</h3>
-              <ul className="mt-3 space-y-2">
-                {recommendations().map((r) => (
-                  <li key={r} className="flex items-center gap-2 text-sm text-navy/85">
-                    <span className="h-1.5 w-1.5 rounded-full bg-growth" aria-hidden />
-                    {r}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-                هذه النتائج إرشادية عامة وليست استشارة مالية أو قانونية أو مهنية.
-              </p>
-              <a
-                href="#cta"
-                className="mt-5 inline-flex rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground"
-              >
-                اطلب مناقشة النتائج
-              </a>
-            </motion.div>
-          )}
-        </div>
       </div>
     </section>
   );
