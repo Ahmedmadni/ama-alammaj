@@ -151,8 +151,10 @@ export function ProjectCard({
 
 /** قسم موحّد: أعمالنا + قصص من أعمالنا في كاروسيل واحد مع زر عرض الكل. */
 export function PortfolioShowcase({ projects }: { projects: Project[] }) {
-  const c = useHorizontalCarousel({ autoPlay: true, interval: 2800 });
+  const c = useHorizontalCarousel({ autoPlay: true, interval: 2800, loop: true });
   const ordered = useMemo(() => shuffleDaily(projects), [projects]);
+  const looped = useMemo(() => [...ordered, ...ordered], [ordered]);
+
 
   return (
     <section id="work" aria-labelledby="work-title" className="py-20 lg:py-28">
