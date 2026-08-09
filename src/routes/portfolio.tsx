@@ -36,9 +36,9 @@ export const Route = createFileRoute("/portfolio")({
 });
 
 function PortfolioPage() {
-  const projects = Route.useLoaderData();
+  const projects = Route.useLoaderData() as Project[];
   const [filter, setFilter] = useState<string>("الكل");
-  const categories = Array.from(new Set(projects.map((p) => p.category)));
+  const categories: string[] = Array.from(new Set(projects.map((p) => p.category)));
   const list = sortProjects(projects.filter((p) => filter === "الكل" || p.category === filter));
 
   return (
