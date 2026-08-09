@@ -66,7 +66,7 @@ export function Solutions() {
             {s.image && (
               <img
                 src={s.image}
-                alt=""
+                alt={`${s.title} — ${s.desc}`}
                 loading="lazy"
                 width={800}
                 height={600}
