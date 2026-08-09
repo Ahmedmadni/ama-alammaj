@@ -196,16 +196,17 @@ export function PortfolioShowcase({ projects }: { projects: Project[] }) {
           c.dragging ? "cursor-grabbing" : "cursor-grab",
         )}
       >
-        <div className="hidden shrink-0 lg:block lg:w-[max(0px,calc((100vw-80rem)/2))]" aria-hidden />
-        {ordered.map((p) => (
+        {looped.map((p, i) => (
           <div
-            key={p.id}
+            key={`${p.id}-${i}`}
             data-slide
+            aria-hidden={i >= ordered.length}
             className="w-[85vw] shrink-0 snap-start sm:w-[70vw] lg:w-[44rem]"
           >
             <ProjectCard project={p} withStory />
           </div>
         ))}
+
       </div>
 
       <div className="mx-auto mt-8 flex max-w-7xl justify-center px-4 sm:px-6 sm:hidden">
