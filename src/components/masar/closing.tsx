@@ -129,11 +129,11 @@ export function Assessment() {
 
   const recommendations = () => {
     const r: string[] = [];
-    if (answers.brand !== "نعم") r.push("ابدأ ببناء الهوية");
-    if (answers.ops !== "أنظمة منظمة") r.push("تحتاج إلى تنظيم العمليات");
-    if (answers.web !== "نعم") r.push("تحتاج إلى تطوير حضورك الرقمي");
-    if (answers.marketing !== "نعم") r.push("تحتاج إلى خطة تسويقية");
-    if (answers.systems !== "نعم") r.push("قد تستفيد من تقييم الأنظمة المستخدمة");
+    if (answers["brand"] !== "نعم") r.push("ابدأ ببناء الهوية");
+    if (answers["ops"] !== "أنظمة منظمة") r.push("تحتاج إلى تنظيم العمليات");
+    if (answers["web"] !== "نعم") r.push("تحتاج إلى تطوير حضورك الرقمي");
+    if (answers["marketing"] !== "نعم") r.push("تحتاج إلى خطة تسويقية");
+    if (answers["systems"] !== "نعم") r.push("قد تستفيد من تقييم الأنظمة المستخدمة");
     return r.length ? r : ["أساسك جيد — ركّز على القياس والتوسع المدروس"];
   };
 
