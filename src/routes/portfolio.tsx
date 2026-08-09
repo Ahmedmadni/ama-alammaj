@@ -4,7 +4,7 @@ import { Navigation } from "@/components/masar/navigation";
 import { Footer } from "@/components/masar/closing";
 import { ProjectCard } from "@/components/masar/portfolio";
 import { Reveal } from "@/components/masar/section";
-import { sortProjects } from "@/data/projects";
+import { sortProjects, type Project } from "@/data/projects";
 import { listPublicProjects } from "@/lib/projects.functions";
 import { cn } from "@/lib/utils";
 
