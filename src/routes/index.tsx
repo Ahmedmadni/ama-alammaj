@@ -11,16 +11,11 @@ import {
   ProjectStages,
   SystemsCarousel,
 } from "@/components/masar/sections";
-import {
-  StatsBar,
-  PartnerMarquee,
-  CaseStudies,
-  Assessment,
-  CTASection,
-  Footer,
-} from "@/components/masar/closing";
+import { StatsBar, PartnerMarquee, CTASection, Footer } from "@/components/masar/closing";
+import { Testimonials } from "@/components/masar/testimonials";
 import { ServiceRequestForm } from "@/components/masar/service-request";
 import { listPublicProjects } from "@/lib/projects.functions";
+import { solutions } from "@/data/site";
 
 const title = "مسار | حلول أعمال ونمو متكاملة للشركات الناشئة والمنشآت";
 const description =
@@ -32,10 +27,41 @@ export const Route = createFileRoute("/")({
     meta: [
       { title },
       { name: "description", content: description },
+      {
+        name: "keywords",
+        content:
+          "حلول أعمال، تصميم مواقع، متاجر إلكترونية، تسويق رقمي، أنظمة إدارية، شركات ناشئة، السعودية",
+      },
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "/" },
+      { property: "og:locale", content: "ar_SA" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: title },
+      { name: "twitter:description", content: description },
+    ],
+    links: [{ rel: "canonical", href: "/" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "ProfessionalService",
+          name: "مسار",
+          description,
+          areaServed: "SA",
+          url: "/",
+          hasOfferCatalog: {
+            "@type": "OfferCatalog",
+            name: "حلول مسار",
+            itemListElement: solutions.map((s) => ({
+              "@type": "Offer",
+              itemOffered: { "@type": "Service", name: s.title, description: s.desc },
+            })),
+          },
+        }),
+      },
     ],
   }),
   component: Index,
@@ -67,9 +93,8 @@ function Index() {
         <ProjectStages />
         <SystemsCarousel />
         <StatsBar />
-        <CaseStudies projects={projects} />
         <PartnerMarquee />
-        <Assessment />
+        <Testimonials />
         <ServiceRequestForm />
         <CTASection />
       </main>
