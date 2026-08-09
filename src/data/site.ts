@@ -4,6 +4,12 @@ import solutionStartups from "@/assets/solution-startups.jpg";
 import solutionOps from "@/assets/solution-ops.jpg";
 import solutionSystems from "@/assets/solution-systems.jpg";
 import solutionTeams from "@/assets/solution-teams.jpg";
+import systemAccounting from "@/assets/systems/accounting.jpg";
+import systemHr from "@/assets/systems/hr.jpg";
+import systemCrm from "@/assets/systems/crm.jpg";
+import systemMarketing from "@/assets/systems/marketing-tools.jpg";
+import systemProjects from "@/assets/systems/projects.jpg";
+import systemEcommerce from "@/assets/systems/ecommerce.jpg";
 
 export const nav = [
   { label: "الرئيسية", to: "/" as const },
@@ -148,12 +154,65 @@ export const projectStages = [
 ];
 
 export const systems = [
-  { title: "برامج المحاسبة وإدارة الأعمال", desc: "ترشيح الأدوات والتدريب على استخدامها." },
-  { title: "أنظمة الموارد البشرية", desc: "تنظيم بيانات الفريق والإجراءات اليومية." },
-  { title: "أنظمة إدارة العملاء", desc: "متابعة العملاء والفرص بشكل منظم." },
-  { title: "أدوات التسويق", desc: "إدارة الحملات والمحتوى والقياس." },
-  { title: "أنظمة إدارة المشاريع", desc: "توزيع المهام ومتابعة التنفيذ." },
-  { title: "حلول التجارة الإلكترونية", desc: "بناء وإدارة تجربة البيع الرقمية." },
+  {
+    title: "برامج المحاسبة وإدارة الأعمال",
+    desc: "ترشيح الأدوات والتدريب على استخدامها.",
+    image: systemAccounting,
+    alt: "لوحة برنامج محاسبة على حاسب محمول",
+  },
+  {
+    title: "أنظمة الموارد البشرية",
+    desc: "تنظيم بيانات الفريق والإجراءات اليومية.",
+    image: systemHr,
+    alt: "رجال أعمال سعوديون يراجعون نظام موارد بشرية",
+  },
+  {
+    title: "أنظمة إدارة العملاء",
+    desc: "متابعة العملاء والفرص بشكل منظم.",
+    image: systemCrm,
+    alt: "شاشة نظام إدارة علاقات العملاء في مكتب حديث",
+  },
+  {
+    title: "أدوات التسويق",
+    desc: "إدارة الحملات والمحتوى والقياس.",
+    image: systemMarketing,
+    alt: "تقارير تسويقية على جهاز لوحي وحاسب محمول",
+  },
+  {
+    title: "أنظمة إدارة المشاريع",
+    desc: "توزيع المهام ومتابعة التنفيذ.",
+    image: systemProjects,
+    alt: "رجال أعمال سعوديون أمام لوحة مهام مشاريع",
+  },
+  {
+    title: "حلول التجارة الإلكترونية",
+    desc: "بناء وإدارة تجربة البيع الرقمية.",
+    image: systemEcommerce,
+    alt: "متجر إلكتروني معروض على حاسب محمول",
+  },
+];
+
+export const contact = {
+  whatsapp: "966500000000",
+  email: "info@masar.sa",
+  phoneDisplay: "+966 50 000 0000",
+};
+
+export const serviceOptions = [
+  "حلول الشركات الناشئة",
+  "الحلول الرقمية (موقع/متجر)",
+  "حلول التسويق والنمو",
+  "دعم التنظيم والتشغيل",
+  "البرامج والأنظمة",
+  "الكفاءات والفرق",
+];
+
+export const budgetOptions = [
+  "أقل من 10,000 ر.س",
+  "10,000 – 30,000 ر.س",
+  "30,000 – 70,000 ر.س",
+  "أكثر من 70,000 ر.س",
+  "غير محدد",
 ];
 
 export const stats = [
