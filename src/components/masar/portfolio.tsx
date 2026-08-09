@@ -1,7 +1,8 @@
+import { useMemo } from "react";
 import { motion } from "motion/react";
 import { Link } from "@tanstack/react-router";
 import { useHorizontalCarousel } from "@/hooks/use-horizontal-carousel";
-import { sortProjects, type Project } from "@/data/projects";
+import type { Project } from "@/data/projects";
 import { SectionHeader, CarouselArrows } from "./section";
 import { cn } from "@/lib/utils";
 
@@ -11,6 +12,22 @@ function hostOf(url: string) {
   } catch {
     return url;
   }
+}
+
+/** ترتيب عشوائي ثابت خلال اليوم (يتطابق بين الخادم والمتصفح لتفادي اختلاف الترطيب). */
+function shuffleDaily<T extends { id: string }>(items: T[]): T[] {
+  const day = Math.floor(Date.now() / 86_400_000);
+  let seed = day * 2654435761;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  };
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [arr[i], arr[j]] = [arr[j]!, arr[i]!];
+  }
+  return arr;
 }
 
 export function BrowserFrame({
@@ -46,7 +63,7 @@ export function BrowserFrame({
         {project.previewImage ? (
           <img
             src={project.previewImage}
-            alt={`معاينة موقع ${project.title}`}
+            alt={`لقطة من ${project.title} — ${project.category} من تنفيذ مسار`}
             loading="lazy"
             width={1440}
             height={900}
@@ -68,11 +85,21 @@ export function BrowserFrame({
   );
 }
 
-export function ProjectCard({ project, size = "lg" }: { project: Project; size?: "lg" | "sm" }) {
+export function ProjectCard({
+  project,
+  size = "lg",
+  withStory = false,
+}: {
+  project: Project;
+  size?: "lg" | "sm";
+  withStory?: boolean;
+}) {
   return (
     <motion.article
       whileHover={{ y: -6 }}
       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+      itemScope
+      itemType="https://schema.org/CreativeWork"
       className="group flex h-full flex-col overflow-hidden rounded-3xl border border-hairline bg-background p-3 shadow-soft transition-shadow hover:shadow-lift sm:p-4"
     >
       <BrowserFrame project={project} />
@@ -81,21 +108,38 @@ export function ProjectCard({ project, size = "lg" }: { project: Project; size?:
           {project.category}
         </span>
         <h3
-          className={cn(
-            "font-bold text-navy",
-            size === "lg" ? "text-xl sm:text-2xl" : "text-lg",
-          )}
+          itemProp="name"
+          className={cn("font-bold text-navy", size === "lg" ? "text-xl sm:text-2xl" : "text-lg")}
         >
           {project.title}
         </h3>
-        <p className="text-sm leading-relaxed text-muted-foreground">{project.description}</p>
+        <p itemProp="description" className="text-sm leading-relaxed text-muted-foreground">
+          {project.description}
+        </p>
+
+        {withStory && (
+          <dl className="mt-3 grid gap-3 rounded-2xl bg-mist p-4 text-sm sm:grid-cols-2">
+            <div>
+              <dt className="font-semibold text-navy">الاحتياج</dt>
+              <dd className="mt-1 text-muted-foreground">
+                حضور رقمي واضح يعبّر عن المشروع ويسهّل الوصول للعميل.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-navy">ما قدّمناه</dt>
+              <dd className="mt-1 text-muted-foreground">{project.description}</dd>
+            </div>
+          </dl>
+        )}
+
         <a
           href={project.url}
           target="_blank"
           rel="noopener noreferrer"
+          itemProp="url"
           className="mt-auto inline-flex w-fit items-center gap-2 pt-4 text-sm font-semibold text-primary"
         >
-          زيارة الموقع
+          <span>زيارة موقع {project.title}</span>
           <span className="transition-transform duration-300 group-hover:-translate-x-1" aria-hidden>
             ↖
           </span>
@@ -105,17 +149,18 @@ export function ProjectCard({ project, size = "lg" }: { project: Project; size?:
   );
 }
 
+/** قسم موحّد: أعمالنا + قصص من أعمالنا في كاروسيل واحد مع زر عرض الكل. */
 export function PortfolioShowcase({ projects }: { projects: Project[] }) {
   const c = useHorizontalCarousel({ autoPlay: true, interval: 2800 });
-  const ordered = sortProjects(projects);
+  const ordered = useMemo(() => shuffleDaily(projects), [projects]);
 
   return (
-    <section id="work" className="py-20 lg:py-28">
+    <section id="work" aria-labelledby="work-title" className="py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SectionHeader
           eyebrow="أعمالنا"
-          title="نماذج من أعمالنا"
-          subtitle="استكشف بعضًا من المشاريع الرقمية والمنصات والمتاجر التي عملنا على تصميمها وتطويرها."
+          title="أعمالنا وقصص من مشاريعنا"
+          subtitle="مواقع ومتاجر ومنصات صمّمناها وطوّرناها — مع لمحة عن احتياج كل مشروع وما قدّمناه فيه."
           align="start"
           action={
             <div className="flex items-center gap-3">
@@ -123,7 +168,7 @@ export function PortfolioShowcase({ projects }: { projects: Project[] }) {
                 to="/portfolio"
                 className="hidden rounded-full border border-hairline px-5 py-2.5 text-sm font-semibold text-navy transition-colors hover:border-primary hover:text-primary sm:inline-flex"
               >
-                استعرض جميع أعمالنا
+                عرض كافة الأعمال
               </Link>
               <CarouselArrows
                 onPrev={c.prev}
@@ -156,7 +201,7 @@ export function PortfolioShowcase({ projects }: { projects: Project[] }) {
             data-slide
             className="w-[85vw] shrink-0 snap-start sm:w-[70vw] lg:w-[44rem]"
           >
-            <ProjectCard project={p} />
+            <ProjectCard project={p} withStory />
           </div>
         ))}
       </div>
@@ -166,7 +211,7 @@ export function PortfolioShowcase({ projects }: { projects: Project[] }) {
           to="/portfolio"
           className="rounded-full border border-hairline px-6 py-3 text-sm font-semibold text-navy"
         >
-          استعرض جميع أعمالنا
+          عرض كافة الأعمال
         </Link>
       </div>
     </section>
