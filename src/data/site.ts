@@ -21,7 +21,7 @@ export const navAnchors = [
   { label: "الحلول", href: "/#solutions" },
   { label: "مراحل النمو", href: "/#journey" },
   { label: "البرامج والأنظمة", href: "/#systems" },
-  { label: "المعرفة", href: "/#assessment" },
+  { label: "آراء العملاء", href: "/#testimonials" },
   { label: "طلب خدمة", href: "/#request" },
 ];
 

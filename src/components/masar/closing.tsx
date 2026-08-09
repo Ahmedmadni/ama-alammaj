@@ -97,7 +97,7 @@ export function CTASection() {
                 المناسبة.
               </p>
               <a
-                href="#assessment"
+                href="#request"
                 className="mt-8 inline-flex rounded-full bg-primary-foreground px-7 py-3.5 text-sm font-bold text-navy transition-transform hover:-translate-y-0.5"
               >
                 احجز جلسة تعريفية
