@@ -1,47 +1,52 @@
 import { motion } from "motion/react";
-import heroTeam from "@/assets/hero-team.jpg";
+import heroWide from "@/assets/hero-wide.jpg";
 import { trustStrip } from "@/data/site";
 
-const floatingCards = [
-  { label: "فكرة", top: "6%", side: "start", delay: 0 },
-  { label: "هوية", top: "26%", side: "end", delay: 0.6 },
-  { label: "موقع", top: "46%", side: "start", delay: 1.2 },
-  { label: "نظام", top: "62%", side: "end", delay: 0.3 },
-  { label: "تسويق", top: "80%", side: "start", delay: 0.9 },
-  { label: "نمو", top: "92%", side: "end", delay: 1.5 },
-];
+const chips = ["فكرة", "هوية", "موقع", "نظام", "تسويق", "نمو"];
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden pt-28 pb-16 lg:pt-36 lg:pb-24">
-      <div className="mesh-blue pointer-events-none absolute inset-0" aria-hidden />
+    <section className="relative isolate min-h-[92vh] w-full overflow-hidden">
+      <img
+        src={heroWide}
+        alt="رجال أعمال سعوديون يعملون معًا على حاسب محمول في مكتب حديث بالرياض"
+        width={1920}
+        height={1088}
+        className="absolute inset-0 -z-20 h-full w-full object-cover object-[30%_center]"
+      />
       <div
-        className="pointer-events-none absolute -start-24 top-24 h-72 w-72 rounded-full bg-sky blur-3xl"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(270deg,oklch(0.303_0.087_255.9/0.96)_0%,oklch(0.303_0.087_255.9/0.88)_38%,oklch(0.303_0.087_255.9/0.45)_65%,transparent_100%)]"
         aria-hidden
       />
-      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
+      <div
+        className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-[linear-gradient(180deg,transparent,oklch(0.303_0.087_255.9/0.6))]"
+        aria-hidden
+      />
+
+      <div className="relative mx-auto flex min-h-[92vh] max-w-7xl flex-col justify-center px-4 pt-32 pb-16 sm:px-6 lg:pt-40 lg:pb-24">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 26 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="max-w-2xl"
         >
-          <span className="inline-flex items-center gap-2 rounded-full border border-hairline bg-background/70 px-4 py-1.5 text-xs font-semibold text-primary backdrop-blur">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold text-navy-foreground backdrop-blur">
             <span className="h-1.5 w-1.5 rounded-full bg-growth" aria-hidden />
             منصة سعودية لحلول الأعمال والنمو
           </span>
 
-          <h1 className="mt-6 text-3xl font-extrabold leading-[1.25] tracking-tight text-navy sm:text-4xl lg:text-[3.4rem] lg:leading-[1.2]">
+          <h1 className="mt-6 text-4xl font-extrabold leading-[1.22] tracking-tight text-navy-foreground sm:text-5xl lg:text-[4rem] lg:leading-[1.15]">
             كل ما يحتاجه مشروعك
             <br />
-            <span className="text-primary">للانطلاق والنمو…</span>
+            <span className="text-sky">للانطلاق والنمو…</span>
             <br />
             في مكان واحد
           </h1>
 
-          <p className="mt-6 max-w-xl text-base leading-loose text-muted-foreground sm:text-lg">
-            نساعد الشركات الناشئة والمنشآت الصغيرة على بناء أساس منظم، وصناعة حضور احترافي، واختيار
-            الحلول المناسبة، وتطوير أعمالها من خلال منظومة متكاملة تجمع بين التنظيم والتقنية
-            والتصميم والتسويق ودعم التشغيل.
+          <p className="mt-6 max-w-xl text-base leading-loose text-navy-foreground/80 sm:text-lg">
+            نساعد الشركات الناشئة والمنشآت الصغيرة على بناء أساس منظم، وصناعة حضور احترافي،
+            واختيار الحلول المناسبة، وتطوير أعمالها من خلال منظومة متكاملة تجمع بين التنظيم
+            والتقنية والتصميم والتسويق ودعم التشغيل.
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
@@ -53,60 +58,31 @@ export function Hero() {
             </a>
             <a
               href="#solutions"
-              className="rounded-full border border-hairline bg-background px-7 py-3.5 text-sm font-semibold text-navy transition-all hover:border-primary hover:text-primary"
+              className="rounded-full border border-white/35 bg-white/10 px-7 py-3.5 text-sm font-semibold text-navy-foreground backdrop-blur transition-all hover:bg-white/20"
             >
               استكشف الحلول
             </a>
           </div>
-        </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-          className="relative mx-auto w-full max-w-lg"
-        >
-          <div
-            className="absolute -inset-6 -z-10 rounded-[3rem] bg-sky/70 blur-2xl"
-            aria-hidden
-          />
-          <svg
-            viewBox="0 0 400 400"
-            className="pointer-events-none absolute -end-8 -top-8 -z-10 h-40 w-40 text-primary/10"
-            aria-hidden
-          >
-            <path
-              fill="currentColor"
-              d="M200 0l40 120 120-40-80 100 80 100-120-40-40 120-40-120-120 40 80-100L40 80l120 40z"
-            />
-          </svg>
-
-          <div className="overflow-hidden rounded-[2rem] border border-hairline bg-background shadow-lift">
-            <img
-              src={heroTeam}
-              alt="رجل أعمال سعودي وسيدة أعمال سعودية يعملان معًا على حاسب محمول في مكتب حديث بالرياض"
-              width={1200}
-              height={1408}
-              className="h-[420px] w-full object-cover object-top sm:h-[520px]"
-            />
+          <div className="mt-10 flex flex-wrap gap-2">
+            {chips.map((c, i) => (
+              <motion.span
+                key={c}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.4 + i * 0.07 }}
+                className="rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold text-navy-foreground backdrop-blur"
+              >
+                {c}
+              </motion.span>
+            ))}
           </div>
-
-          {floatingCards.map((c) => (
-            <motion.span
-              key={c.label}
-              className="absolute hidden rounded-2xl border border-hairline bg-background/90 px-4 py-2 text-xs font-semibold text-navy shadow-soft backdrop-blur lg:block"
-              style={{ top: c.top, [c.side === "start" ? "insetInlineStart" : "insetInlineEnd"]: "-8%" }}
-              animate={{ y: [0, -9, 0] }}
-              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: c.delay }}
-            >
-              {c.label}
-            </motion.span>
-          ))}
         </motion.div>
       </div>
     </section>
   );
 }
+
 
 export function TrustStrip() {
   return (
