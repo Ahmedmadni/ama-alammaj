@@ -15,7 +15,7 @@ export function Hero() {
         className="absolute inset-0 -z-20 h-full w-full object-cover object-[30%_center]"
       />
       <div
-        className="absolute inset-0 -z-10 bg-[linear-gradient(270deg,oklch(0.303_0.087_255.9/0.96)_0%,oklch(0.303_0.087_255.9/0.88)_38%,oklch(0.303_0.087_255.9/0.45)_65%,transparent_100%)]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(270deg,oklch(0.303_0.087_255.9/0.94)_0%,oklch(0.303_0.087_255.9/0.8)_38%,oklch(0.303_0.087_255.9/0.3)_68%,transparent_100%)]"
         aria-hidden
       />
       <div
