@@ -23,7 +23,7 @@ function Icon({ name }: { name: string }) {
 }
 
 export function Solutions() {
-  const c = useHorizontalCarousel({ autoPlay: true, interval: 3800 });
+  const c = useHorizontalCarousel({ autoPlay: true, interval: 1900 });
   return (
     <section id="solutions" className="py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -318,7 +318,7 @@ export function ProjectStages() {
 }
 
 export function SystemsCarousel() {
-  const c = useHorizontalCarousel({ autoPlay: true, interval: 4500 });
+  const c = useHorizontalCarousel({ autoPlay: true, interval: 2200 });
   return (
     <section id="systems" className="bg-mist py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -353,22 +353,23 @@ export function SystemsCarousel() {
             key={s.title}
             data-slide
             whileHover={{ y: -5 }}
-            className="w-[76vw] shrink-0 snap-start overflow-hidden rounded-3xl border border-hairline bg-background p-5 shadow-soft sm:w-[21rem]"
+            className="w-[76vw] shrink-0 snap-start overflow-hidden rounded-3xl border border-hairline bg-background shadow-soft sm:w-[21rem]"
           >
-            <div className="mb-5 rounded-2xl border border-hairline bg-mist p-4" aria-hidden>
-              <div className="space-y-2">
-                <div className="h-2 w-1/3 rounded-full bg-primary/40" />
-                <div className="flex gap-2">
-                  <div className="h-14 w-1/3 rounded-lg bg-sky" />
-                  <div className="h-14 flex-1 rounded-lg bg-background" />
-                </div>
-                <div className="h-2 w-2/3 rounded-full bg-hairline" />
-                <div className="h-2 w-1/2 rounded-full bg-hairline" />
-              </div>
+            <img
+              src={s.image}
+              alt={s.alt}
+              loading="lazy"
+              width={800}
+              height={600}
+              className="h-40 w-full object-cover"
+            />
+            <div className="p-5">
+              <span className="text-xs font-semibold text-primary">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <h3 className="mt-1 text-base font-bold text-navy">{s.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
             </div>
-            <span className="text-xs font-semibold text-primary">{String(i + 1).padStart(2, "0")}</span>
-            <h3 className="mt-1 text-base font-bold text-navy">{s.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
           </motion.article>
         ))}
       </div>
