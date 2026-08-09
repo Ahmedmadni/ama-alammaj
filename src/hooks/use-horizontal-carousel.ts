@@ -4,6 +4,8 @@ type Options = {
   autoPlay?: boolean;
   interval?: number;
   wheel?: boolean;
+  /** تكرار لا نهائي: يتطلب مضاعفة العناصر (نسختان متطابقتان) داخل الحاوية. */
+  loop?: boolean;
 };
 
 /**
@@ -15,6 +17,7 @@ export function useHorizontalCarousel({
   autoPlay = false,
   interval = 2200,
   wheel = true,
+  loop = false,
 }: Options = {}) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [paused, setPaused] = useState(false);
@@ -37,9 +40,9 @@ export function useHorizontalCarousel({
     // في RTL يكون scrollLeft سالبًا أو تنازليًا حسب المتصفح
     const max = el.scrollWidth - el.clientWidth;
     const pos = Math.abs(el.scrollLeft);
-    setAtStart(pos < 8);
-    setAtEnd(pos > max - 8);
-  }, []);
+    setAtStart(!loop && pos < 8);
+    setAtEnd(!loop && pos > max - 8);
+  }, [loop]);
 
   const scrollByDir = useCallback(
     (dir: 1 | -1) => {
@@ -66,11 +69,31 @@ export function useHorizontalCarousel({
       if (!el) return;
       const max = el.scrollWidth - el.clientWidth;
       const pos = Math.abs(el.scrollLeft);
-      if (pos > max - 8) el.scrollTo({ left: 0, behavior: "smooth" });
+      if (!loop && pos > max - 8) el.scrollTo({ left: 0, behavior: "smooth" });
       else el.scrollBy({ left: step() * (isRtl(el) ? -1 : 1), behavior: "smooth" });
     }, interval);
     return () => clearInterval(id);
-  }, [autoPlay, paused, dragging, interval, step]);
+  }, [autoPlay, paused, dragging, interval, step, loop]);
+
+  // لفّ لا نهائي: القفز الصامت إلى النسخة الأولى عند تجاوز المنتصف
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !loop) return;
+    const onScroll = () => {
+      const half = el.scrollWidth / 2;
+      if (half < 1) return;
+      const pos = Math.abs(el.scrollLeft);
+      const rtl = el.scrollLeft < 0;
+      if (pos >= half) {
+        const prev = el.style.scrollBehavior;
+        el.style.scrollBehavior = "auto";
+        el.scrollLeft = rtl ? el.scrollLeft + half : el.scrollLeft - half;
+        el.style.scrollBehavior = prev;
+      }
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => el.removeEventListener("scroll", onScroll);
+  }, [loop]);
 
   // سحب بالفأرة
   useEffect(() => {
@@ -120,14 +143,14 @@ export function useHorizontalCarousel({
       const max = el.scrollWidth - el.clientWidth;
       const pos = Math.abs(el.scrollLeft);
       const goingNext = dy > 0;
-      if ((goingNext && pos > max - 4) || (!goingNext && pos < 4)) return;
+      if (!loop && ((goingNext && pos > max - 4) || (!goingNext && pos < 4))) return;
       e.preventDefault();
       el.scrollLeft += dy * (isRtl(el) ? -1 : 1);
       pauseTemporarily();
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
-  }, [wheel, pauseTemporarily]);
+  }, [wheel, pauseTemporarily, loop]);
 
   // حواف + لوحة مفاتيح
   useEffect(() => {

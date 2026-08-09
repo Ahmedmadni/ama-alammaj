@@ -151,8 +151,10 @@ export function ProjectCard({
 
 /** قسم موحّد: أعمالنا + قصص من أعمالنا في كاروسيل واحد مع زر عرض الكل. */
 export function PortfolioShowcase({ projects }: { projects: Project[] }) {
-  const c = useHorizontalCarousel({ autoPlay: true, interval: 2800 });
+  const c = useHorizontalCarousel({ autoPlay: true, interval: 2800, loop: true });
   const ordered = useMemo(() => shuffleDaily(projects), [projects]);
+  const looped = useMemo(() => [...ordered, ...ordered], [ordered]);
+
 
   return (
     <section id="work" aria-labelledby="work-title" className="py-20 lg:py-28">
@@ -194,16 +196,17 @@ export function PortfolioShowcase({ projects }: { projects: Project[] }) {
           c.dragging ? "cursor-grabbing" : "cursor-grab",
         )}
       >
-        <div className="hidden shrink-0 lg:block lg:w-[max(0px,calc((100vw-80rem)/2))]" aria-hidden />
-        {ordered.map((p) => (
+        {looped.map((p, i) => (
           <div
-            key={p.id}
+            key={`${p.id}-${i}`}
             data-slide
+            aria-hidden={i >= ordered.length}
             className="w-[85vw] shrink-0 snap-start sm:w-[70vw] lg:w-[44rem]"
           >
             <ProjectCard project={p} withStory />
           </div>
         ))}
+
       </div>
 
       <div className="mx-auto mt-8 flex max-w-7xl justify-center px-4 sm:px-6 sm:hidden">
