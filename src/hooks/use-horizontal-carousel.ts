@@ -13,7 +13,7 @@ type Options = {
  */
 export function useHorizontalCarousel({
   autoPlay = false,
-  interval = 4200,
+  interval = 2200,
   wheel = true,
 }: Options = {}) {
   const ref = useRef<HTMLDivElement | null>(null);

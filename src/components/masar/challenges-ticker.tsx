@@ -23,7 +23,7 @@ export function ChallengesTicker() {
         <motion.div
           className="flex w-max gap-3 group-hover:[animation-play-state:paused]"
           animate={{ x: ["0%", "-50%"] }}
-          transition={{ duration: 34, repeat: Infinity, ease: "linear" }}
+          transition={{ duration: 16, repeat: Infinity, ease: "linear" }}
           whileHover={{ transition: { duration: 0 } }}
         >
           {items.map((t, i) => (

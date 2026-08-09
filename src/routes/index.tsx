@@ -19,6 +19,7 @@ import {
   CTASection,
   Footer,
 } from "@/components/masar/closing";
+import { ServiceRequestForm } from "@/components/masar/service-request";
 import { listPublicProjects } from "@/lib/projects.functions";
 
 const title = "مسار | حلول أعمال ونمو متكاملة للشركات الناشئة والمنشآت";
@@ -69,6 +70,7 @@ function Index() {
         <CaseStudies projects={projects} />
         <PartnerMarquee />
         <Assessment />
+        <ServiceRequestForm />
         <CTASection />
       </main>
       <Footer />

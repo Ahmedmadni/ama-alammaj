@@ -106,7 +106,7 @@ export function ProjectCard({ project, size = "lg" }: { project: Project; size?:
 }
 
 export function PortfolioShowcase({ projects }: { projects: Project[] }) {
-  const c = useHorizontalCarousel({ autoPlay: true, interval: 6000 });
+  const c = useHorizontalCarousel({ autoPlay: true, interval: 2800 });
   const ordered = sortProjects(projects);
 
   return (
