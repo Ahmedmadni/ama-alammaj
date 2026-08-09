@@ -1,0 +1,169 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+
+type Options = {
+  autoPlay?: boolean;
+  interval?: number;
+  wheel?: boolean;
+};
+
+/**
+ * كاروسيل أفقي واحد يُعاد استخدامه في كل الأقسام:
+ * سحب بالفأرة، لمس، أسهم، عجلة الفأرة، snap، تشغيل تلقائي،
+ * إيقاف عند التحويم أو التفاعل، لوحة مفاتيح، ودعم كامل لـ RTL.
+ */
+export function useHorizontalCarousel({
+  autoPlay = false,
+  interval = 4200,
+  wheel = true,
+}: Options = {}) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [paused, setPaused] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [atStart, setAtStart] = useState(true);
+  const [atEnd, setAtEnd] = useState(false);
+  const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const step = useCallback(() => {
+    const el = ref.current;
+    if (!el) return 320;
+    const first = el.querySelector<HTMLElement>("[data-slide]");
+    const gap = parseFloat(getComputedStyle(el).columnGap || "24") || 24;
+    return first ? first.offsetWidth + gap : el.clientWidth * 0.8;
+  }, []);
+
+  const updateEdges = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    // في RTL يكون scrollLeft سالبًا أو تنازليًا حسب المتصفح
+    const max = el.scrollWidth - el.clientWidth;
+    const pos = Math.abs(el.scrollLeft);
+    setAtStart(pos < 8);
+    setAtEnd(pos > max - 8);
+  }, []);
+
+  const scrollByDir = useCallback(
+    (dir: 1 | -1) => {
+      const el = ref.current;
+      if (!el) return;
+      // dir=1 يعني "التالي" (يسار في RTL)
+      el.scrollBy({ left: dir * step() * (isRtl(el) ? -1 : 1), behavior: "smooth" });
+      pauseTemporarily();
+    },
+    [step], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+
+  const pauseTemporarily = useCallback(() => {
+    setPaused(true);
+    if (resumeTimer.current) clearTimeout(resumeTimer.current);
+    resumeTimer.current = setTimeout(() => setPaused(false), 5000);
+  }, []);
+
+  // تشغيل تلقائي هادئ
+  useEffect(() => {
+    if (!autoPlay || paused || dragging) return;
+    const id = setInterval(() => {
+      const el = ref.current;
+      if (!el) return;
+      const max = el.scrollWidth - el.clientWidth;
+      const pos = Math.abs(el.scrollLeft);
+      if (pos > max - 8) el.scrollTo({ left: 0, behavior: "smooth" });
+      else el.scrollBy({ left: step() * (isRtl(el) ? -1 : 1), behavior: "smooth" });
+    }, interval);
+    return () => clearInterval(id);
+  }, [autoPlay, paused, dragging, interval, step]);
+
+  // سحب بالفأرة
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let startX = 0;
+    let startScroll = 0;
+    let active = false;
+
+    const down = (e: PointerEvent) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      active = true;
+      startX = e.clientX;
+      startScroll = el.scrollLeft;
+      setDragging(true);
+    };
+    const move = (e: PointerEvent) => {
+      if (!active) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 4) el.scrollLeft = startScroll - dx;
+    };
+    const up = () => {
+      if (!active) return;
+      active = false;
+      setDragging(false);
+      pauseTemporarily();
+    };
+
+    el.addEventListener("pointerdown", down);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    return () => {
+      el.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+    };
+  }, [pauseTemporarily]);
+
+  // عجلة الفأرة الأفقية
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !wheel) return;
+    const onWheel = (e: WheelEvent) => {
+      const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 100 : 1);
+      const dx = e.deltaX;
+      if (Math.abs(dy) <= Math.abs(dx)) return;
+      const max = el.scrollWidth - el.clientWidth;
+      const pos = Math.abs(el.scrollLeft);
+      const goingNext = dy > 0;
+      if ((goingNext && pos > max - 4) || (!goingNext && pos < 4)) return;
+      e.preventDefault();
+      el.scrollLeft += dy * (isRtl(el) ? -1 : 1);
+      pauseTemporarily();
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [wheel, pauseTemporarily]);
+
+  // حواف + لوحة مفاتيح
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    updateEdges();
+    el.addEventListener("scroll", updateEdges, { passive: true });
+    return () => el.removeEventListener("scroll", updateEdges);
+  }, [updateEdges]);
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      scrollByDir(1);
+    }
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      scrollByDir(-1);
+    }
+  };
+
+  return {
+    ref,
+    next: () => scrollByDir(1),
+    prev: () => scrollByDir(-1),
+    atStart,
+    atEnd,
+    dragging,
+    onKeyDown,
+    hoverProps: {
+      onMouseEnter: () => setPaused(true),
+      onMouseLeave: () => setPaused(false),
+    },
+  };
+}
+
+function isRtl(el: HTMLElement) {
+  return getComputedStyle(el).direction === "rtl";
+}
