@@ -22,9 +22,9 @@ const empty: FormState = {
   phone: "",
   email: "",
   company: "",
-  service: serviceOptions[0],
-  stage: projectStages[0].title,
-  budget: budgetOptions[0],
+  service: serviceOptions[0] ?? "",
+  stage: projectStages[0]?.title ?? "",
+  budget: budgetOptions[0] ?? "",
   message: "",
 };
 
