@@ -3,9 +3,7 @@ import { motion, useInView } from "motion/react";
 import { Link } from "@tanstack/react-router";
 import ctaImage from "@/assets/cta-professional.jpg";
 import { stats, footerColumns, legalNote } from "@/data/site";
-import { SectionHeader, Reveal } from "./section";
 import { Logo } from "./navigation";
-import { cn } from "@/lib/utils";
 
 function Counter({ value }: { value: number }) {
   const ref = useRef<HTMLSpanElement>(null);
