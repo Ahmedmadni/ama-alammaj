@@ -22,7 +22,7 @@ export const navAnchors = [
   { label: "مراحل النمو", href: "/#journey" },
   { label: "البرامج والأنظمة", href: "/#systems" },
   { label: "المعرفة", href: "/#assessment" },
-  { label: "تواصل معنا", href: "/#cta" },
+  { label: "طلب خدمة", href: "/#request" },
 ];
 
 export const trustStrip = [
