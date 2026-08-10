@@ -87,7 +87,7 @@ function SolutionPage() {
               <div className="h-full rounded-3xl border border-hairline bg-background p-7 shadow-soft">
                 <h2 className="text-xl font-bold text-navy">ماذا يشمل الحل؟</h2>
                 <ul className="mt-5 space-y-3">
-                  {s.includes.map((x) => (
+                  {s.includes.map((x: string) => (
                     <li key={x} className="flex items-start gap-3 text-sm text-navy/80">
                       <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden />
                       {x}
@@ -100,7 +100,7 @@ function SolutionPage() {
               <div className="h-full rounded-3xl border border-navy bg-navy p-7 text-primary-foreground shadow-lift">
                 <h2 className="text-xl font-bold">النتائج المتوقعة</h2>
                 <ul className="mt-5 space-y-3">
-                  {s.outcomes.map((x) => (
+                  {s.outcomes.map((x: string) => (
                     <li
                       key={x}
                       className="flex items-start gap-3 text-sm text-primary-foreground/80"
