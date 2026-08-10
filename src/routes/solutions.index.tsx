@@ -1,0 +1,67 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { Navigation } from "@/components/masar/navigation";
+import { Footer, CTASection } from "@/components/masar/closing";
+import { SolutionCard } from "@/components/masar/sections";
+import { solutions } from "@/data/site";
+
+const title = "الحلول | مسار — حلول أعمال ونمو متكاملة";
+const description =
+  "استعرض حلول مسار: الشركات الناشئة، الحلول الرقمية، التسويق والنمو، التنظيم والتشغيل، البرامج والأنظمة، والكفاءات والفرق.";
+
+export const Route = createFileRoute("/solutions/")({
+  head: () => ({
+    meta: [
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: SolutionsPage,
+  errorComponent: () => (
+    <div className="grid min-h-screen place-items-center px-4 text-navy">
+      تعذّر تحميل الصفحة، حاول التحديث.
+    </div>
+  ),
+  notFoundComponent: () => (
+    <div className="grid min-h-screen place-items-center px-4 text-navy">الصفحة غير موجودة</div>
+  ),
+});
+
+function SolutionsPage() {
+  return (
+    <div className="min-h-screen bg-background">
+      <Navigation />
+      <main>
+        <section className="mesh-blue border-b border-hairline pb-14 pt-32 lg:pb-20 lg:pt-40">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            <span className="inline-flex rounded-full bg-sky px-3 py-1 text-xs font-semibold text-primary">
+              الحلول
+            </span>
+            <h1 className="mt-4 max-w-2xl text-3xl font-extrabold leading-tight text-navy sm:text-4xl lg:text-5xl">
+              حلول مترابطة تغطي رحلة مشروعك كاملة
+            </h1>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
+              كل حل له صفحة مستقلة توضح ما يشمله والنتائج المتوقعة منه.
+            </p>
+          </div>
+        </section>
+
+        <section className="py-14 lg:py-20">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {solutions.map((s, i) => (
+                <SolutionCard key={s.id} s={s} index={i} />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <CTASection />
+      </main>
+      <Footer />
+    </div>
+  );
+}
