@@ -68,31 +68,18 @@ export function Navigation() {
             >
               الرئيسية
             </Link>
-            {navAnchors.slice(0, 2).map((l) => (
-              <a
-                key={l.href}
-                href={l.href}
+            {navAnchors.map((l) => (
+              <Link
+                key={l.to}
+                to={l.to}
+                activeProps={{ className: "text-primary" }}
                 className="text-sm font-medium text-navy/80 transition-colors hover:text-primary"
               >
                 {l.label}
-              </a>
-            ))}
-            <Link
-              to="/portfolio"
-              className="text-sm font-medium text-navy/80 transition-colors hover:text-primary"
-            >
-              قصص النجاح
-            </Link>
-            {navAnchors.slice(2).map((l) => (
-              <a
-                key={l.href}
-                href={l.href}
-                className="text-sm font-medium text-navy/80 transition-colors hover:text-primary"
-              >
-                {l.label}
-              </a>
+              </Link>
             ))}
           </nav>
+
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
