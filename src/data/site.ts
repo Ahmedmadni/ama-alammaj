@@ -17,12 +17,13 @@ export const nav = [
 ];
 
 export const navAnchors = [
-  { label: "الحلول", href: "/solutions" },
-  { label: "أعمالنا", href: "/portfolio" },
-  { label: "لماذا مسار", href: "/why-us" },
-  { label: "البرامج والأنظمة", href: "/systems" },
-  { label: "طلب خدمة", href: "/request" },
+  { label: "الحلول", to: "/solutions" as const },
+  { label: "أعمالنا", to: "/portfolio" as const },
+  { label: "لماذا مسار", to: "/why-us" as const },
+  { label: "البرامج والأنظمة", to: "/systems" as const },
+  { label: "طلب خدمة", to: "/request" as const },
 ];
+
 
 export const trustStrip = [
   { title: "حلول متكاملة", desc: "منظومة واحدة بدل تعدد الجهات" },
