@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { Link } from "@tanstack/react-router";
 import { useHorizontalCarousel } from "@/hooks/use-horizontal-carousel";
 import { solutions, growthStages, whyUs, processSteps, projectStages, systems } from "@/data/site";
 import { SectionHeader, CarouselArrows, Reveal } from "./section";
 import { cn } from "@/lib/utils";
+
 
 const icons: Record<string, string> = {
   rocket: "M5 19l3-1 8-8a3 3 0 10-4-4l-8 8-1 3 2 2z",
