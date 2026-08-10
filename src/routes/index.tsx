@@ -1,20 +1,12 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Navigation } from "@/components/masar/navigation";
-import { Hero, TrustStrip } from "@/components/masar/hero";
-import { PortfolioShowcase } from "@/components/masar/portfolio";
+import { Hero } from "@/components/masar/hero";
 import { ChallengesTicker } from "@/components/masar/challenges-ticker";
-import {
-  Solutions,
-  GrowthJourney,
-  WhyUsGrid,
-  ProcessTimeline,
-  ProjectStages,
-  SystemsCarousel,
-} from "@/components/masar/sections";
+import { Solutions } from "@/components/masar/sections";
 import { StatsBar, CTASection, Footer } from "@/components/masar/closing";
-import { Testimonials } from "@/components/masar/testimonials";
-import { listPublicProjects } from "@/lib/projects.functions";
+import { Reveal } from "@/components/masar/section";
 import { solutions } from "@/data/site";
+
 
 const title = "مسار | حلول أعمال ونمو متكاملة للشركات الناشئة والمنشآت";
 const description =
