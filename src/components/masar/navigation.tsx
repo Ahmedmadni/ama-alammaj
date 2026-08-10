@@ -124,23 +124,17 @@ export function Navigation() {
               >
                 الرئيسية
               </Link>
-              <Link
-                to="/portfolio"
-                onClick={() => setOpen(false)}
-                className="rounded-xl px-3 py-2.5 text-sm font-medium text-navy hover:bg-mist"
-              >
-                أعمالنا
-              </Link>
               {navAnchors.map((l) => (
-                <a
-                  key={l.href}
-                  href={l.href}
+                <Link
+                  key={l.to}
+                  to={l.to}
                   onClick={() => setOpen(false)}
                   className="rounded-xl px-3 py-2.5 text-sm font-medium text-navy hover:bg-mist"
                 >
                   {l.label}
-                </a>
+                </Link>
               ))}
+
               <a
                 href="/#cta"
                 onClick={() => setOpen(false)}
