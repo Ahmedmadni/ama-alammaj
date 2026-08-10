@@ -84,7 +84,7 @@ export function Navigation() {
 
         <div className="flex shrink-0 items-center gap-2">
           <a
-            href="/#cta"
+            href="/request"
             className="hidden rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-soft transition-all hover:bg-secondary sm:inline-flex"
           >
             ابدأ مشروعك
@@ -136,7 +136,7 @@ export function Navigation() {
               ))}
 
               <a
-                href="/#cta"
+                href="/request"
                 onClick={() => setOpen(false)}
                 className="mt-2 rounded-full bg-primary px-5 py-3 text-center text-sm font-semibold text-primary-foreground"
               >
