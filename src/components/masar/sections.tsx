@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { Link } from "@tanstack/react-router";
 import { useHorizontalCarousel } from "@/hooks/use-horizontal-carousel";
 import { solutions, growthStages, whyUs, processSteps, projectStages, systems } from "@/data/site";
 import { SectionHeader, CarouselArrows, Reveal } from "./section";
 import { cn } from "@/lib/utils";
+
 
 const icons: Record<string, string> = {
   rocket: "M5 19l3-1 8-8a3 3 0 10-4-4l-8 8-1 3 2 2z",
@@ -22,76 +24,52 @@ function Icon({ name }: { name: string }) {
   );
 }
 
-export function Solutions() {
-  const c = useHorizontalCarousel({ autoPlay: true, interval: 1900 });
+export function SolutionCard({ s, index = 0 }: { s: (typeof solutions)[number]; index?: number }) {
   return (
-    <section id="solutions" className="py-20 lg:py-28">
+    <Reveal delay={(index % 3) * 0.05} className="h-full">
+      <motion.div whileHover={{ y: -6 }} className="h-full">
+        <Link
+          to="/solutions/$slug"
+          params={{ slug: s.id }}
+          className="group flex h-full flex-col rounded-3xl border border-hairline bg-background p-6 shadow-soft transition-shadow hover:shadow-lift"
+        >
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-sky text-primary">
+            <Icon name={s.icon} />
+          </span>
+          <h3 className="mt-4 text-lg font-bold text-navy">{s.title}</h3>
+          <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
+          <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">
+            تفاصيل الحل
+            <span className="transition-transform group-hover:-translate-x-1" aria-hidden>
+              ←
+            </span>
+          </span>
+        </Link>
+      </motion.div>
+    </Reveal>
+  );
+}
+
+export function Solutions() {
+  return (
+    <section id="solutions" className="py-16 lg:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SectionHeader
           eyebrow="الحلول"
           title="حلول متكاملة تدعم كل جانب من مشروعك"
-          subtitle="اختر ما يناسبك من حلول مصممة لتساعدك على التركيز على النمو."
+          subtitle="اختر الحل المناسب لمرحلتك واطّلع على تفاصيله."
           align="start"
-          action={
-            <CarouselArrows
-              onPrev={c.prev}
-              onNext={c.next}
-              atStart={c.atStart}
-              atEnd={c.atEnd}
-              className="hidden md:flex"
-            />
-          }
         />
-      </div>
-      <div
-        ref={c.ref}
-        tabIndex={0}
-        role="region"
-        aria-label="الحلول"
-        onKeyDown={c.onKeyDown}
-        {...c.hoverProps}
-        className={cn(
-          "no-scrollbar mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 outline-none sm:px-6",
-          c.dragging ? "cursor-grabbing" : "cursor-grab",
-        )}
-      >
-        <div className="hidden shrink-0 lg:block lg:w-[max(0px,calc((100vw-80rem)/2))]" aria-hidden />
-        {solutions.map((s) => (
-          <motion.article
-            key={s.id}
-            data-slide
-            whileHover={{ y: -6 }}
-            className="group flex w-[78vw] shrink-0 snap-start flex-col overflow-hidden rounded-3xl border border-hairline bg-background shadow-soft transition-shadow hover:shadow-lift sm:w-[22rem]"
-          >
-            {s.image && (
-              <img
-                src={s.image}
-                alt={`${s.title} — ${s.desc}`}
-                loading="lazy"
-                width={800}
-                height={600}
-                className="h-36 w-full object-cover"
-              />
-            )}
-            <div className="flex flex-1 flex-col p-6">
-              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-sky text-primary">
-                <Icon name={s.icon} />
-              </span>
-              <h3 className="mt-4 text-lg font-bold text-navy">{s.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
-              <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary">
-                اعرف المزيد
-                <span className="transition-transform group-hover:-translate-x-1" aria-hidden>
-                  ←
-                </span>
-              </span>
-            </div>
-          </motion.article>
-        ))}
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {solutions.map((s, i) => (
+            <SolutionCard key={s.id} s={s} index={i} />
+          ))}
+        </div>
       </div>
     </section>
   );
 }
+
 
 export function GrowthJourney() {
   const [active, setActive] = useState(0);

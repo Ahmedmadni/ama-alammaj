@@ -15,7 +15,11 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as LogRouteImport } from './routes/log'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as RequestRouteImport } from './routes/request'
+import { Route as SystemsRouteImport } from './routes/systems'
+import { Route as WhyUsRouteImport } from './routes/why-us'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as SolutionsIndexRouteImport } from './routes/solutions.index'
+import { Route as SolutionsSlugRouteImport } from './routes/solutions.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,10 +50,30 @@ const RequestRoute = RequestRouteImport.update({
   path: '/request',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SystemsRoute = SystemsRouteImport.update({
+  id: '/systems',
+  path: '/systems',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WhyUsRoute = WhyUsRouteImport.update({
+  id: '/why-us',
+  path: '/why-us',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const SolutionsIndexRoute = SolutionsIndexRouteImport.update({
+  id: '/solutions/',
+  path: '/solutions/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SolutionsSlugRoute = SolutionsSlugRouteImport.update({
+  id: '/solutions/$slug',
+  path: '/solutions/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -58,7 +82,11 @@ export interface FileRoutesByFullPath {
   '/log': typeof LogRoute
   '/portfolio': typeof PortfolioRoute
   '/request': typeof RequestRoute
+  '/systems': typeof SystemsRoute
+  '/why-us': typeof WhyUsRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/solutions/$slug': typeof SolutionsSlugRoute
+  '/solutions/': typeof SolutionsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -66,7 +94,11 @@ export interface FileRoutesByTo {
   '/log': typeof LogRoute
   '/portfolio': typeof PortfolioRoute
   '/request': typeof RequestRoute
+  '/systems': typeof SystemsRoute
+  '/why-us': typeof WhyUsRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/solutions/$slug': typeof SolutionsSlugRoute
+  '/solutions': typeof SolutionsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -76,13 +108,37 @@ export interface FileRoutesById {
   '/log': typeof LogRoute
   '/portfolio': typeof PortfolioRoute
   '/request': typeof RequestRoute
+  '/systems': typeof SystemsRoute
+  '/why-us': typeof WhyUsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/solutions/$slug': typeof SolutionsSlugRoute
+  '/solutions/': typeof SolutionsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/log' | '/portfolio' | '/request' | '/admin'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/log'
+    | '/portfolio'
+    | '/request'
+    | '/systems'
+    | '/why-us'
+    | '/admin'
+    | '/solutions/$slug'
+    | '/solutions/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/log' | '/portfolio' | '/request' | '/admin'
+  to:
+    | '/'
+    | '/auth'
+    | '/log'
+    | '/portfolio'
+    | '/request'
+    | '/systems'
+    | '/why-us'
+    | '/admin'
+    | '/solutions/$slug'
+    | '/solutions'
   id:
     | '__root__'
     | '/'
@@ -91,7 +147,11 @@ export interface FileRouteTypes {
     | '/log'
     | '/portfolio'
     | '/request'
+    | '/systems'
+    | '/why-us'
     | '/_authenticated/admin'
+    | '/solutions/$slug'
+    | '/solutions/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -101,6 +161,10 @@ export interface RootRouteChildren {
   LogRoute: typeof LogRoute
   PortfolioRoute: typeof PortfolioRoute
   RequestRoute: typeof RequestRoute
+  SystemsRoute: typeof SystemsRoute
+  WhyUsRoute: typeof WhyUsRoute
+  SolutionsSlugRoute: typeof SolutionsSlugRoute
+  SolutionsIndexRoute: typeof SolutionsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -147,12 +211,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RequestRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/systems': {
+      id: '/systems'
+      path: '/systems'
+      fullPath: '/systems'
+      preLoaderRoute: typeof SystemsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/why-us': {
+      id: '/why-us'
+      path: '/why-us'
+      fullPath: '/why-us'
+      preLoaderRoute: typeof WhyUsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin': {
       id: '/_authenticated/admin'
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/solutions/': {
+      id: '/solutions/'
+      path: '/solutions'
+      fullPath: '/solutions/'
+      preLoaderRoute: typeof SolutionsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/solutions/$slug': {
+      id: '/solutions/$slug'
+      path: '/solutions/$slug'
+      fullPath: '/solutions/$slug'
+      preLoaderRoute: typeof SolutionsSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -175,17 +267,11 @@ const rootRouteChildren: RootRouteChildren = {
   LogRoute: LogRoute,
   PortfolioRoute: PortfolioRoute,
   RequestRoute: RequestRoute,
+  SystemsRoute: SystemsRoute,
+  WhyUsRoute: WhyUsRoute,
+  SolutionsSlugRoute: SolutionsSlugRoute,
+  SolutionsIndexRoute: SolutionsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

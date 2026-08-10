@@ -68,36 +68,23 @@ export function Navigation() {
             >
               الرئيسية
             </Link>
-            {navAnchors.slice(0, 2).map((l) => (
-              <a
-                key={l.href}
-                href={l.href}
+            {navAnchors.map((l) => (
+              <Link
+                key={l.to}
+                to={l.to}
+                activeProps={{ className: "text-primary" }}
                 className="text-sm font-medium text-navy/80 transition-colors hover:text-primary"
               >
                 {l.label}
-              </a>
-            ))}
-            <Link
-              to="/portfolio"
-              className="text-sm font-medium text-navy/80 transition-colors hover:text-primary"
-            >
-              قصص النجاح
-            </Link>
-            {navAnchors.slice(2).map((l) => (
-              <a
-                key={l.href}
-                href={l.href}
-                className="text-sm font-medium text-navy/80 transition-colors hover:text-primary"
-              >
-                {l.label}
-              </a>
+              </Link>
             ))}
           </nav>
+
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
           <a
-            href="/#cta"
+            href="/request"
             className="hidden rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-soft transition-all hover:bg-secondary sm:inline-flex"
           >
             ابدأ مشروعك
@@ -137,25 +124,19 @@ export function Navigation() {
               >
                 الرئيسية
               </Link>
-              <Link
-                to="/portfolio"
-                onClick={() => setOpen(false)}
-                className="rounded-xl px-3 py-2.5 text-sm font-medium text-navy hover:bg-mist"
-              >
-                أعمالنا
-              </Link>
               {navAnchors.map((l) => (
-                <a
-                  key={l.href}
-                  href={l.href}
+                <Link
+                  key={l.to}
+                  to={l.to}
                   onClick={() => setOpen(false)}
                   className="rounded-xl px-3 py-2.5 text-sm font-medium text-navy hover:bg-mist"
                 >
                   {l.label}
-                </a>
+                </Link>
               ))}
+
               <a
-                href="/#cta"
+                href="/request"
                 onClick={() => setOpen(false)}
                 className="mt-2 rounded-full bg-primary px-5 py-3 text-center text-sm font-semibold text-primary-foreground"
               >
