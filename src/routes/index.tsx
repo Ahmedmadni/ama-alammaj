@@ -13,7 +13,7 @@ const description =
   "مسار منصة سعودية تجمع التنظيم والتقنية والتصميم والتسويق ودعم التشغيل لمساعدة مشروعك على الانطلاق والنمو في مكان واحد.";
 
 export const Route = createFileRoute("/")({
-  loader: () => listPublicProjects(),
+
   head: () => ({
     meta: [
       { title },
