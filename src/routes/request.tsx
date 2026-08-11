@@ -7,7 +7,19 @@ const title = "طلب خدمة ومقياس الجاهزية | AMA";
 const description =
   "أجب عن أسئلة مقياس جاهزية مشروعك ثم أرسل طلب الخدمة، وسيعود إليك فريق شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA) بخطوة عملية واضحة.";
 
+/** سياق الرحلة الذكية يصل عبر رابط الصفحة فلا يعيد العميل اختيار الخدمة. */
+type RequestSearch = {
+  service?: string | undefined;
+  situation?: string | undefined;
+  source?: string | undefined;
+};
+
 export const Route = createFileRoute("/request")({
+  validateSearch: (search: Record<string, unknown>): RequestSearch => ({
+    service: typeof search["service"] === "string" ? search["service"] : undefined,
+    situation: typeof search["situation"] === "string" ? search["situation"] : undefined,
+    source: typeof search["source"] === "string" ? search["source"] : undefined,
+  }),
   head: () => ({
     meta: [
       { title },
@@ -25,11 +37,12 @@ export const Route = createFileRoute("/request")({
 });
 
 function RequestPage() {
+  const { service, situation, source } = Route.useSearch();
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
       <main>
-        <ServiceRequestForm />
+        <ServiceRequestForm presetService={service} situation={situation} source={source} />
       </main>
       <Footer />
     </div>
