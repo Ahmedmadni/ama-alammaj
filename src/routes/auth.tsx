@@ -4,8 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { Logo } from "@/components/masar/navigation";
 
-const title = "تسجيل الدخول | مسار";
-const description = "تسجيل دخول فريق مسار لإدارة الأعمال والمحتوى.";
+const title = "تسجيل الدخول | AMA";
+const description = "تسجيل دخول فريق AMA لإدارة الأعمال والمحتوى.";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
@@ -79,7 +79,7 @@ function AuthPage() {
           {mode === "in" ? "تسجيل الدخول" : "إنشاء حساب"}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          الدخول مخصص لفريق مسار لإدارة الأعمال المعروضة في الموقع.
+          الدخول مخصص لفريق AMA لإدارة الأعمال المعروضة في الموقع.
         </p>
 
         <form onSubmit={onSubmit} className="mt-6 space-y-4">

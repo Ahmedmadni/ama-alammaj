@@ -79,8 +79,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "مسار | حلول أعمال ونمو متكاملة" },
-      { name: "description", content: "منصة سعودية لحلول الأعمال والنمو." },
+      { title: "AMA | شركة العماج محمد عبدالرحمن للخدمات المتكاملة" },
+      { name: "description", content: "شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA) — حلول أعمال ونمو متكاملة." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

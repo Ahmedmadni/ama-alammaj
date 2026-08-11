@@ -9,12 +9,12 @@ export function Logo({ tone = "light" }: { tone?: "light" | "dark" }) {
     <span className="flex items-center gap-2">
       <span
         className={cn(
-          "grid h-9 w-9 shrink-0 place-items-center rounded-xl text-lg font-black",
+          "grid h-9 w-12 shrink-0 place-items-center rounded-xl text-base font-black",
           tone === "dark" ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground",
         )}
         aria-hidden
       >
-        م
+        AMA
       </span>
       <span className="leading-tight">
         <span
@@ -23,7 +23,7 @@ export function Logo({ tone = "light" }: { tone?: "light" | "dark" }) {
             tone === "dark" ? "text-primary-foreground" : "text-navy",
           )}
         >
-          مسار
+          العماج
         </span>
         <span
           className={cn(
@@ -31,7 +31,7 @@ export function Logo({ tone = "light" }: { tone?: "light" | "dark" }) {
             tone === "dark" ? "text-primary-foreground/60" : "text-muted-foreground",
           )}
         >
-          حلول أعمال ونمو متكاملة
+          شركة العماج محمد عبدالرحمن للخدمات المتكاملة
         </span>
       </span>
     </span>

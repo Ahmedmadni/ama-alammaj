@@ -8,9 +8,9 @@ import { Reveal } from "@/components/masar/section";
 import { solutions } from "@/data/site";
 
 
-const title = "مسار | حلول أعمال ونمو متكاملة للشركات الناشئة والمنشآت";
+const title = "AMA | شركة العماج محمد عبدالرحمن للخدمات المتكاملة";
 const description =
-  "مسار منصة سعودية تجمع التنظيم والتقنية والتصميم والتسويق ودعم التشغيل لمساعدة مشروعك على الانطلاق والنمو في مكان واحد.";
+  "شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA) تجمع التنظيم والتقنية والتصميم والتسويق ودعم التشغيل لمساعدة مشروعك على الانطلاق والنمو في مكان واحد.";
 
 export const Route = createFileRoute("/")({
 
@@ -39,13 +39,13 @@ export const Route = createFileRoute("/")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "ProfessionalService",
-          name: "مسار",
+          name: "AMA",
           description,
           areaServed: "SA",
           url: "/",
           hasOfferCatalog: {
             "@type": "OfferCatalog",
-            name: "حلول مسار",
+            name: "حلول AMA",
             itemListElement: solutions.map((s) => ({
               "@type": "Offer",
               itemOffered: { "@type": "Service", name: s.title, description: s.desc },
@@ -75,7 +75,7 @@ const explore = [
   },
   {
     to: "/why-us" as const,
-    eyebrow: "لماذا مسار",
+    eyebrow: "لماذا AMA",
     title: "منظومة واحدة بدل تعدد المزودين",
     desc: "منهجية عملنا، مراحل النمو، وآراء العملاء.",
   },
