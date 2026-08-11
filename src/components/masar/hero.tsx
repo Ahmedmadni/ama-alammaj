@@ -7,12 +7,15 @@ const chips = ["فكرة", "هوية", "موقع", "نظام", "تسويق", "ن
 export function Hero() {
   return (
     <section className="relative isolate min-h-[92vh] w-full overflow-hidden">
-      <img
+      <motion.img
         src={heroWide}
         alt="رجال أعمال سعوديون يعملون معًا على حاسب محمول في مكتب حديث بالرياض"
         width={1920}
         height={1088}
-        className="absolute inset-0 -z-20 h-full w-full object-cover object-[30%_center]"
+        initial={{ scale: 1.08, opacity: 0.85 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
+        className="img-editorial absolute inset-0 -z-20 h-full w-full object-cover object-[30%_center]"
       />
       <div
         className="absolute inset-0 -z-10 bg-[linear-gradient(270deg,oklch(0.303_0.087_255.9/0.94)_0%,oklch(0.303_0.087_255.9/0.8)_38%,oklch(0.303_0.087_255.9/0.3)_68%,transparent_100%)]"
@@ -24,45 +27,66 @@ export function Hero() {
       />
 
       <div className="relative mx-auto flex min-h-[92vh] max-w-7xl flex-col justify-center px-4 pt-32 pb-16 sm:px-6 lg:pt-40 lg:pb-24">
-        <motion.div
-          initial={{ opacity: 0, y: 26 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="max-w-2xl"
-        >
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold text-primary-foreground text-shadow-hero backdrop-blur">
+        <div className="max-w-2xl">
+          <motion.span
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold text-primary-foreground text-shadow-hero backdrop-blur"
+          >
             <span className="h-1.5 w-1.5 rounded-full bg-growth" aria-hidden />
             منصة سعودية لحلول الأعمال والنمو
-          </span>
+          </motion.span>
 
-          <h1 className="text-shadow-hero mt-6 text-4xl font-extrabold leading-[1.22] tracking-tight text-primary-foreground sm:text-5xl lg:text-[4rem] lg:leading-[1.15]">
+          <motion.h1
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="text-shadow-hero mt-6 text-4xl font-extrabold leading-[1.22] tracking-tight text-primary-foreground sm:text-5xl lg:text-[4rem] lg:leading-[1.15]"
+          >
             كل ما يحتاجه مشروعك
             <br />
             <span className="text-sky">للانطلاق والنمو…</span>
             <br />
             في مكان واحد
-          </h1>
+          </motion.h1>
 
-          <p className="text-shadow-hero mt-6 max-w-xl text-base leading-loose text-primary-foreground/90 sm:text-lg">
-            نساعد الشركات الناشئة والمنشآت الصغيرة على بناء أساس منظم، وصناعة حضور احترافي،
-            واختيار الحلول المناسبة، وتطوير أعمالها من خلال منظومة متكاملة تجمع بين التنظيم
-            والتقنية والتصميم والتسويق ودعم التشغيل.
-          </p>
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.36, ease: [0.22, 1, 0.36, 1] }}
+            className="text-shadow-hero mt-6 max-w-xl text-base leading-loose text-primary-foreground/90 sm:text-lg"
+          >
+            نساعد الشركات الناشئة والمنشآت الصغيرة على بناء أساس منظم، وصناعة حضور احترافي، واختيار
+            الحلول المناسبة، وتطوير أعمالها من خلال منظومة متكاملة تجمع بين التنظيم والتقنية
+            والتصميم والتسويق ودعم التشغيل.
+          </motion.p>
 
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-8 flex flex-wrap gap-3"
+          >
+            <motion.a
               href="#cta"
-              className="rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-primary-foreground ring-2 ring-primary-foreground/45 shadow-lift transition-all hover:bg-secondary hover:ring-primary-foreground/60"
+              whileHover={{ scale: 1.02, y: -1 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ duration: 0.25 }}
+              className="rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-primary-foreground ring-2 ring-primary-foreground/45 shadow-lift transition-colors hover:bg-secondary hover:ring-primary-foreground/60"
             >
               ابدأ رحلة مشروعك
-            </a>
-            <a
+            </motion.a>
+            <motion.a
               href="#solutions"
-              className="rounded-full border border-white/35 bg-white/10 px-7 py-3.5 text-sm font-semibold text-primary-foreground text-shadow-hero backdrop-blur transition-all hover:bg-white/20"
+              whileHover={{ scale: 1.02, y: -1 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ duration: 0.25 }}
+              className="rounded-full border border-white/35 bg-white/10 px-7 py-3.5 text-sm font-semibold text-primary-foreground text-shadow-hero backdrop-blur transition-colors hover:bg-white/20"
             >
               استكشف الحلول
-            </a>
-          </div>
+            </motion.a>
+          </motion.div>
 
           <div className="mt-10 flex flex-wrap gap-2">
             {chips.map((c, i) => (
@@ -70,20 +94,18 @@ export function Hero() {
                 key={c}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.4 + i * 0.07 }}
+                transition={{ duration: 0.4, delay: 0.62 + i * 0.06 }}
                 className="text-shadow-hero rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold text-primary-foreground backdrop-blur"
               >
                 {c}
               </motion.span>
             ))}
           </div>
-
-        </motion.div>
+        </div>
       </div>
     </section>
   );
 }
-
 
 export function TrustStrip() {
   return (

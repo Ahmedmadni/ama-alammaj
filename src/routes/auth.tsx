@@ -25,7 +25,6 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"in" | "up">("in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
@@ -41,22 +40,10 @@ function AuthPage() {
     e.preventDefault();
     setLoading(true);
     setMsg(null);
-    if (mode === "in") {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      setLoading(false);
-      if (error) return setMsg("تعذّر تسجيل الدخول: تحقق من البريد وكلمة المرور.");
-      navigate({ to: "/admin", replace: true });
-    } else {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { emailRedirectTo: window.location.origin + "/admin" },
-      });
-      setLoading(false);
-      if (error) return setMsg("تعذّر إنشاء الحساب: " + error.message);
-      if (!data.session) return setMsg("تم إنشاء الحساب — تحقق من بريدك لتأكيد التسجيل.");
-      navigate({ to: "/admin", replace: true });
-    }
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    setLoading(false);
+    if (error) return setMsg("تعذّر تسجيل الدخول: تحقق من البريد وكلمة المرور.");
+    navigate({ to: "/admin", replace: true });
   }
 
   async function onGoogle() {
@@ -75,9 +62,7 @@ function AuthPage() {
         <Link to="/" className="mb-6 inline-flex">
           <Logo />
         </Link>
-        <h1 className="text-2xl font-extrabold text-navy">
-          {mode === "in" ? "تسجيل الدخول" : "إنشاء حساب"}
-        </h1>
+        <h1 className="text-2xl font-extrabold text-navy">تسجيل الدخول</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           الدخول مخصص لفريق AMA لإدارة الأعمال المعروضة في الموقع.
         </p>
@@ -118,7 +103,7 @@ function AuthPage() {
             disabled={loading}
             className="w-full rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60"
           >
-            {loading ? "جارٍ المعالجة…" : mode === "in" ? "دخول" : "إنشاء الحساب"}
+            {loading ? "جارٍ المعالجة…" : "دخول"}
           </button>
         </form>
 
@@ -130,13 +115,9 @@ function AuthPage() {
           المتابعة عبر Google
         </button>
 
-        <button
-          type="button"
-          onClick={() => setMode(mode === "in" ? "up" : "in")}
-          className="mt-6 w-full text-center text-sm text-muted-foreground"
-        >
-          {mode === "in" ? "ليس لديك حساب؟ إنشاء حساب" : "لديك حساب؟ تسجيل الدخول"}
-        </button>
+        <p className="mt-6 text-center text-xs text-muted-foreground">
+          الحسابات تُمنح من قبل مسؤول النظام فقط.
+        </p>
       </div>
     </div>
   );

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { forwardLeadToSheet } from "@/lib/leads.functions";
 import {
   serviceOptions,
   budgetOptions,
@@ -105,6 +106,18 @@ export function ServiceRequestForm() {
       toast.error("تعذّر إرسال الطلب، حاول مرة أخرى");
       return;
     }
+    // تحويل آمن (اختياري) إلى Google Sheet من جهة الخادم — لا يعطّل النموذج إن لم يُضبط.
+    void forwardLeadToSheet({
+      data: {
+        name: form.name.trim(),
+        phone: form.phone.trim(),
+        email: form.email.trim() || null,
+        company: form.company.trim() || null,
+        service: form.service,
+        message: message || null,
+        source: "website",
+      },
+    }).catch(() => {});
     setSent(true);
     setForm(empty);
     setExtras({});

@@ -3,9 +3,9 @@ import { motion, AnimatePresence } from "motion/react";
 import { Link } from "@tanstack/react-router";
 import { useHorizontalCarousel } from "@/hooks/use-horizontal-carousel";
 import { solutions, growthStages, whyUs, processSteps, projectStages, systems } from "@/data/site";
+import type { Service } from "@/data/services";
 import { SectionHeader, CarouselArrows, Reveal } from "./section";
 import { cn } from "@/lib/utils";
-
 
 const icons: Record<string, string> = {
   rocket: "M5 19l3-1 8-8a3 3 0 10-4-4l-8 8-1 3 2 2z",
@@ -13,12 +13,19 @@ const icons: Record<string, string> = {
   trending: "M3 17l6-6 4 4 8-8M21 7v5h-5",
   settings: "M12 15a3 3 0 100-6 3 3 0 000 6zM4 12h2m12 0h2M12 4v2m0 12v2",
   layers: "M12 3l9 5-9 5-9-5 9-5zM3 14l9 5 9-5",
-  users: "M16 19v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M9.5 7a3 3 0 100 6 3 3 0 000-6zM21 19v-1a4 4 0 00-3-3.9",
+  users:
+    "M16 19v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M9.5 7a3 3 0 100 6 3 3 0 000-6zM21 19v-1a4 4 0 00-3-3.9",
 };
 
-function Icon({ name }: { name: string }) {
+export function Icon({ name }: { name: string }) {
   return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+    <svg
+      viewBox="0 0 24 24"
+      className="h-5 w-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+    >
       <path d={icons[name] ?? icons["layers"]} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -69,7 +76,6 @@ export function Solutions() {
     </section>
   );
 }
-
 
 export function GrowthJourney() {
   const [active, setActive] = useState(0);
@@ -155,7 +161,7 @@ export function GrowthJourney() {
   );
 }
 
-export function WhyUsGrid() {
+export function WhyUsGrid({ items = whyUs }: { items?: typeof whyUs }) {
   return (
     <section id="why-us" className="py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -165,7 +171,7 @@ export function WhyUsGrid() {
           align="start"
         />
         <div className="mt-10 grid gap-4 md:grid-cols-3">
-          {whyUs.map((f, i) => {
+          {items.map((f, i) => {
             const variant = i === 0 ? "navy" : i % 3 === 1 ? "sky" : "white";
             return (
               <Reveal
@@ -195,6 +201,151 @@ export function WhyUsGrid() {
               </Reveal>
             );
           })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * خدمات الرئيسية — تركيبة تحريرية غير متماثلة: خدمة رئيسية بارزة + خدمات
+ * مساندة، بدل شبكة بطاقات متكررة. تُقرأ من قاعدة البيانات (الخدمات النشطة
+ * والمخصصة للرئيسية) عبر src/lib/services.functions.ts.
+ */
+export function HomeServices({ services }: { services: Service[] }) {
+  const [featured, ...rest] = services;
+  if (!featured) return null;
+  const supporting = rest.slice(0, 3);
+
+  return (
+    <section id="solutions" className="py-20 lg:py-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <SectionHeader
+          eyebrow="خدماتنا"
+          title="نربط الاستشارة بالتنفيذ ضمن حلول متكاملة"
+          subtitle="نساعدك على تنظيم الفكرة وبناء الحضور الرقمي وتشغيل الأعمال، عبر خدمات مترابطة تُبنى حول مرحلة مشروعك."
+          align="start"
+          action={
+            <Link
+              to="/solutions"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-primary"
+            >
+              كل الخدمات
+              <span aria-hidden>←</span>
+            </Link>
+          }
+        />
+
+        <div className="mt-10 grid gap-5 lg:grid-cols-[1.3fr_1fr]">
+          <Reveal>
+            <Link
+              to="/solutions/$slug"
+              params={{ slug: featured.id }}
+              className="group relative flex h-full min-h-[22rem] flex-col justify-end overflow-hidden rounded-3xl border border-hairline shadow-lift"
+            >
+              <img
+                src={featured.image}
+                alt={featured.title}
+                loading="lazy"
+                className="img-editorial absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              />
+              <div
+                className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,oklch(0.303_0.087_255.9/0.92)_0%,oklch(0.303_0.087_255.9/0.35)_55%,transparent_100%)]"
+                aria-hidden
+              />
+              <div className="p-7 transition-transform duration-500 ease-out group-hover:-translate-y-1 sm:p-9">
+                <span className="inline-flex w-fit rounded-full bg-primary-foreground/10 px-3 py-1 text-xs font-semibold text-primary-foreground backdrop-blur">
+                  {featured.category || "خدمة مميّزة"}
+                </span>
+                <h3 className="mt-4 max-w-md text-2xl font-bold leading-snug text-primary-foreground sm:text-3xl">
+                  {featured.title}
+                </h3>
+                <p className="mt-3 max-w-md text-sm leading-relaxed text-primary-foreground/85">
+                  {featured.desc}
+                </p>
+                <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary-foreground">
+                  اكتشف الخدمة
+                  <span
+                    className="h-px w-8 bg-primary-foreground/70 transition-all duration-300 group-hover:w-14"
+                    aria-hidden
+                  />
+                </span>
+              </div>
+            </Link>
+          </Reveal>
+
+          <div className="flex flex-col gap-5">
+            {supporting.map((s, i) => (
+              <Reveal key={s.id} delay={0.06 + i * 0.05} className="flex-1">
+                <Link
+                  to="/solutions/$slug"
+                  params={{ slug: s.id }}
+                  className="group flex h-full items-center gap-4 rounded-2xl border border-hairline bg-background p-4 shadow-soft transition-colors hover:border-primary"
+                >
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-sky text-primary transition-transform duration-300 group-hover:scale-105">
+                    <Icon name={s.icon} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-bold text-navy">{s.title}</span>
+                    <span className="mt-1 line-clamp-1 block text-xs leading-relaxed text-muted-foreground">
+                      {s.desc}
+                    </span>
+                  </span>
+                  <span
+                    className="shrink-0 text-primary opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                    aria-hidden
+                  >
+                    ←
+                  </span>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * منظومة الحلول — سردية موجزة توضح ربط الاستشارة بالتنفيذ عبر مراحل
+ * متتابعة، بتصميم تحريري (خط زمني نصي) بدل مخطط تدفق SaaS.
+ */
+const approachSteps = [
+  { no: "01", title: "الاستراتيجية", desc: "نفهم الاحتياج ونرتّب الأولويات قبل التنفيذ." },
+  { no: "02", title: "الأعمال", desc: "نبني الأساس التنظيمي والإداري لمشروعك." },
+  { no: "03", title: "الرقمي", desc: "نصمم ونطوّر الحضور الرقمي بأداء وتجربة واضحة." },
+  { no: "04", title: "الهوية", desc: "نمنح مشروعك حضورًا بصريًا يعكس مكانته." },
+  { no: "05", title: "التشغيل", desc: "نرافقك في التشغيل والمتابعة بعد الإطلاق." },
+];
+
+export function IntegratedApproach() {
+  return (
+    <section className="border-y border-hairline bg-navy py-20 text-primary-foreground lg:py-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <SectionHeader
+          eyebrow="نهجنا"
+          title="نربط الاستشارة بالتنفيذ ضمن منظومة واحدة"
+          subtitle="بدل تعدد المزودين، تمر خدماتنا بمراحل متصلة تحوّل الاحتياج إلى نتيجة تشغيلية قابلة للقياس."
+          tone="dark"
+          align="start"
+        />
+
+        <div className="mt-12 grid gap-0 lg:grid-cols-5 lg:gap-6">
+          {approachSteps.map((s, i) => (
+            <Reveal key={s.no} delay={i * 0.06}>
+              <div
+                className={cn(
+                  "relative border-t border-primary-foreground/15 py-6 lg:border-t-0 lg:border-e lg:py-0 lg:pe-6",
+                  i === approachSteps.length - 1 && "lg:border-e-0",
+                )}
+              >
+                <span className="text-sm font-semibold text-primary-foreground/50">{s.no}</span>
+                <h3 className="mt-3 text-lg font-bold">{s.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-primary-foreground/70">{s.desc}</p>
+              </div>
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>
@@ -325,7 +476,10 @@ export function SystemsCarousel() {
         {...c.hoverProps}
         className="no-scrollbar mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 outline-none sm:px-6"
       >
-        <div className="hidden shrink-0 lg:block lg:w-[max(0px,calc((100vw-80rem)/2))]" aria-hidden />
+        <div
+          className="hidden shrink-0 lg:block lg:w-[max(0px,calc((100vw-80rem)/2))]"
+          aria-hidden
+        />
         {systems.map((s, i) => (
           <motion.article
             key={s.title}

@@ -6,7 +6,8 @@ import { Logo } from "@/components/masar/navigation";
 import { cn } from "@/lib/utils";
 
 const title = "لوحة التحكم | AMA";
-const description = "إدارة الأعمال المعروضة في موقع شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA).";
+const description =
+  "إدارة الأعمال المعروضة في موقع شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA).";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -149,11 +150,29 @@ function AdminPage() {
   return (
     <div className="min-h-screen bg-mist">
       <header className="border-b border-hairline bg-background">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <Link to="/">
             <Logo />
           </Link>
           <div className="flex items-center gap-3">
+            <Link
+              to="/admin/requests"
+              className="text-sm font-semibold text-navy hover:text-primary"
+            >
+              طلبات الخدمة
+            </Link>
+            <Link
+              to="/admin/customers"
+              className="text-sm font-semibold text-navy hover:text-primary"
+            >
+              العملاء
+            </Link>
+            <Link
+              to="/admin/services"
+              className="text-sm font-semibold text-navy hover:text-primary"
+            >
+              الخدمات
+            </Link>
             <Link to="/portfolio" className="text-sm font-semibold text-navy hover:text-primary">
               عرض الأعمال
             </Link>
