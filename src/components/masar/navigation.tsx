@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "motion/react";
 import { navAnchors } from "@/data/site";
+import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
 export function Logo({ tone = "light" }: { tone?: "light" | "dark" }) {
@@ -10,7 +11,9 @@ export function Logo({ tone = "light" }: { tone?: "light" | "dark" }) {
       <span
         className={cn(
           "grid h-9 w-12 shrink-0 place-items-center rounded-xl text-base font-black",
-          tone === "dark" ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground",
+          tone === "dark"
+            ? "bg-primary-foreground text-primary"
+            : "bg-primary text-primary-foreground",
         )}
         aria-hidden
       >
@@ -38,10 +41,10 @@ export function Logo({ tone = "light" }: { tone?: "light" | "dark" }) {
   );
 }
 
-
 export function Navigation() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -50,11 +53,38 @@ export function Navigation() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // رابط لوحة التحكم يظهر فقط لمن يملك صلاحية admin فعليًا في قاعدة البيانات.
+  // هذا إظهار/إخفاء للراحة فقط؛ الحماية الحقيقية في حارس المسار وسياسات RLS.
+  useEffect(() => {
+    let cancelled = false;
+    const check = async () => {
+      const { data } = await supabase.auth.getUser();
+      const uid = data.user?.id;
+      if (!uid) {
+        if (!cancelled) setIsAdmin(false);
+        return;
+      }
+      const { data: admin } = await supabase.rpc("has_role", {
+        _user_id: uid,
+        _role: "admin",
+      });
+      if (!cancelled) setIsAdmin(Boolean(admin));
+    };
+    void check();
+    const { data: sub } = supabase.auth.onAuthStateChange(() => void check());
+    return () => {
+      cancelled = true;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
+
   return (
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-all duration-300",
-        scrolled ? "border-b border-hairline bg-background/85 shadow-soft backdrop-blur-md" : "bg-transparent",
+        scrolled
+          ? "border-b border-hairline bg-background/85 shadow-soft backdrop-blur-md"
+          : "bg-transparent",
       )}
     >
       <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 sm:px-6 lg:py-4">
@@ -67,7 +97,9 @@ export function Navigation() {
               to="/"
               className={cn(
                 "text-sm font-medium transition-colors",
-                scrolled ? "text-navy/80 hover:text-primary" : "text-primary-foreground/90 hover:text-primary-foreground",
+                scrolled
+                  ? "text-navy/80 hover:text-primary"
+                  : "text-primary-foreground/90 hover:text-primary-foreground",
               )}
             >
               الرئيسية
@@ -81,7 +113,9 @@ export function Navigation() {
                 }}
                 className={cn(
                   "text-sm font-medium transition-colors",
-                  scrolled ? "text-navy/80 hover:text-primary" : "text-primary-foreground/90 hover:text-primary-foreground",
+                  scrolled
+                    ? "text-navy/80 hover:text-primary"
+                    : "text-primary-foreground/90 hover:text-primary-foreground",
                 )}
               >
                 {l.label}
@@ -91,6 +125,19 @@ export function Navigation() {
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
+          {isAdmin && (
+            <Link
+              to="/admin"
+              className={cn(
+                "hidden rounded-full border px-4 py-2 text-sm font-semibold transition-colors lg:inline-flex",
+                scrolled
+                  ? "border-hairline text-navy hover:border-primary hover:text-primary"
+                  : "border-primary-foreground/35 bg-primary-foreground/10 text-primary-foreground backdrop-blur hover:bg-primary-foreground/20",
+              )}
+            >
+              لوحة التحكم
+            </Link>
+          )}
           <Link
             to="/request"
             className={cn(
@@ -114,7 +161,13 @@ export function Navigation() {
                 : "border border-primary-foreground/25 bg-primary-foreground/10 text-primary-foreground",
             )}
           >
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg
+              viewBox="0 0 24 24"
+              className="h-5 w-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
               {open ? (
                 <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
               ) : (
@@ -152,6 +205,15 @@ export function Navigation() {
                   {l.label}
                 </Link>
               ))}
+              {isAdmin && (
+                <Link
+                  to="/admin"
+                  onClick={() => setOpen(false)}
+                  className="rounded-xl px-3 py-2.5 text-sm font-bold text-primary hover:bg-mist"
+                >
+                  لوحة التحكم
+                </Link>
+              )}
 
               <Link
                 to="/request"
@@ -167,4 +229,3 @@ export function Navigation() {
     </header>
   );
 }
-

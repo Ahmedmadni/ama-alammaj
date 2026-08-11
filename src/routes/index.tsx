@@ -5,6 +5,7 @@ import { ChallengesTicker } from "@/components/masar/challenges-ticker";
 import { HomeServices, IntegratedApproach, WhyUsGrid } from "@/components/masar/sections";
 import { StatsBar, CTASection, Footer } from "@/components/masar/closing";
 import { Testimonials } from "@/components/masar/testimonials";
+import { SmartJourney } from "@/components/masar/smart-journey";
 import { ProjectCard } from "@/components/masar/portfolio";
 import { SectionHeader, Reveal } from "@/components/masar/section";
 import { solutions, whyUs } from "@/data/site";
@@ -92,6 +93,7 @@ function Index() {
         <Hero />
         <ChallengesTicker />
         <HomeServices services={homeServices} />
+        <SmartJourney services={services} />
         <IntegratedApproach />
         <WhyUsGrid items={homeWhyUs} />
         <Testimonials />

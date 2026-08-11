@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { Logo } from "@/components/masar/navigation";
+import { AdminShell } from "@/components/masar/admin-shell";
 import { cn } from "@/lib/utils";
 
 const title = "الخدمات | AMA";
@@ -83,7 +83,6 @@ const toList = (s: string) =>
     .filter(Boolean);
 
 function ServicesAdminPage() {
-  const navigate = useNavigate();
   const [items, setItems] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState<string | null>(null);
@@ -116,11 +115,6 @@ function ServicesAdminPage() {
       await load();
     })();
   }, []);
-
-  async function signOut() {
-    await supabase.auth.signOut();
-    navigate({ to: "/auth", replace: true });
-  }
 
   function startEdit(s: Row) {
     setEditingId(s.id);
@@ -191,277 +185,236 @@ function ServicesAdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-mist">
-      <header className="border-b border-hairline bg-background">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <Link to="/">
-            <Logo />
-          </Link>
-          <div className="flex items-center gap-3">
-            <Link to="/admin" className="text-sm font-semibold text-navy hover:text-primary">
-              الأعمال
-            </Link>
-            <Link
-              to="/admin/requests"
-              className="text-sm font-semibold text-navy hover:text-primary"
-            >
-              الطلبات
-            </Link>
-            <Link
-              to="/admin/customers"
-              className="text-sm font-semibold text-navy hover:text-primary"
-            >
-              العملاء
-            </Link>
-            <button
-              type="button"
-              onClick={signOut}
-              className="rounded-full border border-hairline px-4 py-2 text-sm font-semibold text-navy hover:border-primary hover:text-primary"
-            >
-              تسجيل الخروج
-            </button>
+    <AdminShell title="الخدمات" description="الخدمات النشطة تظهر في صفحة الحلول وصفحات تفاصيلها.">
+      {allowed === false && (
+        <p className="mt-6 rounded-2xl border border-hairline bg-background p-4 text-sm text-primary">
+          حسابك ليس ضمن المسؤولين بعد، لذلك الإضافة والتعديل معطّلان. اطلب من مسؤول النظام منحك
+          صلاحية admin.
+        </p>
+      )}
+      {msg && (
+        <p className="mt-4 rounded-2xl border border-hairline bg-background p-4 text-sm text-primary">
+          {msg}
+        </p>
+      )}
+
+      <form
+        onSubmit={save}
+        className="mt-8 rounded-3xl border border-hairline bg-background p-6 shadow-soft"
+      >
+        <h2 className="text-lg font-bold text-navy">
+          {editingId ? "تعديل خدمة" : "إضافة خدمة جديدة"}
+        </h2>
+        <div className="mt-5 grid gap-4 md:grid-cols-2">
+          <label className="text-sm font-semibold text-navy">
+            الاسم
+            <input
+              required
+              className={cn(field, "mt-1.5 font-normal")}
+              value={draft.title}
+              onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+            />
+          </label>
+          <label className="text-sm font-semibold text-navy">
+            المعرّف (slug)
+            <input
+              required
+              dir="ltr"
+              className={cn(field, "mt-1.5 font-normal")}
+              value={draft.slug}
+              onChange={(e) => setDraft({ ...draft, slug: e.target.value })}
+            />
+          </label>
+          <label className="text-sm font-semibold text-navy">
+            التصنيف
+            <input
+              required
+              className={cn(field, "mt-1.5 font-normal")}
+              value={draft.category}
+              onChange={(e) => setDraft({ ...draft, category: e.target.value })}
+            />
+          </label>
+          <label className="text-sm font-semibold text-navy">
+            الأيقونة
+            <input
+              dir="ltr"
+              placeholder="rocket, monitor, trending, settings, layers, users"
+              className={cn(field, "mt-1.5 font-normal")}
+              value={draft.icon}
+              onChange={(e) => setDraft({ ...draft, icon: e.target.value })}
+            />
+          </label>
+          <label className="text-sm font-semibold text-navy md:col-span-2">
+            الوصف المختصر
+            <input
+              required
+              className={cn(field, "mt-1.5 font-normal")}
+              value={draft.short_desc}
+              onChange={(e) => setDraft({ ...draft, short_desc: e.target.value })}
+            />
+          </label>
+          <label className="text-sm font-semibold text-navy md:col-span-2">
+            الوصف التفصيلي
+            <textarea
+              rows={3}
+              className={cn(field, "mt-1.5 font-normal")}
+              value={draft.intro}
+              onChange={(e) => setDraft({ ...draft, intro: e.target.value })}
+            />
+          </label>
+          <label className="text-sm font-semibold text-navy">
+            ماذا يشمل (سطر لكل عنصر)
+            <textarea
+              rows={4}
+              className={cn(field, "mt-1.5 font-normal")}
+              value={draft.includes}
+              onChange={(e) => setDraft({ ...draft, includes: e.target.value })}
+            />
+          </label>
+          <label className="text-sm font-semibold text-navy">
+            النتائج المتوقعة (سطر لكل عنصر)
+            <textarea
+              rows={4}
+              className={cn(field, "mt-1.5 font-normal")}
+              value={draft.outcomes}
+              onChange={(e) => setDraft({ ...draft, outcomes: e.target.value })}
+            />
+          </label>
+          <label className="text-sm font-semibold text-navy">
+            رابط الصورة (اختياري)
+            <input
+              dir="ltr"
+              className={cn(field, "mt-1.5 font-normal")}
+              value={draft.image}
+              onChange={(e) => setDraft({ ...draft, image: e.target.value })}
+            />
+          </label>
+          <label className="text-sm font-semibold text-navy">
+            الترتيب
+            <input
+              type="number"
+              className={cn(field, "mt-1.5 font-normal")}
+              value={draft.sort_order}
+              onChange={(e) => setDraft({ ...draft, sort_order: Number(e.target.value) })}
+            />
+          </label>
+          <label className="text-sm font-semibold text-navy">
+            نص زر الإجراء (اختياري)
+            <input
+              className={cn(field, "mt-1.5 font-normal")}
+              value={draft.cta_label}
+              onChange={(e) => setDraft({ ...draft, cta_label: e.target.value })}
+            />
+          </label>
+          <label className="text-sm font-semibold text-navy">
+            رابط زر الإجراء (اختياري)
+            <input
+              dir="ltr"
+              className={cn(field, "mt-1.5 font-normal")}
+              value={draft.cta_url}
+              onChange={(e) => setDraft({ ...draft, cta_url: e.target.value })}
+            />
+          </label>
+          <div className="flex items-end gap-6 text-sm font-semibold text-navy">
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={draft.is_active}
+                onChange={(e) => setDraft({ ...draft, is_active: e.target.checked })}
+              />
+              نشِطة
+            </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={draft.show_homepage}
+                onChange={(e) => setDraft({ ...draft, show_homepage: e.target.checked })}
+              />
+              تظهر في الرئيسية
+            </label>
           </div>
         </div>
-      </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <h1 className="text-2xl font-extrabold text-navy">لوحة التحكم — الخدمات</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          الخدمات النشطة تظهر في صفحة الحلول وصفحات تفاصيلها.
-        </p>
-
-        {allowed === false && (
-          <p className="mt-6 rounded-2xl border border-hairline bg-background p-4 text-sm text-primary">
-            حسابك ليس ضمن المسؤولين بعد، لذلك الإضافة والتعديل معطّلان. اطلب من مسؤول النظام منحك
-            صلاحية admin.
-          </p>
-        )}
-        {msg && (
-          <p className="mt-4 rounded-2xl border border-hairline bg-background p-4 text-sm text-primary">
-            {msg}
-          </p>
-        )}
-
-        <form
-          onSubmit={save}
-          className="mt-8 rounded-3xl border border-hairline bg-background p-6 shadow-soft"
-        >
-          <h2 className="text-lg font-bold text-navy">
-            {editingId ? "تعديل خدمة" : "إضافة خدمة جديدة"}
-          </h2>
-          <div className="mt-5 grid gap-4 md:grid-cols-2">
-            <label className="text-sm font-semibold text-navy">
-              الاسم
-              <input
-                required
-                className={cn(field, "mt-1.5 font-normal")}
-                value={draft.title}
-                onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-              />
-            </label>
-            <label className="text-sm font-semibold text-navy">
-              المعرّف (slug)
-              <input
-                required
-                dir="ltr"
-                className={cn(field, "mt-1.5 font-normal")}
-                value={draft.slug}
-                onChange={(e) => setDraft({ ...draft, slug: e.target.value })}
-              />
-            </label>
-            <label className="text-sm font-semibold text-navy">
-              التصنيف
-              <input
-                required
-                className={cn(field, "mt-1.5 font-normal")}
-                value={draft.category}
-                onChange={(e) => setDraft({ ...draft, category: e.target.value })}
-              />
-            </label>
-            <label className="text-sm font-semibold text-navy">
-              الأيقونة
-              <input
-                dir="ltr"
-                placeholder="rocket, monitor, trending, settings, layers, users"
-                className={cn(field, "mt-1.5 font-normal")}
-                value={draft.icon}
-                onChange={(e) => setDraft({ ...draft, icon: e.target.value })}
-              />
-            </label>
-            <label className="text-sm font-semibold text-navy md:col-span-2">
-              الوصف المختصر
-              <input
-                required
-                className={cn(field, "mt-1.5 font-normal")}
-                value={draft.short_desc}
-                onChange={(e) => setDraft({ ...draft, short_desc: e.target.value })}
-              />
-            </label>
-            <label className="text-sm font-semibold text-navy md:col-span-2">
-              الوصف التفصيلي
-              <textarea
-                rows={3}
-                className={cn(field, "mt-1.5 font-normal")}
-                value={draft.intro}
-                onChange={(e) => setDraft({ ...draft, intro: e.target.value })}
-              />
-            </label>
-            <label className="text-sm font-semibold text-navy">
-              ماذا يشمل (سطر لكل عنصر)
-              <textarea
-                rows={4}
-                className={cn(field, "mt-1.5 font-normal")}
-                value={draft.includes}
-                onChange={(e) => setDraft({ ...draft, includes: e.target.value })}
-              />
-            </label>
-            <label className="text-sm font-semibold text-navy">
-              النتائج المتوقعة (سطر لكل عنصر)
-              <textarea
-                rows={4}
-                className={cn(field, "mt-1.5 font-normal")}
-                value={draft.outcomes}
-                onChange={(e) => setDraft({ ...draft, outcomes: e.target.value })}
-              />
-            </label>
-            <label className="text-sm font-semibold text-navy">
-              رابط الصورة (اختياري)
-              <input
-                dir="ltr"
-                className={cn(field, "mt-1.5 font-normal")}
-                value={draft.image}
-                onChange={(e) => setDraft({ ...draft, image: e.target.value })}
-              />
-            </label>
-            <label className="text-sm font-semibold text-navy">
-              الترتيب
-              <input
-                type="number"
-                className={cn(field, "mt-1.5 font-normal")}
-                value={draft.sort_order}
-                onChange={(e) => setDraft({ ...draft, sort_order: Number(e.target.value) })}
-              />
-            </label>
-            <label className="text-sm font-semibold text-navy">
-              نص زر الإجراء (اختياري)
-              <input
-                className={cn(field, "mt-1.5 font-normal")}
-                value={draft.cta_label}
-                onChange={(e) => setDraft({ ...draft, cta_label: e.target.value })}
-              />
-            </label>
-            <label className="text-sm font-semibold text-navy">
-              رابط زر الإجراء (اختياري)
-              <input
-                dir="ltr"
-                className={cn(field, "mt-1.5 font-normal")}
-                value={draft.cta_url}
-                onChange={(e) => setDraft({ ...draft, cta_url: e.target.value })}
-              />
-            </label>
-            <div className="flex items-end gap-6 text-sm font-semibold text-navy">
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={draft.is_active}
-                  onChange={(e) => setDraft({ ...draft, is_active: e.target.checked })}
-                />
-                نشِطة
-              </label>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={draft.show_homepage}
-                  onChange={(e) => setDraft({ ...draft, show_homepage: e.target.checked })}
-                />
-                تظهر في الرئيسية
-              </label>
-            </div>
-          </div>
-
-          <div className="mt-6 flex gap-3">
+        <div className="mt-6 flex gap-3">
+          <button
+            type="submit"
+            disabled={saving || allowed === false}
+            className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+          >
+            {saving ? "جارٍ الحفظ…" : editingId ? "حفظ التعديل" : "إضافة الخدمة"}
+          </button>
+          {editingId && (
             <button
-              type="submit"
-              disabled={saving || allowed === false}
-              className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+              type="button"
+              onClick={() => {
+                setEditingId(null);
+                setDraft(emptyDraft);
+              }}
+              className="rounded-full border border-hairline px-6 py-3 text-sm font-semibold text-navy"
             >
-              {saving ? "جارٍ الحفظ…" : editingId ? "حفظ التعديل" : "إضافة الخدمة"}
+              إلغاء
             </button>
-            {editingId && (
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingId(null);
-                  setDraft(emptyDraft);
-                }}
-                className="rounded-full border border-hairline px-6 py-3 text-sm font-semibold text-navy"
-              >
-                إلغاء
-              </button>
-            )}
-          </div>
-        </form>
-
-        <section className="mt-10">
-          <h2 className="text-lg font-bold text-navy">الخدمات ({items.length})</h2>
-          {loading ? (
-            <p className="mt-4 text-sm text-muted-foreground">جارٍ التحميل…</p>
-          ) : items.length === 0 ? (
-            <p className="mt-4 rounded-2xl border border-dashed border-hairline bg-background p-8 text-center text-sm text-muted-foreground">
-              لا توجد خدمات بعد.
-            </p>
-          ) : (
-            <ul className="mt-4 space-y-3">
-              {items.map((s) => (
-                <li
-                  key={s.id}
-                  className="flex flex-wrap items-center gap-4 rounded-2xl border border-hairline bg-background p-4"
-                >
-                  <div className="min-w-40 flex-1">
-                    <p className="font-bold text-navy">
-                      {s.title}
-                      {!s.is_active && (
-                        <span className="mr-2 text-xs text-muted-foreground">غير نشطة</span>
-                      )}
-                      {s.show_homepage && (
-                        <span className="mr-2 text-xs text-primary">الرئيسية</span>
-                      )}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {s.category} · ترتيب {s.sort_order}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={() => startEdit(s)}
-                      className="rounded-full border border-hairline px-4 py-2 text-sm font-semibold text-navy hover:border-primary hover:text-primary"
-                    >
-                      تعديل
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleActive(s)}
-                      disabled={allowed === false}
-                      className="rounded-full border border-hairline px-4 py-2 text-sm font-semibold text-navy disabled:opacity-50"
-                    >
-                      {s.is_active ? "إيقاف" : "تفعيل"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => remove(s.id)}
-                      disabled={allowed === false}
-                      className="rounded-full border border-hairline px-4 py-2 text-sm font-semibold text-destructive disabled:opacity-50"
-                    >
-                      حذف
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
           )}
-        </section>
-      </main>
-    </div>
+        </div>
+      </form>
+
+      <section className="mt-10">
+        <h2 className="text-lg font-bold text-navy">الخدمات ({items.length})</h2>
+        {loading ? (
+          <p className="mt-4 text-sm text-muted-foreground">جارٍ التحميل…</p>
+        ) : items.length === 0 ? (
+          <p className="mt-4 rounded-2xl border border-dashed border-hairline bg-background p-8 text-center text-sm text-muted-foreground">
+            لا توجد خدمات بعد.
+          </p>
+        ) : (
+          <ul className="mt-4 space-y-3">
+            {items.map((s) => (
+              <li
+                key={s.id}
+                className="flex flex-wrap items-center gap-4 rounded-2xl border border-hairline bg-background p-4"
+              >
+                <div className="min-w-40 flex-1">
+                  <p className="font-bold text-navy">
+                    {s.title}
+                    {!s.is_active && (
+                      <span className="mr-2 text-xs text-muted-foreground">غير نشطة</span>
+                    )}
+                    {s.show_homepage && <span className="mr-2 text-xs text-primary">الرئيسية</span>}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {s.category} · ترتيب {s.sort_order}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => startEdit(s)}
+                    className="rounded-full border border-hairline px-4 py-2 text-sm font-semibold text-navy hover:border-primary hover:text-primary"
+                  >
+                    تعديل
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleActive(s)}
+                    disabled={allowed === false}
+                    className="rounded-full border border-hairline px-4 py-2 text-sm font-semibold text-navy disabled:opacity-50"
+                  >
+                    {s.is_active ? "إيقاف" : "تفعيل"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => remove(s.id)}
+                    disabled={allowed === false}
+                    className="rounded-full border border-hairline px-4 py-2 text-sm font-semibold text-destructive disabled:opacity-50"
+                  >
+                    حذف
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </AdminShell>
   );
 }

@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { forwardLeadToSheet } from "@/lib/leads.functions";
+import { LEAD_SOURCES } from "@/data/journey";
 import {
   serviceOptions,
   budgetOptions,
@@ -53,8 +54,20 @@ function recommendationsFrom(a: Record<string, string>) {
  * قسم موحّد: مقياس جاهزية المشروع + نموذج طلب الخدمة.
  * تتكيّف حقول النموذج مع نوع الخدمة المختارة، وتُرفق نتائج المقياس مع الطلب.
  */
-export function ServiceRequestForm() {
-  const [form, setForm] = useState<FormState>(empty);
+export function ServiceRequestForm({
+  presetService,
+  situation,
+  source,
+}: {
+  presetService?: string | undefined;
+  situation?: string | undefined;
+  source?: string | undefined;
+} = {}) {
+  const [form, setForm] = useState<FormState>(() =>
+    presetService && serviceOptions.includes(presetService)
+      ? { ...empty, service: presetService }
+      : empty,
+  );
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [extras, setExtras] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
@@ -64,6 +77,69 @@ export function ServiceRequestForm() {
   const answered = Object.keys(answers).length;
   const extraFields = useMemo(() => serviceExtraFields[form.service] ?? [], [form.service]);
   const recs = useMemo(() => (answered ? recommendationsFrom(answers) : []), [answers, answered]);
+
+  const leadSource = source || LEAD_SOURCES.directRequest;
+
+  // ملف تعريف مسودة لهذا الزائر فقط، يعيش في sessionStorage (لا بيانات حساسة،
+  // مجرد معرّف عشوائي)؛ هو المفتاح الوحيد الذي يسمح بتحديث مسودته على الخادم.
+  const draftToken = useRef<string | null>(null);
+  if (draftToken.current === null && typeof window !== "undefined") {
+    const key = "ama-draft-token";
+    let t = sessionStorage.getItem(key);
+    if (!t) {
+      t = crypto.randomUUID();
+      sessionStorage.setItem(key, t);
+    }
+    draftToken.current = t;
+  }
+
+  // أحدث لقطة من النموذج، ليقرأها حافظ المسودة عند مغادرة الصفحة دون
+  // إعادة تسجيل المستمعات مع كل ضغطة مفتاح.
+  const latest = useRef({ form, situation, leadSource, sent });
+  latest.current = { form, situation, leadSource, sent };
+
+  const saveDraft = useCallback(async () => {
+    const { form: f, situation: sit, leadSource: src, sent: done } = latest.current;
+    // لا نُنشئ سجلات مجهولة بلا فائدة: لا بد من معرّف واحد على الأقل.
+    if (done) return;
+    if (!f.name.trim() && !f.phone.trim() && !f.email.trim()) return;
+    if (!draftToken.current) return;
+    try {
+      await supabase.rpc("save_lead_draft", {
+        _token: draftToken.current,
+        _name: f.name.trim(),
+        _phone: f.phone.trim(),
+        _email: f.email.trim(),
+        _company: f.company.trim(),
+        _service: f.service,
+        _situation: sit ?? "",
+        _message: f.message.trim(),
+        _source: src,
+        _step: f.message.trim() ? "تفاصيل الطلب" : "إكمال بيانات التواصل",
+      });
+    } catch {
+      /* المسودة مساعدة فقط ولا يجوز أن تُفشل تجربة الزائر */
+    }
+  }, []);
+
+  // حفظ عند اللحظات المهمة فقط (لا مع كل حرف): مغادرة الصفحة أو إخفاء التبويب.
+  // ملاحظة: أحداث المغادرة غير موثوقة لأن المتصفح قد يُنهي الطلب غير المتزامن
+  // قبل اكتماله، لذلك الاعتماد الأساسي على الحفظ عند مغادرة الحقول (onBlur).
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState === "hidden") void saveDraft();
+    };
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", saveDraft);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", saveDraft);
+      void saveDraft();
+    };
+  }, [saveDraft]);
+
+  /** يُستدعى عند مغادرة حقل مؤثر — يحفظ فقط إذا توفّر معرّف للعميل. */
+  const onFieldBlur = () => void saveDraft();
 
   const set = (k: keyof FormState, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -91,20 +167,31 @@ export function ServiceRequestForm() {
       .filter(Boolean)
       .join("\n\n");
 
-    const { error } = await supabase.from("service_requests").insert({
-      name: form.name.trim(),
-      phone: form.phone.trim(),
-      email: form.email.trim() || null,
-      company: form.company.trim() || null,
-      service: form.service,
-      stage: answers["stage"] || form.stage,
-      budget: form.budget,
-      message: message || null,
+    // يُرقّي مسودة هذا الزائر إلى طلب مكتمل بدل إنشاء سجل مكرر،
+    // أو يُنشئ طلبًا جديدًا مباشرة إن لم تكن هناك مسودة.
+    const { error } = await supabase.rpc("submit_lead_draft", {
+      _token: draftToken.current,
+      _name: form.name.trim(),
+      _phone: form.phone.trim(),
+      _email: form.email.trim(),
+      _company: form.company.trim(),
+      _service: form.service,
+      _situation: situation ?? "",
+      _stage: answers["stage"] || form.stage,
+      _budget: form.budget,
+      _message: message,
+      _source: leadSource,
     });
     setSending(false);
     if (error) {
       toast.error("تعذّر إرسال الطلب، حاول مرة أخرى");
       return;
+    }
+    // المسودة أصبحت طلبًا مُرسَلًا: نبدأ رمزًا جديدًا حتى لا يُحدَّث الطلب لاحقًا.
+    if (typeof window !== "undefined") {
+      sessionStorage.removeItem("ama-draft-token");
+      draftToken.current = crypto.randomUUID();
+      sessionStorage.setItem("ama-draft-token", draftToken.current);
     }
     // تحويل آمن (اختياري) إلى Google Sheet من جهة الخادم — لا يعطّل النموذج إن لم يُضبط.
     void forwardLeadToSheet({
@@ -115,7 +202,7 @@ export function ServiceRequestForm() {
         company: form.company.trim() || null,
         service: form.service,
         message: message || null,
-        source: "website",
+        source: leadSource,
       },
     }).catch(() => {});
     setSent(true);
@@ -207,6 +294,7 @@ export function ServiceRequestForm() {
                   required
                   value={form.name}
                   onChange={(e) => set("name", e.target.value)}
+                  onBlur={onFieldBlur}
                   placeholder="الاسم الكامل"
                   className={cn(fieldClass, "mt-2")}
                 />
@@ -218,6 +306,7 @@ export function ServiceRequestForm() {
                   inputMode="tel"
                   value={form.phone}
                   onChange={(e) => set("phone", e.target.value)}
+                  onBlur={onFieldBlur}
                   placeholder="05xxxxxxxx"
                   className={cn(fieldClass, "mt-2")}
                 />
@@ -228,6 +317,7 @@ export function ServiceRequestForm() {
                   type="email"
                   value={form.email}
                   onChange={(e) => set("email", e.target.value)}
+                  onBlur={onFieldBlur}
                   placeholder="name@example.com"
                   className={cn(fieldClass, "mt-2")}
                 />
@@ -237,6 +327,7 @@ export function ServiceRequestForm() {
                 <input
                   value={form.company}
                   onChange={(e) => set("company", e.target.value)}
+                  onBlur={onFieldBlur}
                   placeholder="اسم الشركة أو المشروع"
                   className={cn(fieldClass, "mt-2")}
                 />
@@ -248,6 +339,7 @@ export function ServiceRequestForm() {
                   onChange={(e) => {
                     set("service", e.target.value);
                     setExtras({});
+                    setTimeout(onFieldBlur, 0);
                   }}
                   className={cn(fieldClass, "mt-2")}
                 >
@@ -292,6 +384,7 @@ export function ServiceRequestForm() {
                   rows={4}
                   value={form.message}
                   onChange={(e) => set("message", e.target.value)}
+                  onBlur={onFieldBlur}
                   placeholder="اكتب باختصار ما تحتاجه ومتى ترغب بالبدء"
                   className={cn(fieldClass, "mt-2 resize-none")}
                 />

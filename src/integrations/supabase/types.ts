@@ -62,6 +62,36 @@ export type Database = {
         }
         Relationships: []
       }
+      service_request_actions: {
+        Row: {
+          action_type: string
+          created_at: string
+          description: string | null
+          id: string
+          performed_by: string
+          performed_by_name: string | null
+          request_id: string
+        }
+        Insert: {
+          action_type: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          performed_by?: string
+          performed_by_name?: string | null
+          request_id: string
+        }
+        Update: {
+          action_type?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          performed_by?: string
+          performed_by_name?: string | null
+          request_id?: string
+        }
+        Relationships: []
+      }
       services: {
         Row: {
           category: string
@@ -134,6 +164,10 @@ export type Database = {
           notes: string | null
           phone: string
           service: string
+          situation: string | null
+          current_step: string | null
+          last_activity_at: string
+          draft_token: string | null
           source: string
           stage: string | null
           status: string
@@ -150,6 +184,10 @@ export type Database = {
           notes?: string | null
           phone: string
           service: string
+          situation?: string | null
+          current_step?: string | null
+          last_activity_at?: string
+          draft_token?: string | null
           source?: string
           stage?: string | null
           status?: string
@@ -166,6 +204,10 @@ export type Database = {
           notes?: string | null
           phone?: string
           service?: string
+          situation?: string | null
+          current_step?: string | null
+          last_activity_at?: string
+          draft_token?: string | null
           source?: string
           stage?: string | null
           status?: string
@@ -205,6 +247,48 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      save_lead_draft: {
+        Args: {
+          _token: string
+          _name: string
+          _phone: string
+          _email: string
+          _company: string
+          _service: string
+          _situation: string
+          _message: string
+          _source: string
+          _step: string
+        }
+        Returns: string
+      }
+      submit_lead_draft: {
+        Args: {
+          _token: string | null
+          _name: string
+          _phone: string
+          _email: string
+          _company: string
+          _service: string
+          _situation: string
+          _stage: string
+          _budget: string
+          _message: string
+          _source: string
+        }
+        Returns: string
+      }
+      admin_list_users: {
+        Args: Record<string, never>
+        Returns: {
+          user_id: string
+          email: string
+          display_name: string
+          created_at: string
+          last_sign_in_at: string | null
+          is_admin: boolean
+        }[]
       }
     }
     Enums: {

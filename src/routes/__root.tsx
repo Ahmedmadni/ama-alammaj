@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -81,7 +82,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "AMA | شركة العماج محمد عبدالرحمن للخدمات المتكاملة" },
-      { name: "description", content: "شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA) — حلول أعمال ونمو متكاملة." },
+      {
+        name: "description",
+        content: "شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA) — حلول أعمال ونمو متكاملة.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -118,13 +122,18 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  // زر التواصل العائم خاص بزوّار الموقع، ولا يظهر داخل لوحة التحكم حيث
+  // يتعارض مع الشريط الجانبي ويحجب زر تسجيل الخروج.
+  const isAdminArea = pathname === "/admin" || pathname.startsWith("/admin/");
 
   return (
     <QueryClientProvider client={queryClient}>
       <MotionConfig reducedMotion="user">
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
-        <FloatingContact />
+        {!isAdminArea && <FloatingContact />}
         <Toaster position="top-center" richColors />
       </MotionConfig>
     </QueryClientProvider>
