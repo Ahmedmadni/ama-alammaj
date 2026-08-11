@@ -30,12 +30,12 @@ export function Hero() {
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="max-w-2xl"
         >
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold text-navy-foreground backdrop-blur">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold text-primary-foreground text-shadow-hero backdrop-blur">
             <span className="h-1.5 w-1.5 rounded-full bg-growth" aria-hidden />
             منصة سعودية لحلول الأعمال والنمو
           </span>
 
-          <h1 className="mt-6 text-4xl font-extrabold leading-[1.22] tracking-tight text-navy-foreground sm:text-5xl lg:text-[4rem] lg:leading-[1.15]">
+          <h1 className="text-shadow-hero mt-6 text-4xl font-extrabold leading-[1.22] tracking-tight text-primary-foreground sm:text-5xl lg:text-[4rem] lg:leading-[1.15]">
             كل ما يحتاجه مشروعك
             <br />
             <span className="text-sky">للانطلاق والنمو…</span>
@@ -43,7 +43,7 @@ export function Hero() {
             في مكان واحد
           </h1>
 
-          <p className="mt-6 max-w-xl text-base leading-loose text-navy-foreground/80 sm:text-lg">
+          <p className="text-shadow-hero mt-6 max-w-xl text-base leading-loose text-primary-foreground/90 sm:text-lg">
             نساعد الشركات الناشئة والمنشآت الصغيرة على بناء أساس منظم، وصناعة حضور احترافي،
             واختيار الحلول المناسبة، وتطوير أعمالها من خلال منظومة متكاملة تجمع بين التنظيم
             والتقنية والتصميم والتسويق ودعم التشغيل.
@@ -52,13 +52,13 @@ export function Hero() {
           <div className="mt-8 flex flex-wrap gap-3">
             <a
               href="#cta"
-              className="rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-primary-foreground shadow-lift transition-all hover:bg-secondary"
+              className="rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-primary-foreground ring-2 ring-primary-foreground/45 shadow-lift transition-all hover:bg-secondary hover:ring-primary-foreground/60"
             >
               ابدأ رحلة مشروعك
             </a>
             <a
               href="#solutions"
-              className="rounded-full border border-white/35 bg-white/10 px-7 py-3.5 text-sm font-semibold text-navy-foreground backdrop-blur transition-all hover:bg-white/20"
+              className="rounded-full border border-white/35 bg-white/10 px-7 py-3.5 text-sm font-semibold text-primary-foreground text-shadow-hero backdrop-blur transition-all hover:bg-white/20"
             >
               استكشف الحلول
             </a>
@@ -71,12 +71,13 @@ export function Hero() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 0.4 + i * 0.07 }}
-                className="rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold text-navy-foreground backdrop-blur"
+                className="text-shadow-hero rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold text-primary-foreground backdrop-blur"
               >
                 {c}
               </motion.span>
             ))}
           </div>
+
         </motion.div>
       </div>
     </section>

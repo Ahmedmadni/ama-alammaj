@@ -20,7 +20,7 @@ export function Logo({ tone = "light" }: { tone?: "light" | "dark" }) {
         <span
           className={cn(
             "block text-lg font-extrabold tracking-tight",
-            tone === "dark" ? "text-primary-foreground" : "text-navy",
+            tone === "dark" ? "text-navy" : "text-primary-foreground",
           )}
         >
           العماج
@@ -28,7 +28,7 @@ export function Logo({ tone = "light" }: { tone?: "light" | "dark" }) {
         <span
           className={cn(
             "block text-[10px]",
-            tone === "dark" ? "text-primary-foreground/60" : "text-muted-foreground",
+            tone === "dark" ? "text-muted-foreground" : "text-primary-foreground/70",
           )}
         >
           شركة العماج محمد عبدالرحمن للخدمات المتكاملة
@@ -37,6 +37,7 @@ export function Logo({ tone = "light" }: { tone?: "light" | "dark" }) {
     </span>
   );
 }
+
 
 export function Navigation() {
   const [scrolled, setScrolled] = useState(false);
@@ -59,12 +60,15 @@ export function Navigation() {
       <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 sm:px-6 lg:py-4">
         <div className="flex min-w-0 items-center gap-8">
           <Link to="/" className="shrink-0">
-            <Logo />
+            <Logo tone={scrolled ? "dark" : "light"} />
           </Link>
           <nav className="hidden items-center gap-6 xl:flex">
             <Link
               to="/"
-              className="text-sm font-medium text-navy/80 transition-colors hover:text-primary"
+              className={cn(
+                "text-sm font-medium transition-colors",
+                scrolled ? "text-navy/80 hover:text-primary" : "text-primary-foreground/90 hover:text-primary-foreground",
+              )}
             >
               الرئيسية
             </Link>
@@ -72,29 +76,43 @@ export function Navigation() {
               <Link
                 key={l.to}
                 to={l.to}
-                activeProps={{ className: "text-primary" }}
-                className="text-sm font-medium text-navy/80 transition-colors hover:text-primary"
+                activeProps={{
+                  className: cn(scrolled ? "text-primary" : "text-primary-foreground"),
+                }}
+                className={cn(
+                  "text-sm font-medium transition-colors",
+                  scrolled ? "text-navy/80 hover:text-primary" : "text-primary-foreground/90 hover:text-primary-foreground",
+                )}
               >
                 {l.label}
               </Link>
             ))}
           </nav>
-
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <a
-            href="/request"
-            className="hidden rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-soft transition-all hover:bg-secondary sm:inline-flex"
+          <Link
+            to="/request"
+            className={cn(
+              "hidden rounded-full px-5 py-2.5 text-sm font-semibold shadow-soft transition-all sm:inline-flex",
+              scrolled
+                ? "bg-primary text-primary-foreground hover:bg-secondary"
+                : "bg-primary text-primary-foreground ring-2 ring-primary-foreground/45 hover:bg-secondary hover:ring-primary-foreground/60",
+            )}
           >
             ابدأ مشروعك
-          </a>
+          </Link>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-label="القائمة"
             aria-expanded={open}
-            className="grid h-10 w-10 place-items-center rounded-xl border border-hairline bg-background text-navy xl:hidden"
+            className={cn(
+              "grid h-10 w-10 place-items-center rounded-xl transition-colors",
+              scrolled
+                ? "border border-hairline bg-background text-navy"
+                : "border border-primary-foreground/25 bg-primary-foreground/10 text-primary-foreground",
+            )}
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
               {open ? (
@@ -135,13 +153,13 @@ export function Navigation() {
                 </Link>
               ))}
 
-              <a
-                href="/request"
+              <Link
+                to="/request"
                 onClick={() => setOpen(false)}
-                className="mt-2 rounded-full bg-primary px-5 py-3 text-center text-sm font-semibold text-primary-foreground"
+                className="mt-2 rounded-full bg-primary px-5 py-3 text-center text-sm font-semibold text-primary-foreground ring-2 ring-primary-foreground/30"
               >
                 ابدأ مشروعك
-              </a>
+              </Link>
             </div>
           </motion.nav>
         )}
@@ -149,3 +167,4 @@ export function Navigation() {
     </header>
   );
 }
+
