@@ -1,9 +1,10 @@
-import { motion } from "motion/react";
 import { challenges } from "@/data/site";
 
 /**
- * شريط تحديات متصل إلى ما لا نهاية: نُكرر المجموعة أربع مرات
- * ونحرّك المسار بمقدار 50% فقط لتبقى الحركة سلسة بلا فراغ أو قفزة.
+ * شريط تحديات متصل إلى ما لا نهاية: نُكرر المجموعة أربع مرات ونحرّك المسار
+ * بمقدار 50% فقط لتبقى الحركة سلسة بلا فراغ أو قفزة. الحركة CSS حقيقية
+ * (marquee-track) لا Framer Motion، حتى يعمل الإيقاف عند hover فعليًا
+ * ويُحترم تقليل الحركة تلقائيًا دون أي منطق جافاسكربت إضافي.
  */
 export function ChallengesTicker() {
   const group = [...challenges, ...challenges];
@@ -15,7 +16,7 @@ export function ChallengesTicker() {
           هل تواجه أحد هذه التحديات؟
         </h2>
       </div>
-      <div className="group relative mt-5 overflow-hidden">
+      <div className="relative mt-5 overflow-hidden">
         <div
           className="pointer-events-none absolute inset-y-0 start-0 z-10 w-16 bg-gradient-to-l from-transparent to-mist"
           aria-hidden
@@ -24,10 +25,9 @@ export function ChallengesTicker() {
           className="pointer-events-none absolute inset-y-0 end-0 z-10 w-16 bg-gradient-to-r from-transparent to-mist"
           aria-hidden
         />
-        <motion.ul
-          className="flex w-max list-none gap-3 group-hover:[animation-play-state:paused]"
-          animate={{ x: ["0%", "-50%"] }}
-          transition={{ duration: 28, repeat: Infinity, ease: "linear", repeatType: "loop" }}
+        <ul
+          className="marquee-track flex w-max list-none gap-3"
+          style={{ animationDuration: "34s" }}
         >
           {items.map((t, i) => (
             <li
@@ -38,7 +38,7 @@ export function ChallengesTicker() {
               {t}
             </li>
           ))}
-        </motion.ul>
+        </ul>
       </div>
     </section>
   );

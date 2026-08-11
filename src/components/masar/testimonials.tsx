@@ -1,17 +1,25 @@
-import { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
 import { testimonials } from "@/data/testimonials";
 import { SectionHeader } from "./section";
-import { cn } from "@/lib/utils";
+
+function initials(name: string) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join("");
+}
 
 /**
- * آراء العملاء — أصوات تحريرية لا شريط بطاقات: رأي بارز واحد يُختار من
- * فهرس أسماء نصي بحت (بلا حدود أو ظلال)، لا تقدّم زمني تلقائي. البيانات
- * مؤقتة (isTemporary) إلى حين توفر شهادات موثّقة.
+ * آراء العملاء — شريط أفقي متصل إلى ما لا نهاية بأسلوب تعليق اجتماعي مختصر
+ * لا بطاقة كبيرة تقليدية. البيانات مؤقتة (isTemporary) إلى حين توفر شهادات
+ * موثّقة، والإفصاح بذلك ظاهر في نص الفقرة التعريفية. الحركة CSS حقيقية
+ * (marquee-track) فتتوقف فعليًا عند hover أو focus، وتُحترم تلقائيًا عند
+ * تقليل الحركة.
  */
 export function Testimonials() {
-  const [featuredId, setFeaturedId] = useState(testimonials[0]!.id);
-  const featured = testimonials.find((t) => t.id === featuredId) ?? testimonials[0]!;
+  const group = [...testimonials, ...testimonials];
+  const items = [...group, ...group];
 
   return (
     <section
@@ -26,82 +34,65 @@ export function Testimonials() {
           subtitle="نماذج توضيحية لتجارب عملاء في مراحل مختلفة، إلى حين توفر شهادات موثّقة."
           align="start"
         />
+      </div>
 
-        <div className="mt-12 grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
-          <div className="relative">
-            <span className="font-display block text-8xl leading-none text-primary/15" aria-hidden>
-              ”
-            </span>
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.figure
-                key={featured.id}
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -14 }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                className="-mt-6"
+      <div className="relative mt-12 overflow-hidden">
+        <div
+          className="pointer-events-none absolute inset-y-0 start-0 z-10 w-10 bg-gradient-to-l from-transparent to-mist sm:w-24"
+          aria-hidden
+        />
+        <div
+          className="pointer-events-none absolute inset-y-0 end-0 z-10 w-10 bg-gradient-to-r from-transparent to-mist sm:w-24"
+          aria-hidden
+        />
+
+        <ul
+          className="marquee-track flex w-max list-none gap-4 px-4 sm:gap-5 sm:px-6"
+          style={{ animationDuration: "55s" }}
+        >
+          {items.map((t, i) => {
+            const duplicate = i >= group.length;
+            return (
+              <li
+                key={`${t.id}-${i}`}
+                aria-hidden={duplicate}
+                tabIndex={duplicate ? -1 : 0}
+                className="w-[19rem] shrink-0 rounded-2xl border border-hairline/80 bg-background p-5 shadow-soft outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-primary sm:w-[21rem] sm:p-6"
               >
-                <blockquote className="font-display text-2xl font-bold leading-snug text-navy sm:text-3xl lg:text-[2.25rem] lg:leading-[1.25]">
-                  {featured.quote}
-                </blockquote>
-                <figcaption className="mt-9 flex items-center gap-4 border-t border-hairline pt-6">
-                  <span className="h-10 w-px shrink-0 bg-primary" aria-hidden />
-                  <span className="flex flex-col">
-                    <span className="text-base font-bold text-navy">{featured.clientName}</span>
-                    <span className="text-sm text-muted-foreground">
-                      {featured.clientRole} · {featured.service}
-                    </span>
-                  </span>
-                </figcaption>
-              </motion.figure>
-            </AnimatePresence>
-          </div>
-
-          <nav aria-label="اختيار رأي عميل" className="flex flex-col">
-            {testimonials.map((t, i) => {
-              const active = t.id === featured.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setFeaturedId(t.id)}
-                  aria-current={active}
-                  className={cn(
-                    "group flex items-baseline gap-3 border-b border-hairline/70 py-4 text-start transition-colors first:pt-0 last:border-b-0",
-                  )}
-                >
+                <div className="flex items-center gap-3">
                   <span
-                    className={cn(
-                      "font-display text-xs tabular-nums transition-colors",
-                      active ? "text-primary" : "text-navy/25",
-                    )}
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sky text-xs font-bold text-primary"
                     aria-hidden
                   >
-                    {String(i + 1).padStart(2, "0")}
+                    {initials(t.clientName)}
                   </span>
-                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span
-                      className={cn(
-                        "text-base font-bold transition-colors",
-                        active ? "text-navy" : "text-navy/35 group-hover:text-navy/70",
-                      )}
-                    >
-                      {t.clientName}
-                    </span>
-                    <span
-                      className={cn(
-                        "text-xs transition-colors",
-                        active ? "text-muted-foreground" : "text-navy/25",
-                      )}
-                    >
-                      {t.service}
-                    </span>
+                  <span className="flex min-w-0 flex-col">
+                    <span className="truncate text-sm font-bold text-navy">{t.clientName}</span>
+                    <span className="truncate text-xs text-muted-foreground">{t.clientRole}</span>
                   </span>
-                </button>
-              );
-            })}
-          </nav>
-        </div>
+                </div>
+
+                <p className="mt-4 text-sm font-normal leading-relaxed text-navy/80">
+                  {`"${t.quote}"`}
+                </p>
+
+                <div className="mt-4 flex items-center gap-1.5 border-t border-hairline/60 pt-3 text-xs font-semibold text-primary">
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-3.5 w-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    aria-hidden
+                  >
+                    <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  {t.service}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

@@ -164,6 +164,30 @@
   filter: saturate(0.96) contrast(1.04);
 }
 
+@keyframes marquee-track {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/*
+ * شريط أفقي متصل إلى ما لا نهاية (التحديات، آراء العملاء): يعتمد على
+ * @keyframes CSS حقيقية بدل Framer Motion حتى يعمل إيقاف الحركة فعليًا
+ * عند :hover/:focus-within، ويلتزم تقليل الحركة ذاتيًا دون جافاسكربت.
+ */
+@utility marquee-track {
+  animation: marquee-track 34s linear infinite;
+  &:hover,
+  &:focus-within {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,
