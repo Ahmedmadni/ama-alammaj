@@ -110,7 +110,7 @@ export function CTASection() {
                 loading="lazy"
                 width={1200}
                 height={912}
-                className="h-64 w-full object-cover lg:h-80"
+                className="img-editorial h-64 w-full object-cover lg:h-80"
               />
             </div>
           </div>

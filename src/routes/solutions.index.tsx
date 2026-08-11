@@ -2,13 +2,15 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Navigation } from "@/components/masar/navigation";
 import { Footer, CTASection } from "@/components/masar/closing";
 import { SolutionCard } from "@/components/masar/sections";
-import { solutions } from "@/data/site";
+import { listPublicServices } from "@/lib/services.functions";
+import type { Service } from "@/data/services";
 
 const title = "الحلول | AMA — حلول أعمال ونمو متكاملة";
 const description =
   "استعرض حلول شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA): الشركات الناشئة، الحلول الرقمية، التسويق والنمو، التنظيم والتشغيل، البرامج والأنظمة، والكفاءات والفرق.";
 
 export const Route = createFileRoute("/solutions/")({
+  loader: () => listPublicServices(),
   head: () => ({
     meta: [
       { title },
@@ -31,6 +33,7 @@ export const Route = createFileRoute("/solutions/")({
 });
 
 function SolutionsPage() {
+  const services = Route.useLoaderData() as Service[];
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
@@ -52,7 +55,7 @@ function SolutionsPage() {
         <section className="py-14 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {solutions.map((s, i) => (
+              {services.map((s, i) => (
                 <SolutionCard key={s.id} s={s} index={i} />
               ))}
             </div>

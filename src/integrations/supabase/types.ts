@@ -62,6 +62,66 @@ export type Database = {
         }
         Relationships: []
       }
+      services: {
+        Row: {
+          category: string
+          cta_label: string | null
+          cta_url: string | null
+          created_at: string
+          icon: string
+          id: string
+          image: string | null
+          includes: string[]
+          intro: string | null
+          is_active: boolean
+          outcomes: string[]
+          short_desc: string
+          show_homepage: boolean
+          slug: string
+          sort_order: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          category?: string
+          cta_label?: string | null
+          cta_url?: string | null
+          created_at?: string
+          icon?: string
+          id?: string
+          image?: string | null
+          includes?: string[]
+          intro?: string | null
+          is_active?: boolean
+          outcomes?: string[]
+          short_desc?: string
+          show_homepage?: boolean
+          slug: string
+          sort_order?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          cta_label?: string | null
+          cta_url?: string | null
+          created_at?: string
+          icon?: string
+          id?: string
+          image?: string | null
+          includes?: string[]
+          intro?: string | null
+          is_active?: boolean
+          outcomes?: string[]
+          short_desc?: string
+          show_homepage?: boolean
+          slug?: string
+          sort_order?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       service_requests: {
         Row: {
           budget: string | null
@@ -71,10 +131,13 @@ export type Database = {
           id: string
           message: string | null
           name: string
+          notes: string | null
           phone: string
           service: string
+          source: string
           stage: string | null
           status: string
+          updated_at: string
         }
         Insert: {
           budget?: string | null
@@ -84,10 +147,13 @@ export type Database = {
           id?: string
           message?: string | null
           name: string
+          notes?: string | null
           phone: string
           service: string
+          source?: string
           stage?: string | null
           status?: string
+          updated_at?: string
         }
         Update: {
           budget?: string | null
@@ -97,10 +163,13 @@ export type Database = {
           id?: string
           message?: string | null
           name?: string
+          notes?: string | null
           phone?: string
           service?: string
+          source?: string
           stage?: string | null
           status?: string
+          updated_at?: string
         }
         Relationships: []
       }
