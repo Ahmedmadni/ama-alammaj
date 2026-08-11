@@ -20,7 +20,7 @@ export function Logo({ tone = "light" }: { tone?: "light" | "dark" }) {
         <span
           className={cn(
             "block text-lg font-extrabold tracking-tight",
-            tone === "dark" ? "text-primary-foreground" : "text-navy",
+            tone === "dark" ? "text-navy" : "text-primary-foreground",
           )}
         >
           العماج
@@ -28,7 +28,7 @@ export function Logo({ tone = "light" }: { tone?: "light" | "dark" }) {
         <span
           className={cn(
             "block text-[10px]",
-            tone === "dark" ? "text-primary-foreground/60" : "text-muted-foreground",
+            tone === "dark" ? "text-muted-foreground" : "text-primary-foreground/70",
           )}
         >
           شركة العماج محمد عبدالرحمن للخدمات المتكاملة
@@ -37,6 +37,7 @@ export function Logo({ tone = "light" }: { tone?: "light" | "dark" }) {
     </span>
   );
 }
+
 
 export function Navigation() {
   const [scrolled, setScrolled] = useState(false);
