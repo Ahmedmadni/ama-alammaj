@@ -19,7 +19,7 @@ export const nav = [
 export const navAnchors = [
   { label: "الحلول", to: "/solutions" as const },
   { label: "أعمالنا", to: "/portfolio" as const },
-  { label: "لماذا مسار", to: "/why-us" as const },
+  { label: "لماذا AMA", to: "/why-us" as const },
   { label: "البرامج والأنظمة", to: "/systems" as const },
   { label: "طلب خدمة", to: "/request" as const },
 ];
@@ -340,7 +340,7 @@ export const testimonials = [
     name: "خالد العتيبي",
     role: "مؤسس متجر إلكتروني",
     quote:
-      "ساعدني فريق مسار على ترتيب أولويات المشروع قبل الإنفاق، وانطلق المتجر بتجربة استخدام واضحة ونتائج ملموسة.",
+      "ساعدني فريق AMA على ترتيب أولويات المشروع قبل الإنفاق، وانطلق المتجر بتجربة استخدام واضحة ونتائج ملموسة.",
     initials: "خ ع",
   },
   {

@@ -63,7 +63,7 @@ export function BrowserFrame({
         {project.previewImage ? (
           <img
             src={project.previewImage}
-            alt={`لقطة من ${project.title} — ${project.category} من تنفيذ مسار`}
+            alt={`لقطة من ${project.title} — ${project.category} من تنفيذ AMA`}
             loading="lazy"
             width={1440}
             height={900}

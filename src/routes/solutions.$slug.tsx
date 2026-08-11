@@ -13,10 +13,10 @@ export const Route = createFileRoute("/solutions/$slug")({
   head: ({ loaderData }) => {
     if (!loaderData) {
       return {
-        meta: [{ title: "الحل غير موجود | مسار" }, { name: "robots", content: "noindex" }],
+        meta: [{ title: "الحل غير موجود | AMA" }, { name: "robots", content: "noindex" }],
       };
     }
-    const title = `${loaderData.title} | مسار`;
+    const title = `${loaderData.title} | AMA`;
     const description = loaderData.intro.slice(0, 155);
     return {
       meta: [

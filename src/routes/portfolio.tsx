@@ -8,9 +8,9 @@ import { sortProjects, type Project } from "@/data/projects";
 import { listPublicProjects } from "@/lib/projects.functions";
 import { cn } from "@/lib/utils";
 
-const title = "أعمالنا | مسار — مواقع ومنصات ومتاجر رقمية";
+const title = "أعمالنا | AMA — مواقع ومنصات ومتاجر رقمية";
 const description =
-  "استعرض المشاريع الرقمية والمنصات والمتاجر التي عملنا على تصميمها وتطويرها في مسار.";
+  "استعرض المشاريع الرقمية والمنصات والمتاجر التي عملنا على تصميمها وتطويرها في شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA).";
 
 export const Route = createFileRoute("/portfolio")({
   loader: () => listPublicProjects(),

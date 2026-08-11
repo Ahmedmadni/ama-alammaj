@@ -160,7 +160,7 @@ export function WhyUsGrid() {
     <section id="why-us" className="py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SectionHeader
-          eyebrow="لماذا مسار"
+          eyebrow="لماذا AMA"
           title="حلول مترابطة صُممت حول احتياجات مشروعك"
           align="start"
         />
