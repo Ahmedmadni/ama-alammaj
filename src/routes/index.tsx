@@ -75,7 +75,7 @@ export const Route = createFileRoute("/")({
   ),
 });
 
-const homeWhyUs = whyUs.slice(0, 4);
+const homeWhyUs = whyUs.slice(0, 5);
 
 function Index() {
   const { projects, services } = Route.useLoaderData() as {

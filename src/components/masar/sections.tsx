@@ -161,46 +161,67 @@ export function GrowthJourney() {
   );
 }
 
+/**
+ * لماذا AMA — تركيبة تحريرية غير متماثلة (نص + خط زمني مرقّم) بدل شبكة
+ * بطاقات: تشرح كيف تربط AMA احتياجات المشروع المختلفة ضمن منظومة واحدة،
+ * بدل عرضها كخدمات منفصلة. تُستخدم في الرئيسية وصفحة "لماذا AMA" معًا.
+ */
 export function WhyUsGrid({ items = whyUs }: { items?: typeof whyUs }) {
   return (
-    <section id="why-us" className="py-20 lg:py-28">
+    <section id="why-us" aria-labelledby="why-us-title" className="py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <SectionHeader
-          eyebrow="لماذا AMA"
-          title="حلول مترابطة صُممت حول احتياجات مشروعك"
-          align="start"
-        />
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
-          {items.map((f, i) => {
-            const variant = i === 0 ? "navy" : i % 3 === 1 ? "sky" : "white";
-            return (
-              <Reveal
-                key={f.title}
-                delay={i * 0.05}
-                className={cn(i === 0 && "md:col-span-2", i === 3 && "md:col-span-2")}
+        <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+          <Reveal>
+            <div className="lg:sticky lg:top-28">
+              <span className="mb-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">
+                <span className="h-px w-6 bg-primary" aria-hidden />
+                لماذا AMA
+              </span>
+              <h2
+                id="why-us-title"
+                className="font-display text-3xl font-extrabold leading-tight tracking-tight text-navy sm:text-4xl lg:text-[2.75rem] lg:leading-[1.15]"
               >
-                <motion.div
-                  whileHover={{ y: -5 }}
-                  className={cn(
-                    "flex h-full flex-col justify-between gap-6 rounded-3xl border p-7",
-                    variant === "navy" && "border-navy bg-navy text-primary-foreground shadow-lift",
-                    variant === "sky" && "border-hairline bg-sky text-navy",
-                    variant === "white" && "border-hairline bg-background text-navy shadow-soft",
-                  )}
-                >
+                حلول مترابطة صُممت حول احتياجات مشروعك
+              </h2>
+              <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground">
+                تجمع AMA بين الاستراتيجية وتنظيم الأعمال والحلول الرقمية والهوية والتسويق والدعم
+                التشغيلي ضمن منظومة واحدة مترابطة، بدل التعامل مع جهات متفرقة لكل احتياج على حدة.
+              </p>
+              <Link
+                to="/solutions"
+                className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-primary"
+              >
+                استكشف كل الحلول
+                <span aria-hidden>←</span>
+              </Link>
+            </div>
+          </Reveal>
+
+          <div>
+            {items.map((f, i) => (
+              <Reveal key={f.title} delay={i * 0.06}>
+                <div className="group flex items-start gap-4 border-t border-hairline py-6 first:border-t-0 first:pt-0 sm:gap-5">
                   <span
                     className={cn(
-                      "text-sm font-semibold",
-                      variant === "navy" ? "text-primary-foreground/70" : "text-primary",
+                      "font-display grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold tabular-nums transition-colors",
+                      i === 0
+                        ? "bg-primary text-primary-foreground"
+                        : "border border-hairline text-navy/45 group-hover:border-primary group-hover:text-primary",
                     )}
+                    aria-hidden
                   >
-                    {f.metric}
+                    {String(i + 1).padStart(2, "0")}
                   </span>
-                  <h3 className="text-xl font-bold leading-snug">{f.title}</h3>
-                </motion.div>
+                  <div className="min-w-0 flex-1 pt-1">
+                    <h3 className="text-lg font-bold text-navy sm:text-xl">{f.title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                      {f.metric}
+                    </p>
+                  </div>
+                </div>
               </Reveal>
-            );
-          })}
+            ))}
+          </div>
         </div>
       </div>
     </section>
