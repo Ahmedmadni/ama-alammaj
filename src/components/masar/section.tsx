@@ -28,24 +28,29 @@ export function SectionHeader({
         initial={{ opacity: 0, y: 18 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
         className={cn("max-w-2xl", align === "center" && !action && "mx-auto")}
       >
         {eyebrow && (
           <span
             className={cn(
-              "mb-3 inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold",
-              tone === "dark"
-                ? "bg-primary-foreground/10 text-primary-foreground"
-                : "bg-sky text-primary",
+              "mb-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em]",
+              tone === "dark" ? "text-primary-foreground/70" : "text-primary",
             )}
           >
+            <span
+              className={cn(
+                "h-px w-6",
+                tone === "dark" ? "bg-primary-foreground/50" : "bg-primary",
+              )}
+              aria-hidden
+            />
             {eyebrow}
           </span>
         )}
         <h2
           className={cn(
-            "text-2xl font-bold tracking-tight sm:text-3xl lg:text-[2.5rem] lg:leading-[1.2]",
+            "font-display text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-[3rem] lg:leading-[1.12]",
             tone === "dark" ? "text-primary-foreground" : "text-navy",
           )}
         >
@@ -54,7 +59,7 @@ export function SectionHeader({
         {subtitle && (
           <p
             className={cn(
-              "mt-3 text-base leading-relaxed",
+              "mt-4 text-base leading-relaxed sm:text-lg",
               tone === "dark" ? "text-primary-foreground/75" : "text-muted-foreground",
             )}
           >
@@ -85,12 +90,30 @@ export function CarouselArrows({
   return (
     <div className={cn("flex items-center gap-2", className)}>
       <button type="button" onClick={onNext} disabled={atEnd} aria-label="التالي" className={base}>
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg
+          viewBox="0 0 24 24"
+          className="h-5 w-5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
           <path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
-      <button type="button" onClick={onPrev} disabled={atStart} aria-label="السابق" className={base}>
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
+      <button
+        type="button"
+        onClick={onPrev}
+        disabled={atStart}
+        aria-label="السابق"
+        className={base}
+      >
+        <svg
+          viewBox="0 0 24 24"
+          className="h-5 w-5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
           <path d="M9 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
@@ -112,7 +135,7 @@ export function Reveal({
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}

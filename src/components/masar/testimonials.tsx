@@ -1,18 +1,17 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { testimonials } from "@/data/testimonials";
-import { SectionHeader, Reveal } from "./section";
+import { SectionHeader } from "./section";
 import { cn } from "@/lib/utils";
 
 /**
- * آراء العملاء — تركيبة تحريرية ثابتة (لا شريط دوّار): رأي بارز واحد
- * ومعاينات لبقية الآراء، اختيار الرأي البارز بنقرة بدل التقدّم الزمني
- * التلقائي. البيانات مؤقتة (isTemporary) إلى حين توفر شهادات حقيقية.
+ * آراء العملاء — أصوات تحريرية لا شريط بطاقات: رأي بارز واحد يُختار من
+ * فهرس أسماء نصي بحت (بلا حدود أو ظلال)، لا تقدّم زمني تلقائي. البيانات
+ * مؤقتة (isTemporary) إلى حين توفر شهادات موثّقة.
  */
 export function Testimonials() {
   const [featuredId, setFeaturedId] = useState(testimonials[0]!.id);
   const featured = testimonials.find((t) => t.id === featuredId) ?? testimonials[0]!;
-  const others = testimonials.filter((t) => t.id !== featured.id);
 
   return (
     <section
@@ -28,28 +27,28 @@ export function Testimonials() {
           align="start"
         />
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
-          <div className="relative overflow-hidden rounded-3xl border border-hairline bg-background p-8 shadow-soft sm:p-12">
-            <span className="font-display text-7xl leading-none text-primary/15" aria-hidden>
+        <div className="mt-12 grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
+          <div className="relative">
+            <span className="font-display block text-8xl leading-none text-primary/15" aria-hidden>
               ”
             </span>
             <AnimatePresence mode="wait" initial={false}>
               <motion.figure
                 key={featured.id}
-                initial={{ opacity: 0, y: 12 }}
+                initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -12 }}
+                exit={{ opacity: 0, y: -14 }}
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                className="-mt-4"
+                className="-mt-6"
               >
-                <blockquote className="font-display text-xl font-bold leading-snug text-navy sm:text-2xl lg:text-[1.75rem]">
+                <blockquote className="font-display text-2xl font-bold leading-snug text-navy sm:text-3xl lg:text-[2.25rem] lg:leading-[1.25]">
                   {featured.quote}
                 </blockquote>
-                <figcaption className="mt-8 flex items-center gap-4 border-t border-hairline pt-6">
-                  <span className="h-9 w-px shrink-0 bg-primary" aria-hidden />
+                <figcaption className="mt-9 flex items-center gap-4 border-t border-hairline pt-6">
+                  <span className="h-10 w-px shrink-0 bg-primary" aria-hidden />
                   <span className="flex flex-col">
-                    <span className="text-sm font-bold text-navy">{featured.clientName}</span>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-base font-bold text-navy">{featured.clientName}</span>
+                    <span className="text-sm text-muted-foreground">
                       {featured.clientRole} · {featured.service}
                     </span>
                   </span>
@@ -58,30 +57,50 @@ export function Testimonials() {
             </AnimatePresence>
           </div>
 
-          <div className="flex flex-col gap-3">
-            {others.map((t, i) => (
-              <Reveal key={t.id} delay={0.05 + i * 0.04}>
+          <nav aria-label="اختيار رأي عميل" className="flex flex-col">
+            {testimonials.map((t, i) => {
+              const active = t.id === featured.id;
+              return (
                 <button
+                  key={t.id}
                   type="button"
                   onClick={() => setFeaturedId(t.id)}
+                  aria-current={active}
                   className={cn(
-                    "group flex w-full flex-col gap-2 rounded-2xl border border-hairline bg-background p-5 text-start shadow-soft transition-colors hover:border-primary",
+                    "group flex items-baseline gap-3 border-b border-hairline/70 py-4 text-start transition-colors first:pt-0 last:border-b-0",
                   )}
                 >
-                  <p className="line-clamp-2 text-sm leading-relaxed text-navy/80">{t.quote}</p>
-                  <span className="mt-1 flex items-center justify-between">
-                    <span className="text-xs font-bold text-navy">{t.clientName}</span>
+                  <span
+                    className={cn(
+                      "font-display text-xs tabular-nums transition-colors",
+                      active ? "text-primary" : "text-navy/25",
+                    )}
+                    aria-hidden
+                  >
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span
-                      className="text-xs font-semibold text-primary opacity-0 transition-opacity group-hover:opacity-100"
-                      aria-hidden
+                      className={cn(
+                        "text-base font-bold transition-colors",
+                        active ? "text-navy" : "text-navy/35 group-hover:text-navy/70",
+                      )}
                     >
-                      عرض الرأي ←
+                      {t.clientName}
+                    </span>
+                    <span
+                      className={cn(
+                        "text-xs transition-colors",
+                        active ? "text-muted-foreground" : "text-navy/25",
+                      )}
+                    >
+                      {t.service}
                     </span>
                   </span>
                 </button>
-              </Reveal>
-            ))}
-          </div>
+              );
+            })}
+          </nav>
         </div>
       </div>
     </section>
