@@ -128,8 +128,8 @@ export function Footer() {
           <div>
             <Logo tone="dark" />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-primary-foreground/65">
-              نساعد الشركات الناشئة والمنشآت الصغيرة على الانطلاق والتنظيم والنمو من خلال منظومة
-              متكاملة.
+              شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA) تساعد الشركات الناشئة والمنشآت
+              الصغيرة على الانطلاق والتنظيم والنمو من خلال منظومة متكاملة.
             </p>
             <div className="mt-5 flex gap-2">
               {["in", "X", "ig", "yt"].map((s) => (
@@ -162,7 +162,7 @@ export function Footer() {
         <div className="flex flex-col gap-6 py-8">
           <p className="text-xs leading-relaxed text-primary-foreground/45">{legalNote}</p>
           <div className="flex flex-col gap-3 text-xs text-primary-foreground/55 sm:flex-row sm:items-center sm:justify-between">
-            <span>جميع الحقوق محفوظة © مسار</span>
+            <span>جميع الحقوق محفوظة © شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA)</span>
             <div className="flex flex-wrap gap-4">
               <span>سياسة الخصوصية</span>
               <span>الشروط والأحكام</span>

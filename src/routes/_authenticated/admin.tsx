@@ -5,8 +5,8 @@ import { mapProject, sortProjects, type Project, type ProjectRow } from "@/data/
 import { Logo } from "@/components/masar/navigation";
 import { cn } from "@/lib/utils";
 
-const title = "لوحة التحكم | مسار";
-const description = "إدارة الأعمال المعروضة في موقع مسار.";
+const title = "لوحة التحكم | AMA";
+const description = "إدارة الأعمال المعروضة في موقع شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA).";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -171,8 +171,7 @@ function AdminPage() {
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <h1 className="text-2xl font-extrabold text-navy">لوحة التحكم — الأعمال</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          أضف أعمالًا جديدة أو عدّل الحالية. الأعمال المنشورة تظهر مباشرة في الصفحة الرئيسية وصفحة
-          الأعمال.
+          الأعمال المنشورة تظهر مباشرة في الصفحة الرئيسية وصفحة الأعمال.
         </p>
 
         {allowed === false && (

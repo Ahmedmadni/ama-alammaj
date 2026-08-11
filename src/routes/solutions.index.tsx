@@ -4,9 +4,9 @@ import { Footer, CTASection } from "@/components/masar/closing";
 import { SolutionCard } from "@/components/masar/sections";
 import { solutions } from "@/data/site";
 
-const title = "الحلول | مسار — حلول أعمال ونمو متكاملة";
+const title = "الحلول | AMA — حلول أعمال ونمو متكاملة";
 const description =
-  "استعرض حلول مسار: الشركات الناشئة، الحلول الرقمية، التسويق والنمو، التنظيم والتشغيل، البرامج والأنظمة، والكفاءات والفرق.";
+  "استعرض حلول شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA): الشركات الناشئة، الحلول الرقمية، التسويق والنمو، التنظيم والتشغيل، البرامج والأنظمة، والكفاءات والفرق.";
 
 export const Route = createFileRoute("/solutions/")({
   head: () => ({

@@ -3,9 +3,9 @@ import { Navigation } from "@/components/masar/navigation";
 import { Footer } from "@/components/masar/closing";
 import { ServiceRequestForm } from "@/components/masar/service-request";
 
-const title = "طلب خدمة ومقياس الجاهزية | مسار";
+const title = "طلب خدمة ومقياس الجاهزية | AMA";
 const description =
-  "أجب عن أسئلة مقياس جاهزية مشروعك ثم أرسل طلب الخدمة، وسيعود إليك فريق مسار بخطوة عملية واضحة.";
+  "أجب عن أسئلة مقياس جاهزية مشروعك ثم أرسل طلب الخدمة، وسيعود إليك فريق شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA) بخطوة عملية واضحة.";
 
 export const Route = createFileRoute("/request")({
   head: () => ({

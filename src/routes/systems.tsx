@@ -3,7 +3,7 @@ import { Navigation } from "@/components/masar/navigation";
 import { Footer, CTASection } from "@/components/masar/closing";
 import { SystemsCarousel, ProjectStages } from "@/components/masar/sections";
 
-const title = "البرامج والأنظمة | مسار — اختر الأدوات قبل أن تستثمر";
+const title = "البرامج والأنظمة | AMA — اختر الأدوات قبل أن تستثمر";
 const description =
   "نرشّح لك أنظمة المحاسبة والموارد البشرية وإدارة العملاء والمشاريع والتجارة الإلكترونية المناسبة لحجم مشروعك، ونهيّئها وندرّب فريقك عليها.";
 
