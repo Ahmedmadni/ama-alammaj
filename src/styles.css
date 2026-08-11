@@ -147,6 +147,15 @@
   animation: masar-float 6s ease-in-out infinite;
 }
 
+@utility text-shadow-hero {
+  text-shadow: 0 2px 10px oklch(0.18 0.05 255.9 / 0.55), 0 1px 2px oklch(0.18 0.05 255.9 / 0.35);
+}
+
+@utility ring-cta {
+  box-shadow: 0 0 0 2px oklch(1 0 0 / 0.45);
+}
+
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
