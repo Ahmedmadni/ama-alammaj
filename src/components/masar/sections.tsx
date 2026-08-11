@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Link } from "@tanstack/react-router";
 import { useHorizontalCarousel } from "@/hooks/use-horizontal-carousel";
@@ -208,6 +208,41 @@ export function WhyUsGrid({ items = whyUs }: { items?: typeof whyUs }) {
 }
 
 /**
+ * صورة الخدمة البارزة — يتحكم في ظهورها حدث onLoad الفعلي للصورة (حالة
+ * أحادية الاتجاه لا تُعاد أبدًا)، لا شرط دخول الشاشة. هذا يفصل ظهور الصورة
+ * عن أي سباق مع IntersectionObserver أو إعادة رسم React، فلا تختفي الصورة
+ * بعد ظهورها. خلفية احتياطية تمنع أي وميض أبيض قبل اكتمال التحميل.
+ */
+function FeaturedServiceImage({ src, alt }: { src: string; alt: string }) {
+  const [loaded, setLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  // الصور المخزّنة مسبقًا في ذاكرة المتصفح تُطلق حدث onLoad فورًا عند
+  // ضبط src، أحيانًا قبل أن يُعلّق React المستمع — فيُفقَد الحدث وتبقى
+  // الصورة مخفية للأبد. هذا الفحص عند التركيب يلتقط تلك الحالة.
+  useEffect(() => {
+    if (imgRef.current?.complete) setLoaded(true);
+  }, []);
+
+  return (
+    <div className="absolute inset-0 -z-10 bg-mist">
+      <img
+        ref={imgRef}
+        src={src}
+        alt={alt}
+        loading="lazy"
+        onLoad={() => setLoaded(true)}
+        className={cn(
+          "img-editorial h-full w-full object-cover transition-[opacity,transform] duration-700 ease-out",
+          loaded ? "opacity-100" : "opacity-0",
+          "group-hover:scale-105",
+        )}
+      />
+    </div>
+  );
+}
+
+/**
  * خدمات الرئيسية — تركيبة تحريرية غير متماثلة: خدمة رئيسية بارزة + خدمات
  * مساندة، بدل شبكة بطاقات متكررة. تُقرأ من قاعدة البيانات (الخدمات النشطة
  * والمخصصة للرئيسية) عبر src/lib/services.functions.ts.
@@ -237,42 +272,37 @@ export function HomeServices({ services }: { services: Service[] }) {
         />
 
         <div className="mt-10 grid gap-5 lg:grid-cols-[1.3fr_1fr]">
-          <Reveal>
-            <Link
-              to="/solutions/$slug"
-              params={{ slug: featured.id }}
-              className="group relative flex h-full min-h-[22rem] flex-col justify-end overflow-hidden rounded-3xl border border-hairline shadow-lift"
-            >
-              <img
-                src={featured.image}
-                alt={featured.title}
-                loading="lazy"
-                className="img-editorial absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              />
-              <div
-                className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,oklch(0.303_0.087_255.9/0.92)_0%,oklch(0.303_0.087_255.9/0.35)_55%,transparent_100%)]"
-                aria-hidden
-              />
-              <div className="p-7 transition-transform duration-500 ease-out group-hover:-translate-y-1 sm:p-9">
-                <span className="inline-flex w-fit rounded-full bg-primary-foreground/10 px-3 py-1 text-xs font-semibold text-primary-foreground backdrop-blur">
-                  {featured.category || "خدمة مميّزة"}
+          <Link
+            to="/solutions/$slug"
+            params={{ slug: featured.id }}
+            className="group relative isolate flex h-full min-h-[24rem] flex-col justify-end overflow-hidden rounded-3xl border border-hairline shadow-lift"
+          >
+            <FeaturedServiceImage src={featured.image} alt={featured.title} />
+            <div
+              className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,oklch(0.303_0.087_255.9/0.92)_0%,oklch(0.303_0.087_255.9/0.35)_55%,transparent_100%)]"
+              aria-hidden
+            />
+            <div className="p-7 transition-transform duration-500 ease-out group-hover:-translate-y-1 sm:p-9">
+              {featured.category && (
+                <span className="text-xs font-bold uppercase tracking-[0.18em] text-primary-foreground/70">
+                  {featured.category}
                 </span>
-                <h3 className="mt-4 max-w-md text-2xl font-bold leading-snug text-primary-foreground sm:text-3xl">
-                  {featured.title}
-                </h3>
-                <p className="mt-3 max-w-md text-sm leading-relaxed text-primary-foreground/85">
-                  {featured.desc}
-                </p>
-                <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary-foreground">
-                  اكتشف الخدمة
-                  <span
-                    className="h-px w-8 bg-primary-foreground/70 transition-all duration-300 group-hover:w-14"
-                    aria-hidden
-                  />
-                </span>
-              </div>
-            </Link>
-          </Reveal>
+              )}
+              <h3 className="font-display mt-3 max-w-md text-3xl font-extrabold leading-snug text-primary-foreground sm:text-4xl">
+                {featured.title}
+              </h3>
+              <p className="mt-4 max-w-md text-base leading-relaxed text-primary-foreground/85">
+                {featured.desc}
+              </p>
+              <span className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-primary-foreground">
+                اكتشف الخدمة
+                <span
+                  className="h-px w-8 bg-primary-foreground/70 transition-all duration-300 group-hover:w-14"
+                  aria-hidden
+                />
+              </span>
+            </div>
+          </Link>
 
           <div className="flex flex-col gap-5">
             {supporting.map((s, i) => (

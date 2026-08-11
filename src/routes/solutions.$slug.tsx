@@ -43,6 +43,23 @@ export const Route = createFileRoute("/solutions/$slug")({
   ),
 });
 
+function ServiceCta({ s }: { s: { ctaUrl: string | null; ctaLabel: string | null } }) {
+  const className =
+    "mt-8 inline-flex rounded-full bg-primary px-8 py-4 text-sm font-bold text-primary-foreground shadow-soft transition-transform hover:-translate-y-0.5";
+  if (s.ctaUrl) {
+    return (
+      <a href={s.ctaUrl} className={className}>
+        {s.ctaLabel ?? "اطلب هذا الحل"}
+      </a>
+    );
+  }
+  return (
+    <Link to="/request" className={className}>
+      {s.ctaLabel ?? "اطلب هذا الحل"}
+    </Link>
+  );
+}
+
 function SolutionPage() {
   const { service: s, others } = Route.useLoaderData();
 
@@ -50,33 +67,25 @@ function SolutionPage() {
     <div className="min-h-screen bg-background">
       <Navigation />
       <main>
-        <section className="mesh-blue border-b border-hairline pb-12 pt-32 lg:pb-16 lg:pt-40">
+        {/* الرأس */}
+        <section className="mesh-blue border-b border-hairline pb-14 pt-32 lg:pb-20 lg:pt-40">
           <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.1fr_0.9fr]">
             <div>
               <Link to="/solutions" className="text-sm font-semibold text-primary">
                 ← كل الحلول
               </Link>
-              <h1 className="mt-4 text-3xl font-extrabold leading-tight text-navy sm:text-4xl lg:text-5xl">
+              {s.category && (
+                <span className="mt-5 block text-xs font-bold uppercase tracking-[0.18em] text-primary">
+                  {s.category}
+                </span>
+              )}
+              <h1 className="font-display mt-3 text-4xl font-extrabold leading-[1.1] tracking-tight text-navy sm:text-5xl lg:text-6xl">
                 {s.title}
               </h1>
-              <p className="mt-4 max-w-xl text-base leading-loose text-muted-foreground">
-                {s.intro}
+              <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">
+                {s.desc}
               </p>
-              {s.ctaUrl ? (
-                <a
-                  href={s.ctaUrl}
-                  className="mt-8 inline-flex rounded-full bg-primary px-7 py-3.5 text-sm font-bold text-primary-foreground shadow-soft transition-transform hover:-translate-y-0.5"
-                >
-                  {s.ctaLabel ?? "اطلب هذا الحل"}
-                </a>
-              ) : (
-                <Link
-                  to="/request"
-                  className="mt-8 inline-flex rounded-full bg-primary px-7 py-3.5 text-sm font-bold text-primary-foreground shadow-soft transition-transform hover:-translate-y-0.5"
-                >
-                  {s.ctaLabel ?? "اطلب هذا الحل"}
-                </Link>
-              )}
+              <ServiceCta s={s} />
             </div>
             <motion.div
               initial={{ opacity: 0, scale: 1.04 }}
@@ -89,75 +98,113 @@ function SolutionPage() {
                 alt={`${s.title} — ${s.desc}`}
                 width={800}
                 height={600}
-                className="img-editorial h-64 w-full object-cover lg:h-80"
+                className="img-editorial h-72 w-full object-cover lg:h-96"
               />
             </motion.div>
           </div>
         </section>
 
+        {/* نظرة عامة */}
+        {s.intro && (
+          <section className="py-16 lg:py-24">
+            <div className="mx-auto max-w-3xl px-4 sm:px-6">
+              <Reveal>
+                <span className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
+                  نظرة عامة
+                </span>
+                <p className="font-display mt-5 text-2xl font-medium leading-[1.6] text-navy sm:text-3xl sm:leading-[1.55]">
+                  {s.intro}
+                </p>
+              </Reveal>
+            </div>
+          </section>
+        )}
+
+        {/* ماذا نقدّم + النتائج المتوقعة */}
         {(s.includes.length > 0 || s.outcomes.length > 0) && (
-          <section className="py-14 lg:py-20">
-            <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 lg:grid-cols-2">
+          <section className="border-t border-hairline bg-mist py-16 lg:py-24">
+            <div className="mx-auto grid max-w-7xl gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:gap-20">
               {s.includes.length > 0 && (
                 <Reveal>
-                  <div className="h-full rounded-3xl border border-hairline bg-background p-7 shadow-soft">
-                    <h2 className="text-xl font-bold text-navy">ماذا نقدّم؟</h2>
-                    <ul className="mt-5 space-y-3">
-                      {s.includes.map((x: string) => (
-                        <li key={x} className="flex items-start gap-3 text-sm text-navy/80">
-                          <span
-                            className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
-                            aria-hidden
-                          />
-                          {x}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                  <h2 className="font-display text-2xl font-bold text-navy sm:text-3xl">
+                    ماذا نقدّم ضمن هذا الحل؟
+                  </h2>
+                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                    يعمل فريق AMA معك عبر هذه العناصر ضمن منظومة الخدمات المتكاملة، بما يتناسب مع
+                    مرحلة مشروعك واحتياجه الفعلي.
+                  </p>
+                  <ol className="mt-8 space-y-0">
+                    {s.includes.map((x: string, i: number) => (
+                      <li
+                        key={x}
+                        className="flex items-baseline gap-4 border-b border-hairline py-4 first:pt-0 last:border-b-0"
+                      >
+                        <span className="font-display shrink-0 text-sm text-primary" aria-hidden>
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
+                        <span className="text-base leading-relaxed text-navy/85">{x}</span>
+                      </li>
+                    ))}
+                  </ol>
                 </Reveal>
               )}
               {s.outcomes.length > 0 && (
                 <Reveal delay={0.06}>
-                  <div className="h-full rounded-3xl border border-navy bg-navy p-7 text-primary-foreground shadow-lift">
-                    <h2 className="text-xl font-bold">القيمة المتوقعة لأعمالك</h2>
-                    <ul className="mt-5 space-y-3">
-                      {s.outcomes.map((x: string) => (
-                        <li
-                          key={x}
-                          className="flex items-start gap-3 text-sm text-primary-foreground/80"
-                        >
-                          <span
-                            className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary-foreground/70"
-                            aria-hidden
-                          />
-                          {x}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                  <h2 className="font-display text-2xl font-bold text-navy sm:text-3xl">
+                    القيمة المتوقعة لأعمالك
+                  </h2>
+                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                    نتائج مرتبطة مباشرة بما يشمله الحل، تظهر تدريجيًا مع التنفيذ والمتابعة.
+                  </p>
+                  <ol className="mt-8 space-y-0">
+                    {s.outcomes.map((x: string, i: number) => (
+                      <li
+                        key={x}
+                        className="flex items-baseline gap-4 border-b border-hairline py-4 first:pt-0 last:border-b-0"
+                      >
+                        <span className="font-display shrink-0 text-sm text-primary" aria-hidden>
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
+                        <span className="text-base leading-relaxed text-navy/85">{x}</span>
+                      </li>
+                    ))}
+                  </ol>
                 </Reveal>
               )}
             </div>
           </section>
         )}
 
+        {/* حلول أخرى */}
         {others.length > 0 && (
-          <section className="pb-14 lg:pb-20">
+          <section className="py-16 lg:py-24">
             <div className="mx-auto max-w-7xl px-4 sm:px-6">
-              <h2 className="text-lg font-bold text-navy">خدمات أخرى قد تناسبك</h2>
-              <div className="mt-5 grid gap-4 sm:grid-cols-3">
-                {others.map((o) => (
+              <h2 className="font-display text-2xl font-bold text-navy sm:text-3xl">
+                خدمات أخرى قد تناسبك
+              </h2>
+              <div className="mt-8 flex flex-col">
+                {others.map((o, i) => (
                   <Link
                     key={o.id}
                     to="/solutions/$slug"
                     params={{ slug: o.id }}
-                    className="group rounded-2xl border border-hairline bg-background p-5 text-navy shadow-soft transition-colors hover:border-primary hover:text-primary"
+                    className="group flex items-center justify-between gap-4 border-b border-hairline py-5 text-navy transition-colors first:pt-0 last:border-b-0 hover:text-primary"
                   >
-                    <span className="text-sm font-bold">{o.title}</span>
+                    <span className="flex items-baseline gap-4">
+                      <span
+                        className="font-display text-sm text-primary/50 group-hover:text-primary"
+                        aria-hidden
+                      >
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span className="font-display text-lg font-bold sm:text-xl">{o.title}</span>
+                    </span>
                     <span
-                      className="mt-2 block h-px w-6 bg-hairline transition-all duration-300 group-hover:w-12 group-hover:bg-primary"
+                      className="shrink-0 text-primary opacity-0 transition-opacity group-hover:opacity-100"
                       aria-hidden
-                    />
+                    >
+                      ←
+                    </span>
                   </Link>
                 ))}
               </div>

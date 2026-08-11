@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "motion/react";
 import { Link } from "@tanstack/react-router";
 import ctaImage from "@/assets/cta-professional.jpg";
-import { stats, footerColumns, legalNote } from "@/data/site";
+import { stats, legalNote } from "@/data/site";
 import { Logo } from "./navigation";
 
 function Counter({ value }: { value: number }) {
@@ -143,35 +143,118 @@ export function Footer() {
             </div>
           </div>
 
-          {footerColumns.map((col) => (
-            <div key={col.title}>
-              <h3 className="text-sm font-bold text-primary-foreground">{col.title}</h3>
-              <ul className="mt-4 space-y-2.5">
-                {col.links.map((l) => (
-                  <li key={l}>
-                    <span className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground">
-                      {l}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <div>
+            <h3 className="text-sm font-bold text-primary-foreground">الشركة</h3>
+            <ul className="mt-4 space-y-2.5">
+              <li>
+                <Link
+                  to="/why-us"
+                  className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
+                >
+                  لماذا AMA
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/portfolio"
+                  className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
+                >
+                  أعمالنا
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/request"
+                  className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
+                >
+                  طلب خدمة
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-bold text-primary-foreground">الحلول</h3>
+            <ul className="mt-4 space-y-2.5">
+              {(
+                [
+                  { label: "حلول الشركات الناشئة", slug: "startups" },
+                  { label: "الحلول الرقمية", slug: "digital" },
+                  { label: "حلول التسويق والنمو", slug: "marketing" },
+                  { label: "دعم التنظيم والتشغيل", slug: "ops" },
+                ] as const
+              ).map((l) => (
+                <li key={l.slug}>
+                  <Link
+                    to="/solutions/$slug"
+                    params={{ slug: l.slug }}
+                    className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
+                  >
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-bold text-primary-foreground">البرامج والأنظمة</h3>
+            <ul className="mt-4 space-y-2.5">
+              <li>
+                <Link
+                  to="/systems"
+                  className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
+                >
+                  البرامج والأنظمة
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/solutions"
+                  className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
+                >
+                  كل الحلول
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-bold text-primary-foreground">قانوني</h3>
+            <ul className="mt-4 space-y-2.5">
+              <li>
+                <Link
+                  to="/privacy"
+                  className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
+                >
+                  سياسة الخصوصية
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/terms"
+                  className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
+                >
+                  الشروط والأحكام
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/service-scope"
+                  className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
+                >
+                  نطاق الخدمات
+                </Link>
+              </li>
+            </ul>
+          </div>
         </div>
 
         <div className="flex flex-col gap-6 py-8">
           <p className="text-xs leading-relaxed text-primary-foreground/45">{legalNote}</p>
-          <div className="flex flex-col gap-3 text-xs text-primary-foreground/55 sm:flex-row sm:items-center sm:justify-between">
-            <span>جميع الحقوق محفوظة © شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA)</span>
-            <div className="flex flex-wrap gap-4">
-              <span>سياسة الخصوصية</span>
-              <span>الشروط والأحكام</span>
-              <span>نطاق الخدمات</span>
-              <Link to="/portfolio" className="hover:text-primary-foreground">
-                أعمالنا
-              </Link>
-            </div>
-          </div>
+          <p className="text-xs text-primary-foreground/55">
+            جميع الحقوق محفوظة © شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA)
+          </p>
         </div>
       </div>
     </footer>

@@ -14,8 +14,11 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as LogRouteImport } from './routes/log'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RequestRouteImport } from './routes/request'
+import { Route as ServiceScopeRouteImport } from './routes/service-scope'
 import { Route as SystemsRouteImport } from './routes/systems'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WhyUsRouteImport } from './routes/why-us'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as SolutionsIndexRouteImport } from './routes/solutions.index'
@@ -48,14 +51,29 @@ const PortfolioRoute = PortfolioRouteImport.update({
   path: '/portfolio',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RequestRoute = RequestRouteImport.update({
   id: '/request',
   path: '/request',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServiceScopeRoute = ServiceScopeRouteImport.update({
+  id: '/service-scope',
+  path: '/service-scope',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SystemsRoute = SystemsRouteImport.update({
   id: '/systems',
   path: '/systems',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WhyUsRoute = WhyUsRouteImport.update({
@@ -102,8 +120,11 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/log': typeof LogRoute
   '/portfolio': typeof PortfolioRoute
+  '/privacy': typeof PrivacyRoute
   '/request': typeof RequestRoute
+  '/service-scope': typeof ServiceScopeRoute
   '/systems': typeof SystemsRoute
+  '/terms': typeof TermsRoute
   '/why-us': typeof WhyUsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
@@ -117,8 +138,11 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/log': typeof LogRoute
   '/portfolio': typeof PortfolioRoute
+  '/privacy': typeof PrivacyRoute
   '/request': typeof RequestRoute
+  '/service-scope': typeof ServiceScopeRoute
   '/systems': typeof SystemsRoute
+  '/terms': typeof TermsRoute
   '/why-us': typeof WhyUsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
@@ -134,8 +158,11 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/log': typeof LogRoute
   '/portfolio': typeof PortfolioRoute
+  '/privacy': typeof PrivacyRoute
   '/request': typeof RequestRoute
+  '/service-scope': typeof ServiceScopeRoute
   '/systems': typeof SystemsRoute
+  '/terms': typeof TermsRoute
   '/why-us': typeof WhyUsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
@@ -151,8 +178,11 @@ export interface FileRouteTypes {
     | '/auth'
     | '/log'
     | '/portfolio'
+    | '/privacy'
     | '/request'
+    | '/service-scope'
     | '/systems'
+    | '/terms'
     | '/why-us'
     | '/admin'
     | '/solutions/$slug'
@@ -166,8 +196,11 @@ export interface FileRouteTypes {
     | '/auth'
     | '/log'
     | '/portfolio'
+    | '/privacy'
     | '/request'
+    | '/service-scope'
     | '/systems'
+    | '/terms'
     | '/why-us'
     | '/admin'
     | '/solutions/$slug'
@@ -182,8 +215,11 @@ export interface FileRouteTypes {
     | '/auth'
     | '/log'
     | '/portfolio'
+    | '/privacy'
     | '/request'
+    | '/service-scope'
     | '/systems'
+    | '/terms'
     | '/why-us'
     | '/_authenticated/admin'
     | '/solutions/$slug'
@@ -199,8 +235,11 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   LogRoute: typeof LogRoute
   PortfolioRoute: typeof PortfolioRoute
+  PrivacyRoute: typeof PrivacyRoute
   RequestRoute: typeof RequestRoute
+  ServiceScopeRoute: typeof ServiceScopeRoute
   SystemsRoute: typeof SystemsRoute
+  TermsRoute: typeof TermsRoute
   WhyUsRoute: typeof WhyUsRoute
   SolutionsSlugRoute: typeof SolutionsSlugRoute
   SolutionsIndexRoute: typeof SolutionsIndexRoute
@@ -243,6 +282,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortfolioRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/request': {
       id: '/request'
       path: '/request'
@@ -250,11 +296,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RequestRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/service-scope': {
+      id: '/service-scope'
+      path: '/service-scope'
+      fullPath: '/service-scope'
+      preLoaderRoute: typeof ServiceScopeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/systems': {
       id: '/systems'
       path: '/systems'
       fullPath: '/systems'
       preLoaderRoute: typeof SystemsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/why-us': {
@@ -332,8 +392,11 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   LogRoute: LogRoute,
   PortfolioRoute: PortfolioRoute,
+  PrivacyRoute: PrivacyRoute,
   RequestRoute: RequestRoute,
+  ServiceScopeRoute: ServiceScopeRoute,
   SystemsRoute: SystemsRoute,
+  TermsRoute: TermsRoute,
   WhyUsRoute: WhyUsRoute,
   SolutionsSlugRoute: SolutionsSlugRoute,
   SolutionsIndexRoute: SolutionsIndexRoute,
