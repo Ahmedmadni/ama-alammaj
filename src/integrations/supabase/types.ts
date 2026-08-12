@@ -105,13 +105,17 @@ export type Database = {
           budget: string | null
           company: string | null
           created_at: string
+          current_step: string | null
+          draft_token: string | null
           email: string | null
           id: string
+          last_activity_at: string
           message: string | null
           name: string
           notes: string | null
           phone: string
           service: string
+          situation: string | null
           source: string
           stage: string | null
           status: string
@@ -121,13 +125,17 @@ export type Database = {
           budget?: string | null
           company?: string | null
           created_at?: string
+          current_step?: string | null
+          draft_token?: string | null
           email?: string | null
           id?: string
+          last_activity_at?: string
           message?: string | null
           name: string
           notes?: string | null
           phone: string
           service: string
+          situation?: string | null
           source?: string
           stage?: string | null
           status?: string
@@ -137,13 +145,17 @@ export type Database = {
           budget?: string | null
           company?: string | null
           created_at?: string
+          current_step?: string | null
+          draft_token?: string | null
           email?: string | null
           id?: string
+          last_activity_at?: string
           message?: string | null
           name?: string
           notes?: string | null
           phone?: string
           service?: string
+          situation?: string | null
           source?: string
           stage?: string | null
           status?: string
@@ -254,6 +266,37 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      save_lead_draft: {
+        Args: {
+          _company: string
+          _email: string
+          _message: string
+          _name: string
+          _phone: string
+          _service: string
+          _situation: string
+          _source: string
+          _step: string
+          _token: string
+        }
+        Returns: string
+      }
+      submit_lead_draft: {
+        Args: {
+          _budget: string
+          _company: string
+          _email: string
+          _message: string
+          _name: string
+          _phone: string
+          _service: string
+          _situation: string
+          _source: string
+          _stage: string
+          _token: string
+        }
+        Returns: string
       }
     }
     Enums: {
