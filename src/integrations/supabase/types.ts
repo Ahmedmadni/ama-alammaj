@@ -113,6 +113,66 @@ export type Database = {
         }
         Relationships: []
       }
+      services: {
+        Row: {
+          category: string
+          created_at: string
+          cta_label: string | null
+          cta_url: string | null
+          icon: string
+          id: string
+          image: string | null
+          includes: string[]
+          intro: string | null
+          is_active: boolean
+          outcomes: string[]
+          short_desc: string
+          show_homepage: boolean
+          slug: string
+          sort_order: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          cta_label?: string | null
+          cta_url?: string | null
+          icon?: string
+          id?: string
+          image?: string | null
+          includes?: string[]
+          intro?: string | null
+          is_active?: boolean
+          outcomes?: string[]
+          short_desc?: string
+          show_homepage?: boolean
+          slug: string
+          sort_order?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          cta_label?: string | null
+          cta_url?: string | null
+          icon?: string
+          id?: string
+          image?: string | null
+          includes?: string[]
+          intro?: string | null
+          is_active?: boolean
+          outcomes?: string[]
+          short_desc?: string
+          show_homepage?: boolean
+          slug?: string
+          sort_order?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
