@@ -71,10 +71,13 @@ export type Database = {
           id: string
           message: string | null
           name: string
+          notes: string | null
           phone: string
           service: string
+          source: string
           stage: string | null
           status: string
+          updated_at: string
         }
         Insert: {
           budget?: string | null
@@ -84,10 +87,13 @@ export type Database = {
           id?: string
           message?: string | null
           name: string
+          notes?: string | null
           phone: string
           service: string
+          source?: string
           stage?: string | null
           status?: string
+          updated_at?: string
         }
         Update: {
           budget?: string | null
@@ -97,10 +103,13 @@ export type Database = {
           id?: string
           message?: string | null
           name?: string
+          notes?: string | null
           phone?: string
           service?: string
+          source?: string
           stage?: string | null
           status?: string
+          updated_at?: string
         }
         Relationships: []
       }
