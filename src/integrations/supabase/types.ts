@@ -62,96 +62,6 @@ export type Database = {
         }
         Relationships: []
       }
-      service_request_actions: {
-        Row: {
-          action_type: string
-          created_at: string
-          description: string | null
-          id: string
-          performed_by: string
-          performed_by_name: string | null
-          request_id: string
-        }
-        Insert: {
-          action_type: string
-          created_at?: string
-          description?: string | null
-          id?: string
-          performed_by?: string
-          performed_by_name?: string | null
-          request_id: string
-        }
-        Update: {
-          action_type?: string
-          created_at?: string
-          description?: string | null
-          id?: string
-          performed_by?: string
-          performed_by_name?: string | null
-          request_id?: string
-        }
-        Relationships: []
-      }
-      services: {
-        Row: {
-          category: string
-          cta_label: string | null
-          cta_url: string | null
-          created_at: string
-          icon: string
-          id: string
-          image: string | null
-          includes: string[]
-          intro: string | null
-          is_active: boolean
-          outcomes: string[]
-          short_desc: string
-          show_homepage: boolean
-          slug: string
-          sort_order: number
-          title: string
-          updated_at: string
-        }
-        Insert: {
-          category?: string
-          cta_label?: string | null
-          cta_url?: string | null
-          created_at?: string
-          icon?: string
-          id?: string
-          image?: string | null
-          includes?: string[]
-          intro?: string | null
-          is_active?: boolean
-          outcomes?: string[]
-          short_desc?: string
-          show_homepage?: boolean
-          slug: string
-          sort_order?: number
-          title: string
-          updated_at?: string
-        }
-        Update: {
-          category?: string
-          cta_label?: string | null
-          cta_url?: string | null
-          created_at?: string
-          icon?: string
-          id?: string
-          image?: string | null
-          includes?: string[]
-          intro?: string | null
-          is_active?: boolean
-          outcomes?: string[]
-          short_desc?: string
-          show_homepage?: boolean
-          slug?: string
-          sort_order?: number
-          title?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       service_requests: {
         Row: {
           budget: string | null
@@ -161,17 +71,10 @@ export type Database = {
           id: string
           message: string | null
           name: string
-          notes: string | null
           phone: string
           service: string
-          situation: string | null
-          current_step: string | null
-          last_activity_at: string
-          draft_token: string | null
-          source: string
           stage: string | null
           status: string
-          updated_at: string
         }
         Insert: {
           budget?: string | null
@@ -181,17 +84,10 @@ export type Database = {
           id?: string
           message?: string | null
           name: string
-          notes?: string | null
           phone: string
           service: string
-          situation?: string | null
-          current_step?: string | null
-          last_activity_at?: string
-          draft_token?: string | null
-          source?: string
           stage?: string | null
           status?: string
-          updated_at?: string
         }
         Update: {
           budget?: string | null
@@ -201,56 +97,10 @@ export type Database = {
           id?: string
           message?: string | null
           name?: string
-          notes?: string | null
           phone?: string
           service?: string
-          situation?: string | null
-          current_step?: string | null
-          last_activity_at?: string
-          draft_token?: string | null
-          source?: string
           stage?: string | null
           status?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      testimonials: {
-        Row: {
-          client_name: string
-          client_role: string
-          created_at: string
-          id: string
-          is_active: boolean
-          is_temporary: boolean
-          quote: string
-          service: string
-          sort_order: number
-          updated_at: string
-        }
-        Insert: {
-          client_name: string
-          client_role?: string
-          created_at?: string
-          id?: string
-          is_active?: boolean
-          is_temporary?: boolean
-          quote: string
-          service?: string
-          sort_order?: number
-          updated_at?: string
-        }
-        Update: {
-          client_name?: string
-          client_role?: string
-          created_at?: string
-          id?: string
-          is_active?: boolean
-          is_temporary?: boolean
-          quote?: string
-          service?: string
-          sort_order?: number
-          updated_at?: string
         }
         Relationships: []
       }
@@ -286,48 +136,6 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
-      }
-      save_lead_draft: {
-        Args: {
-          _token: string
-          _name: string
-          _phone: string
-          _email: string
-          _company: string
-          _service: string
-          _situation: string
-          _message: string
-          _source: string
-          _step: string
-        }
-        Returns: string
-      }
-      submit_lead_draft: {
-        Args: {
-          _token: string | null
-          _name: string
-          _phone: string
-          _email: string
-          _company: string
-          _service: string
-          _situation: string
-          _stage: string
-          _budget: string
-          _message: string
-          _source: string
-        }
-        Returns: string
-      }
-      admin_list_users: {
-        Args: Record<string, never>
-        Returns: {
-          user_id: string
-          email: string
-          display_name: string
-          created_at: string
-          last_sign_in_at: string | null
-          is_admin: boolean
-        }[]
       }
     }
     Enums: {
