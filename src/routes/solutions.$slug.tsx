@@ -1,8 +1,11 @@
+import { useState } from "react";
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { Navigation } from "@/components/masar/navigation";
 import { Footer, CTASection } from "@/components/masar/closing";
 import { Reveal } from "@/components/masar/section";
+import { SmartLeadForm } from "@/components/masar/smart-lead-form";
+import { LEAD_SOURCES } from "@/data/journey";
 import { listPublicServices } from "@/lib/services.functions";
 
 export const Route = createFileRoute("/solutions/$slug")({
@@ -16,10 +19,13 @@ export const Route = createFileRoute("/solutions/$slug")({
   head: ({ loaderData }) => {
     if (!loaderData) {
       return {
-        meta: [{ title: "الحل غير موجود | AMA" }, { name: "robots", content: "noindex" }],
+        meta: [
+          { title: "الحل غير موجود | شركة العماج AMA" },
+          { name: "robots", content: "noindex" },
+        ],
       };
     }
-    const title = `${loaderData.service.title} | AMA`;
+    const title = `${loaderData.service.title} | شركة العماج AMA`;
     const description = loaderData.service.intro.slice(0, 155);
     return {
       meta: [
@@ -57,6 +63,51 @@ function ServiceCta({ s }: { s: { ctaUrl: string | null; ctaLabel: string | null
     <Link to="/request" className={className}>
       {s.ctaLabel ?? "اطلب هذا الحل"}
     </Link>
+  );
+}
+
+/**
+ * النموذج المصغّر داخل صفحة الخدمة: الخدمة الحالية تُربط بالطلب تلقائيًا،
+ * وبعد اكتمال البيانات يُنتقل بالعميل إلى الخدمات المقترحة أسفل الصفحة.
+ */
+function ServiceLeadCapture({
+  serviceTitle,
+  slug,
+  hasRelated,
+}: {
+  serviceTitle: string;
+  slug: string;
+  hasRelated: boolean;
+}) {
+  const [unlocked, setUnlocked] = useState(false);
+  return (
+    <div>
+      <SmartLeadForm
+        context={{
+          service: serviceTitle,
+          situation: slug,
+          source: LEAD_SOURCES.servicePage,
+          step: "service-page",
+        }}
+        intro={`اترك بياناتك ليتواصل معك فريق شركة العماج AMA حول «${serviceTitle}» ونقترح عليك ما يناسب وضعك.`}
+        unlocked={unlocked}
+        onUnlock={() => {
+          setUnlocked(true);
+          if (hasRelated) {
+            document.getElementById("related-services")?.scrollIntoView({ behavior: "smooth" });
+          }
+        }}
+      />
+      {unlocked && (
+        <p className="mt-4 text-sm text-muted-foreground">
+          شكرًا لك، وصلتنا بياناتك.{" "}
+          <Link to="/request" search={{ service: serviceTitle, source: LEAD_SOURCES.servicePage }}>
+            <span className="font-semibold text-primary">أكمل تفاصيل طلبك</span>
+          </Link>{" "}
+          أو تصفّح الخدمات المقترحة أدناه.
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -104,6 +155,13 @@ function SolutionPage() {
           </div>
         </section>
 
+        {/* نموذج مصغّر مرتبط بهذه الخدمة تحديدًا — لا يعيد العميل اختيارها */}
+        <section className="border-b border-hairline bg-mist py-10 lg:py-12">
+          <div className="mx-auto max-w-5xl px-4 sm:px-6">
+            <ServiceLeadCapture serviceTitle={s.title} slug={s.id} hasRelated={others.length > 0} />
+          </div>
+        </section>
+
         {/* نظرة عامة */}
         {s.intro && (
           <section className="py-16 lg:py-24">
@@ -130,8 +188,8 @@ function SolutionPage() {
                     ماذا نقدّم ضمن هذا الحل؟
                   </h2>
                   <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                    يعمل فريق AMA معك عبر هذه العناصر ضمن منظومة الخدمات المتكاملة، بما يتناسب مع
-                    مرحلة مشروعك واحتياجه الفعلي.
+                    يعمل فريق شركة العماج AMA معك عبر هذه العناصر ضمن منظومة الخدمات المتكاملة، بما
+                    يتناسب مع مرحلة مشروعك واحتياجه الفعلي.
                   </p>
                   <ol className="mt-8 space-y-0">
                     {s.includes.map((x: string, i: number) => (
@@ -177,7 +235,7 @@ function SolutionPage() {
 
         {/* حلول أخرى */}
         {others.length > 0 && (
-          <section className="py-16 lg:py-24">
+          <section id="related-services" className="scroll-mt-28 py-16 lg:py-24">
             <div className="mx-auto max-w-7xl px-4 sm:px-6">
               <h2 className="font-display text-2xl font-bold text-navy sm:text-3xl">
                 خدمات أخرى قد تناسبك

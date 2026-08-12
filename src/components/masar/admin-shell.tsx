@@ -13,6 +13,7 @@ const paths: Record<string, string> = {
   users:
     "M16 19v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M9.5 7a3 3 0 100 6 3 3 0 000-6zM21 19v-1a4 4 0 00-3-3.9",
   shield: "M12 3l8 3v6c0 4.5-3.2 7.9-8 9-4.8-1.1-8-4.5-8-9V6z",
+  quote: "M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z",
   logout: "M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9",
 };
 
@@ -36,6 +37,7 @@ const mainNav = [
   { to: "/admin/services" as const, label: "الخدمات", icon: "layers" },
   { to: "/admin/requests" as const, label: "طلبات الخدمات", icon: "inbox" },
   { to: "/admin/customers" as const, label: "العملاء", icon: "users" },
+  { to: "/admin/testimonials" as const, label: "آراء العملاء", icon: "quote" },
 ];
 
 const adminNav = [{ to: "/admin/users" as const, label: "المستخدمون والصلاحيات", icon: "shield" }];

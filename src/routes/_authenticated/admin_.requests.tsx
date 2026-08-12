@@ -7,7 +7,7 @@ import { situationById } from "@/data/journey";
 import { actionTypes, actionTypeLabel, type RequestAction } from "@/data/request-actions";
 import { cn } from "@/lib/utils";
 
-const title = "طلبات الخدمة | AMA";
+const title = "طلبات الخدمة | شركة العماج AMA";
 const description =
   "إدارة طلبات الخدمة الواردة من موقع شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA).";
 

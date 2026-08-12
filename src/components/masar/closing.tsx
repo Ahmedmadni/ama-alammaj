@@ -151,7 +151,7 @@ export function Footer() {
                   to="/why-us"
                   className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
                 >
-                  لماذا AMA
+                  لماذا شركة العماج AMA
                 </Link>
               </li>
               <li>

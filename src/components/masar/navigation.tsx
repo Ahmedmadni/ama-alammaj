@@ -26,7 +26,7 @@ export function Logo({ tone = "light" }: { tone?: "light" | "dark" }) {
             tone === "dark" ? "text-navy" : "text-primary-foreground",
           )}
         >
-          العماج
+          العماج AMA
         </span>
         <span
           className={cn(
@@ -34,7 +34,7 @@ export function Logo({ tone = "light" }: { tone?: "light" | "dark" }) {
             tone === "dark" ? "text-muted-foreground" : "text-primary-foreground/70",
           )}
         >
-          شركة العماج محمد عبدالرحمن للخدمات المتكاملة
+          شركة محمد عبدالرحمن العماج لحلول الأعمال
         </span>
       </span>
     </span>

@@ -19,7 +19,7 @@ export const nav = [
 export const navAnchors = [
   { label: "الحلول", to: "/solutions" as const },
   { label: "أعمالنا", to: "/portfolio" as const },
-  { label: "لماذا AMA", to: "/why-us" as const },
+  { label: "لماذا شركة العماج AMA", to: "/why-us" as const },
   { label: "البرامج والأنظمة", to: "/systems" as const },
   { label: "طلب خدمة", to: "/request" as const },
 ];

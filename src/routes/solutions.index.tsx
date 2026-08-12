@@ -5,7 +5,7 @@ import { SolutionCard } from "@/components/masar/sections";
 import { listPublicServices } from "@/lib/services.functions";
 import type { Service } from "@/data/services";
 
-const title = "الحلول | AMA — حلول أعمال ونمو متكاملة";
+const title = "الحلول | شركة العماج AMA — حلول أعمال ونمو متكاملة";
 const description =
   "استعرض حلول شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA): الشركات الناشئة، الحلول الرقمية، التسويق والنمو، التنظيم والتشغيل، البرامج والأنظمة، والكفاءات والفرق.";
 

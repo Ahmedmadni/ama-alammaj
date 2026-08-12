@@ -5,7 +5,7 @@ import { mapProject, sortProjects, type Project, type ProjectRow } from "@/data/
 import { AdminShell } from "@/components/masar/admin-shell";
 import { cn } from "@/lib/utils";
 
-const title = "لوحة التحكم | AMA";
+const title = "لوحة التحكم | شركة العماج AMA";
 const description =
   "إدارة الأعمال المعروضة في موقع شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA).";
 

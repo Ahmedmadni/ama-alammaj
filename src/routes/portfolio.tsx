@@ -8,7 +8,7 @@ import { sortProjects, type Project } from "@/data/projects";
 import { listPublicProjects } from "@/lib/projects.functions";
 import { cn } from "@/lib/utils";
 
-const title = "أعمالنا | AMA — مواقع ومنصات ومتاجر رقمية";
+const title = "أعمالنا | شركة العماج AMA — مواقع ومنصات ومتاجر رقمية";
 const description =
   "استعرض المشاريع الرقمية والمنصات والمتاجر التي عملنا على تصميمها وتطويرها في شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA).";
 

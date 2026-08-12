@@ -416,7 +416,7 @@ export function ServiceRequestForm({
               animate={{ opacity: 1, y: 0 }}
               className="rounded-2xl border border-hairline bg-sky p-4 text-sm text-navy"
             >
-              تم استلام طلبك بنجاح، سيتواصل معك فريق AMA خلال يوم عمل.
+              تم استلام طلبك بنجاح، سيتواصل معك فريق شركة العماج AMA خلال يوم عمل.
             </motion.p>
           )}
         </form>

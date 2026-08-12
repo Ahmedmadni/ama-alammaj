@@ -4,8 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { Logo } from "@/components/masar/navigation";
 
-const title = "تسجيل الدخول | AMA";
-const description = "تسجيل دخول فريق AMA لإدارة الأعمال والمحتوى.";
+const title = "تسجيل الدخول | شركة العماج AMA";
+const description = "تسجيل دخول فريق شركة العماج AMA لإدارة الأعمال والمحتوى.";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
@@ -64,7 +64,7 @@ function AuthPage() {
         </Link>
         <h1 className="text-2xl font-extrabold text-navy">تسجيل الدخول</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          الدخول مخصص لفريق AMA لإدارة الأعمال المعروضة في الموقع.
+          الدخول مخصص لفريق شركة العماج AMA لإدارة الأعمال المعروضة في الموقع.
         </p>
 
         <form onSubmit={onSubmit} className="mt-6 space-y-4">

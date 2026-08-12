@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Navigation } from "@/components/masar/navigation";
 import { Footer, CTASection } from "@/components/masar/closing";
 
-const title = "نطاق الخدمات | AMA";
+const title = "نطاق الخدمات | شركة العماج AMA";
 const description =
   "نطاق الخدمات المتكاملة التي تقدّمها شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA): الاستشارات الإدارية، الحلول الرقمية، التسويق، ودعم الأعمال والتشغيل.";
 
