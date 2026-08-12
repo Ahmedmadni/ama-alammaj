@@ -81,7 +81,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "AMA | شركة العماج محمد عبدالرحمن للخدمات المتكاملة" },
+      { title: "شركة العماج AMA | الخدمات المتكاملة لحلول الأعمال" },
       {
         name: "description",
         content: "شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA) — حلول أعمال ونمو متكاملة.",

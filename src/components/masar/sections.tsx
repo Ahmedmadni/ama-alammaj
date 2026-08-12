@@ -5,6 +5,7 @@ import { useHorizontalCarousel } from "@/hooks/use-horizontal-carousel";
 import { solutions, growthStages, whyUs, processSteps, projectStages, systems } from "@/data/site";
 import type { Service } from "@/data/services";
 import { SectionHeader, CarouselArrows, Reveal } from "./section";
+import { SmartLeadForm } from "./smart-lead-form";
 import { cn } from "@/lib/utils";
 
 const icons: Record<string, string> = {
@@ -167,6 +168,7 @@ export function GrowthJourney() {
  * بدل عرضها كخدمات منفصلة. تُستخدم في الرئيسية وصفحة "لماذا AMA" معًا.
  */
 export function WhyUsGrid({ items = whyUs }: { items?: typeof whyUs }) {
+  const [openItem, setOpenItem] = useState<string | null>(null);
   return (
     <section id="why-us" aria-labelledby="why-us-title" className="py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -175,7 +177,7 @@ export function WhyUsGrid({ items = whyUs }: { items?: typeof whyUs }) {
             <div className="lg:sticky lg:top-28">
               <span className="mb-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">
                 <span className="h-px w-6 bg-primary" aria-hidden />
-                لماذا AMA
+                لماذا شركة العماج AMA
               </span>
               <h2
                 id="why-us-title"
@@ -184,8 +186,9 @@ export function WhyUsGrid({ items = whyUs }: { items?: typeof whyUs }) {
                 حلول مترابطة صُممت حول احتياجات مشروعك
               </h2>
               <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground">
-                تجمع AMA بين الاستراتيجية وتنظيم الأعمال والحلول الرقمية والهوية والتسويق والدعم
-                التشغيلي ضمن منظومة واحدة مترابطة، بدل التعامل مع جهات متفرقة لكل احتياج على حدة.
+                تجمع شركة العماج AMA بين الاستراتيجية وتنظيم الأعمال والحلول الرقمية والهوية
+                والتسويق والدعم التشغيلي ضمن منظومة واحدة مترابطة، بدل التعامل مع جهات متفرقة لكل
+                احتياج على حدة.
               </p>
               <Link
                 to="/solutions"
@@ -198,33 +201,103 @@ export function WhyUsGrid({ items = whyUs }: { items?: typeof whyUs }) {
           </Reveal>
 
           <div>
-            {items.map((f, i) => (
-              <Reveal key={f.title} delay={i * 0.06}>
-                <div className="group flex items-start gap-4 border-t border-hairline py-6 first:border-t-0 first:pt-0 sm:gap-5">
-                  <span
-                    className={cn(
-                      "font-display grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold tabular-nums transition-colors",
-                      i === 0
-                        ? "bg-primary text-primary-foreground"
-                        : "border border-hairline text-navy/45 group-hover:border-primary group-hover:text-primary",
-                    )}
-                    aria-hidden
-                  >
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <div className="min-w-0 flex-1 pt-1">
-                    <h3 className="text-lg font-bold text-navy sm:text-xl">{f.title}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                      {f.metric}
-                    </p>
+            {items.map((f, i) => {
+              const active = openItem === f.title;
+              return (
+                <Reveal key={f.title} delay={i * 0.06}>
+                  <div className="border-t border-hairline first:border-t-0">
+                    <button
+                      type="button"
+                      onClick={() => setOpenItem(active ? null : f.title)}
+                      aria-expanded={active}
+                      className="group flex w-full items-start gap-4 py-6 text-start sm:gap-5"
+                    >
+                      <span
+                        className={cn(
+                          "font-display grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold tabular-nums transition-colors",
+                          active || i === 0
+                            ? "bg-primary text-primary-foreground"
+                            : "border border-hairline text-navy/45 group-hover:border-primary group-hover:text-primary",
+                        )}
+                        aria-hidden
+                      >
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span className="min-w-0 flex-1 pt-1">
+                        <span className="block text-lg font-bold text-navy sm:text-xl">
+                          {f.title}
+                        </span>
+                        <span className="mt-1.5 block text-sm leading-relaxed text-muted-foreground">
+                          {f.metric}
+                        </span>
+                      </span>
+                    </button>
+                    <ContextLeadPanel
+                      open={active}
+                      contextLabel={f.title}
+                      situation={`why-${i + 1}`}
+                      source="why-us"
+                      step="why-us"
+                    />
                   </div>
-                </div>
-              </Reveal>
-            ))}
+                </Reveal>
+              );
+            })}
           </div>
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * لوحة النموذج المصغّر المشتركة التي تنفتح أسفل أي عنصر قابل للنقر في
+ * "نهجنا" و"لماذا AMA". السياق يُمرَّر داخليًا ولا يظهر للعميل كمعرّف تقني.
+ */
+function ContextLeadPanel({
+  open,
+  contextLabel,
+  situation,
+  source,
+  step,
+}: {
+  open: boolean;
+  contextLabel: string;
+  situation: string;
+  source: string;
+  step: string;
+}) {
+  const [unlocked, setUnlocked] = useState(false);
+  return (
+    <AnimatePresence initial={false}>
+      {open && (
+        <motion.div
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: "auto", opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="overflow-hidden"
+        >
+          <div className="pb-6">
+            {unlocked ? (
+              <div className="rounded-2xl border border-hairline bg-mist p-5 text-sm leading-relaxed text-navy/80">
+                شكرًا لك، وصلتنا بياناتك وسيتواصل معك فريق شركة العماج AMA.{" "}
+                <Link to="/solutions" className="font-semibold text-primary">
+                  استعرض الخدمات المقترحة
+                </Link>
+              </div>
+            ) : (
+              <SmartLeadForm
+                context={{ situation, service: contextLabel, source, step }}
+                intro={`اترك بياناتك بخصوص «${contextLabel}» لنقترح عليك الخدمات المناسبة لوضعك.`}
+                unlocked={unlocked}
+                onUnlock={() => setUnlocked(true)}
+              />
+            )}
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -371,6 +444,8 @@ const approachSteps = [
 ];
 
 export function IntegratedApproach() {
+  const [open, setOpen] = useState<string | null>(null);
+  const selected = approachSteps.find((s) => s.no === open);
   return (
     <section className="border-y border-hairline bg-navy py-20 text-primary-foreground lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -383,23 +458,89 @@ export function IntegratedApproach() {
         />
 
         <div className="mt-12 grid gap-0 lg:grid-cols-5 lg:gap-6">
-          {approachSteps.map((s, i) => (
-            <Reveal key={s.no} delay={i * 0.06}>
-              <div
-                className={cn(
-                  "relative border-t border-primary-foreground/15 py-6 lg:border-t-0 lg:border-e lg:py-0 lg:pe-6",
-                  i === approachSteps.length - 1 && "lg:border-e-0",
-                )}
-              >
-                <span className="text-sm font-semibold text-primary-foreground/50">{s.no}</span>
-                <h3 className="mt-3 text-lg font-bold">{s.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-primary-foreground/70">{s.desc}</p>
-              </div>
-            </Reveal>
-          ))}
+          {approachSteps.map((s, i) => {
+            const active = open === s.no;
+            return (
+              <Reveal key={s.no} delay={i * 0.06}>
+                <button
+                  type="button"
+                  onClick={() => setOpen(active ? null : s.no)}
+                  aria-expanded={active}
+                  className={cn(
+                    "relative w-full border-t border-primary-foreground/15 py-6 text-start transition-colors lg:h-full lg:border-t-0 lg:border-e lg:py-0 lg:pe-6",
+                    i === approachSteps.length - 1 && "lg:border-e-0",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "text-sm font-semibold transition-colors",
+                      active ? "text-primary-foreground" : "text-primary-foreground/50",
+                    )}
+                  >
+                    {s.no}
+                  </span>
+                  <span className="mt-3 block text-lg font-bold">{s.title}</span>
+                  <span className="mt-2 block text-sm leading-relaxed text-primary-foreground/70">
+                    {s.desc}
+                  </span>
+                  <span
+                    className={cn(
+                      "mt-3 block h-px bg-primary-foreground transition-all",
+                      active ? "w-12 opacity-100" : "w-0 opacity-0",
+                    )}
+                    aria-hidden
+                  />
+                </button>
+              </Reveal>
+            );
+          })}
         </div>
+
+        <AnimatePresence initial={false}>
+          {selected && (
+            <motion.div
+              key={selected.no}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-10"
+            >
+              <ApproachLead step={selected} />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </section>
+  );
+}
+
+/** النموذج المصغّر لمرحلة من "نهجنا" — على خلفية داكنة. */
+function ApproachLead({ step }: { step: (typeof approachSteps)[number] }) {
+  const [unlocked, setUnlocked] = useState(false);
+  if (unlocked) {
+    return (
+      <div className="rounded-2xl border border-primary-foreground/20 bg-primary-foreground/5 p-6 text-sm leading-relaxed text-primary-foreground/85">
+        شكرًا لك، وصلتنا بياناتك وسيتواصل معك فريق شركة العماج AMA بخصوص «{step.title}».{" "}
+        <Link to="/solutions" className="font-semibold text-sky underline-offset-4 hover:underline">
+          استعرض الخدمات المقترحة
+        </Link>
+      </div>
+    );
+  }
+  return (
+    <SmartLeadForm
+      context={{
+        situation: `approach-${step.no}`,
+        service: step.title,
+        source: "integrated-approach",
+        step: "integrated-approach",
+      }}
+      intro={`اترك بياناتك بخصوص مرحلة «${step.title}» لنقترح عليك الخدمات المناسبة لوضعك.`}
+      unlocked={unlocked}
+      onUnlock={() => setUnlocked(true)}
+      className="border-primary-foreground/20 bg-primary-foreground/5"
+    />
   );
 }
 

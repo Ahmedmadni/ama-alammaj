@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AdminShell } from "@/components/masar/admin-shell";
 import { cn } from "@/lib/utils";
 
-const title = "المستخدمون والصلاحيات | AMA";
+const title = "المستخدمون والصلاحيات | شركة العماج AMA";
 
 export const Route = createFileRoute("/_authenticated/admin_/users")({
   head: () => ({ meta: [{ title }, { name: "robots", content: "noindex" }] }),

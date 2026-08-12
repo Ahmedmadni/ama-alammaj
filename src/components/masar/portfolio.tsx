@@ -63,7 +63,7 @@ export function BrowserFrame({
         {project.previewImage ? (
           <img
             src={project.previewImage}
-            alt={`لقطة من ${project.title} — ${project.category} من تنفيذ AMA`}
+            alt={`لقطة من ${project.title} — ${project.category} من تنفيذ شركة العماج AMA`}
             loading="lazy"
             width={1440}
             height={900}
@@ -140,7 +140,10 @@ export function ProjectCard({
           className="mt-auto inline-flex w-fit items-center gap-2 pt-4 text-sm font-semibold text-primary"
         >
           <span>زيارة موقع {project.title}</span>
-          <span className="transition-transform duration-300 group-hover:-translate-x-1" aria-hidden>
+          <span
+            className="transition-transform duration-300 group-hover:-translate-x-1"
+            aria-hidden
+          >
             ↖
           </span>
         </a>
@@ -154,7 +157,6 @@ export function PortfolioShowcase({ projects }: { projects: Project[] }) {
   const c = useHorizontalCarousel({ autoPlay: true, interval: 2800, loop: true });
   const ordered = useMemo(() => shuffleDaily(projects), [projects]);
   const looped = useMemo(() => [...ordered, ...ordered], [ordered]);
-
 
   return (
     <section id="work" aria-labelledby="work-title" className="py-20 lg:py-28">
@@ -206,7 +208,6 @@ export function PortfolioShowcase({ projects }: { projects: Project[] }) {
             <ProjectCard project={p} withStory />
           </div>
         ))}
-
       </div>
 
       <div className="mx-auto mt-8 flex max-w-7xl justify-center px-4 sm:px-6 sm:hidden">

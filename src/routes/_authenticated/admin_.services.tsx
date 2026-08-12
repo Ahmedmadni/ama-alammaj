@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AdminShell } from "@/components/masar/admin-shell";
 import { cn } from "@/lib/utils";
 
-const title = "الخدمات | AMA";
+const title = "الخدمات | شركة العماج AMA";
 const description = "إدارة خدمات شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA).";
 
 export const Route = createFileRoute("/_authenticated/admin_/services")({

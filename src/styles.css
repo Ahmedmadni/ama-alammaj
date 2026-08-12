@@ -164,12 +164,24 @@
   filter: saturate(0.96) contrast(1.04);
 }
 
+/*
+ * في RTL يكون طرف المسار الأيمن هو نقطة بدايته، ملاصقًا لحافة الحاوية
+ * اليمنى. لذلك تحريكه إلى اليسار (translateX سالب) يكشف فراغًا على اليمين
+ * لعدم وجود محتوى خلف تلك الحافة — وهو سبب ظهور الشريط فارغًا. الحل أن
+ * نبدأ من إزاحة موجبة بمقدار دورة كاملة وننتهي عند الصفر: العناصر تسير
+ * يمينًا→يسارًا كما هو مطلوب، والمسار يغطي الحاوية طوال الوقت.
+ *
+ * مقدار الدورة: المسار يحوي مجموعتين متطابقتين، أي 2N عنصرًا بينها 2N-1
+ * فجوة، فيكون عرضه T = 2S + (2N-1)g بينما الدورة الحقيقية P = S + N·g.
+ * ومنه P = 50%·T + g/2 — لذا نضيف نصف الفجوة حتى لا تحدث قفزة عند التكرار.
+ * (يشترط ذلك ألا يكون على المسار حشوة أفقية، وإلا اختلّت نسبة 50%.)
+ */
 @keyframes marquee-track {
   from {
-    transform: translateX(0);
+    transform: translateX(calc(50% + var(--marquee-gap) / 2));
   }
   to {
-    transform: translateX(-50%);
+    transform: translateX(0);
   }
 }
 
@@ -177,9 +189,20 @@
  * شريط أفقي متصل إلى ما لا نهاية (التحديات، آراء العملاء): يعتمد على
  * @keyframes CSS حقيقية بدل Framer Motion حتى يعمل إيقاف الحركة فعليًا
  * عند :hover/:focus-within، ويلتزم تقليل الحركة ذاتيًا دون جافاسكربت.
+ * يجب أن تكون المجموعة الواحدة أعرض من الحاوية حتى تبقى التغطية كاملة.
  */
 @utility marquee-track {
-  animation: marquee-track 34s linear infinite;
+  --marquee-gap: 0.75rem;
+  --marquee-duration: 34s;
+  display: flex;
+  width: max-content;
+  flex-wrap: nowrap;
+  gap: var(--marquee-gap);
+  animation: marquee-track var(--marquee-duration) linear infinite;
+  will-change: transform;
+  & > * {
+    flex-shrink: 0;
+  }
   &:hover,
   &:focus-within {
     animation-play-state: paused;

@@ -1,7 +1,9 @@
 /**
- * آراء العملاء — بيانات مؤقتة للتطوير البصري فقط.
- * isTemporary: true يوضح أنها نماذج توضيحية وليست شهادات عملاء حقيقية موثّقة.
- * البنية جاهزة لاستبدالها لاحقًا ببيانات من قاعدة البيانات دون تغيير المكوّن.
+ * آراء العملاء — تُدار الآن من لوحة التحكم (جدول public.testimonials).
+ *
+ * isTemporary: true يعني نموذج توضيحي وليس شهادة عميل موثّقة. الآراء أدناه
+ * هي النسخة الاحتياطية الثابتة نفسها التي نُقلت إلى قاعدة البيانات، وتُستخدم
+ * فقط إذا تعذّرت القراءة من القاعدة حتى لا يظهر القسم فارغًا.
  */
 export type Testimonial = {
   id: string;
@@ -9,14 +11,37 @@ export type Testimonial = {
   clientName: string;
   clientRole: string;
   service: string;
-  isTemporary: true;
+  isTemporary: boolean;
 };
+
+/** الصف كما يرد من قاعدة البيانات. */
+export type TestimonialRow = {
+  id: string;
+  client_name: string;
+  client_role: string;
+  quote: string;
+  service: string;
+  is_active: boolean;
+  is_temporary: boolean;
+  sort_order: number;
+};
+
+export function mergeTestimonial(row: TestimonialRow): Testimonial {
+  return {
+    id: row.id,
+    quote: row.quote,
+    clientName: row.client_name,
+    clientRole: row.client_role,
+    service: row.service,
+    isTemporary: row.is_temporary,
+  };
+}
 
 export const testimonials: Testimonial[] = [
   {
     id: "t1",
     quote:
-      "ساعدني فريق AMA على ترتيب أولويات المشروع قبل الإنفاق، وانطلق المتجر بتجربة استخدام واضحة ونتائج ملموسة.",
+      "ساعدني فريق شركة العماج AMA على ترتيب أولويات المشروع قبل الإنفاق، وانطلق المتجر بتجربة استخدام واضحة ونتائج ملموسة.",
     clientName: "خالد العتيبي",
     clientRole: "مؤسس متجر إلكتروني",
     service: "الحلول الرقمية",

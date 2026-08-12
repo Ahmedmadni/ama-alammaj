@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { Link } from "@tanstack/react-router";
 import { situations, LEAD_SOURCES, type Situation } from "@/data/journey";
 import type { Service } from "@/data/services";
+import { SmartLeadForm } from "./smart-lead-form";
 import { cn } from "@/lib/utils";
 
 /**
@@ -13,6 +14,9 @@ import { cn } from "@/lib/utils";
  */
 export function SmartJourney({ services }: { services: Service[] }) {
   const [selected, setSelected] = useState<Situation | null>(null);
+  // التوصية لا تظهر قبل أن يشاركنا الزائر بياناته، فيصل الاحتياج إلى الفريق
+  // حتى لو لم يكمل الطلب.
+  const [unlocked, setUnlocked] = useState(false);
   const match = selected ? services.find((s) => s.id === selected.serviceSlug) : undefined;
 
   return (
@@ -45,7 +49,10 @@ export function SmartJourney({ services }: { services: Service[] }) {
               <button
                 key={s.id}
                 type="button"
-                onClick={() => setSelected(active ? null : s)}
+                onClick={() => {
+                  setSelected(active ? null : s);
+                  setUnlocked(false);
+                }}
                 aria-pressed={active}
                 className={cn(
                   "rounded-2xl border px-4 py-3 text-start text-sm transition-colors",
@@ -62,7 +69,31 @@ export function SmartJourney({ services }: { services: Service[] }) {
         </div>
 
         <AnimatePresence mode="wait" initial={false}>
-          {selected && match && (
+          {selected && !unlocked && (
+            <motion.div
+              key={`form-${selected.id}`}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-8"
+            >
+              <SmartLeadForm
+                context={{
+                  situation: selected.id,
+                  service: selected.serviceLabel,
+                  source: LEAD_SOURCES.smartJourney,
+                  step: "smart-journey",
+                }}
+                onUnlock={() => setUnlocked(true)}
+                unlocked={unlocked}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence mode="wait" initial={false}>
+          {selected && match && unlocked && (
             <motion.div
               key={selected.id}
               initial={{ opacity: 0, y: 14 }}

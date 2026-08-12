@@ -215,6 +215,45 @@ export type Database = {
         }
         Relationships: []
       }
+      testimonials: {
+        Row: {
+          client_name: string
+          client_role: string
+          created_at: string
+          id: string
+          is_active: boolean
+          is_temporary: boolean
+          quote: string
+          service: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          client_name: string
+          client_role?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          is_temporary?: boolean
+          quote: string
+          service?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          client_name?: string
+          client_role?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          is_temporary?: boolean
+          quote?: string
+          service?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string

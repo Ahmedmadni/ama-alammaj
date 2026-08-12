@@ -1,0 +1,34 @@
+/**
+ * مسودة العميل المحتمل — معرّف واحد مشترك بين كل نماذج الموقع.
+ *
+ * سبب وجود هذا الملف: النموذج المصغّر (SmartLeadForm) ونموذج الطلب الكامل
+ * (ServiceRequestForm) يعملان على نفس الزائر. لو استخدم كل منهما معرّفًا
+ * خاصًا لأنشأ كل واحد سجلًا منفصلًا في service_requests، فيظهر الزائر
+ * الواحد كعميلين. باستخدام نفس المفتاح يبقى سجلًا واحدًا يُحدَّث ويُرقّى
+ * إلى طلب مكتمل عند الإرسال.
+ *
+ * القيمة مجرد معرّف عشوائي بلا أي بيانات شخصية، ويعيش في sessionStorage.
+ */
+const KEY = "ama-draft-token";
+
+/** يعيد معرّف المسودة الحالي، ويُنشئه عند أول استخدام. */
+export function getDraftToken(): string | null {
+  if (typeof window === "undefined") return null;
+  let token = sessionStorage.getItem(KEY);
+  if (!token) {
+    token = crypto.randomUUID();
+    sessionStorage.setItem(KEY, token);
+  }
+  return token;
+}
+
+/**
+ * يبدأ مسودة جديدة بعد إرسال طلب مكتمل، حتى لا تعود أي كتابة لاحقة
+ * فتعدّل طلبًا سبق إرساله.
+ */
+export function rotateDraftToken(): string | null {
+  if (typeof window === "undefined") return null;
+  const token = crypto.randomUUID();
+  sessionStorage.setItem(KEY, token);
+  return token;
+}

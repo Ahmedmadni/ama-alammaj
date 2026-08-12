@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Navigation } from "@/components/masar/navigation";
 import { Footer } from "@/components/masar/closing";
 
-const title = "سياسة الخصوصية | AMA";
+const title = "سياسة الخصوصية | شركة العماج AMA";
 const description =
   "سياسة الخصوصية الخاصة بشركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA) وكيفية جمع بياناتك واستخدامها وحمايتها.";
 

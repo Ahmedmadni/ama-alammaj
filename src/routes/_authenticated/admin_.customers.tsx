@@ -12,7 +12,7 @@ import {
 } from "@/lib/customer-import";
 import { cn } from "@/lib/utils";
 
-const title = "العملاء | AMA";
+const title = "العملاء | شركة العماج AMA";
 const description =
   "متابعة العملاء المحتملين الواردين إلى شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA).";
 

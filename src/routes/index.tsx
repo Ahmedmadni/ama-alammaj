@@ -12,9 +12,11 @@ import { solutions, whyUs } from "@/data/site";
 import { sortProjects, type Project } from "@/data/projects";
 import { listPublicProjects } from "@/lib/projects.functions";
 import { listPublicServices } from "@/lib/services.functions";
+import { listPublicTestimonials } from "@/lib/testimonials.functions";
 import type { Service } from "@/data/services";
+import type { Testimonial } from "@/data/testimonials";
 
-const title = "AMA | شركة العماج محمد عبدالرحمن للخدمات المتكاملة";
+const title = "شركة العماج AMA | الخدمات المتكاملة لانطلاق مشروعك ونموه";
 const description =
   "شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA) تجمع التنظيم والتقنية والتصميم والتسويق ودعم التشغيل لمساعدة مشروعك على الانطلاق والنمو في مكان واحد.";
 
@@ -44,13 +46,13 @@ export const Route = createFileRoute("/")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "ProfessionalService",
-          name: "AMA",
+          name: "شركة العماج AMA",
           description,
           areaServed: "SA",
           url: "/",
           hasOfferCatalog: {
             "@type": "OfferCatalog",
-            name: "حلول AMA",
+            name: "حلول شركة العماج AMA",
             itemListElement: solutions.map((s) => ({
               "@type": "Offer",
               itemOffered: { "@type": "Service", name: s.title, description: s.desc },
@@ -61,8 +63,12 @@ export const Route = createFileRoute("/")({
     ],
   }),
   loader: async () => {
-    const [projects, services] = await Promise.all([listPublicProjects(), listPublicServices()]);
-    return { projects, services };
+    const [projects, services, testimonials] = await Promise.all([
+      listPublicProjects(),
+      listPublicServices(),
+      listPublicTestimonials(),
+    ]);
+    return { projects, services, testimonials };
   },
   component: Index,
   errorComponent: () => (
@@ -78,9 +84,10 @@ export const Route = createFileRoute("/")({
 const homeWhyUs = whyUs.slice(0, 5);
 
 function Index() {
-  const { projects, services } = Route.useLoaderData() as {
+  const { projects, services, testimonials } = Route.useLoaderData() as {
     projects: Project[];
     services: Service[];
+    testimonials: Testimonial[];
   };
   const proof = sortProjects(projects.filter((p) => p.featured)).slice(0, 3);
   const selected = proof.length ? proof : sortProjects(projects).slice(0, 3);
@@ -96,7 +103,7 @@ function Index() {
         <SmartJourney services={services} />
         <IntegratedApproach />
         <WhyUsGrid items={homeWhyUs} />
-        <Testimonials />
+        <Testimonials items={testimonials} />
 
         {selected.length > 0 && (
           <section className="py-20 lg:py-28">

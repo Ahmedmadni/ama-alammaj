@@ -3,7 +3,7 @@ import { Navigation } from "@/components/masar/navigation";
 import { Footer } from "@/components/masar/closing";
 import { ServiceRequestForm } from "@/components/masar/service-request";
 
-const title = "طلب خدمة ومقياس الجاهزية | AMA";
+const title = "طلب خدمة ومقياس الجاهزية | شركة العماج AMA";
 const description =
   "أجب عن أسئلة مقياس جاهزية مشروعك ثم أرسل طلب الخدمة، وسيعود إليك فريق شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA) بخطوة عملية واضحة.";
 
