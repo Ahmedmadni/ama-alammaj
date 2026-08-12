@@ -90,14 +90,85 @@ export type Database = {
           performed_by_name?: string | null
           request_id?: string
         }
+        Relationships: [
+          {
+            foreignKeyName: "service_request_actions_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "service_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_requests: {
+        Row: {
+          budget: string | null
+          company: string | null
+          created_at: string
+          current_step: string | null
+          draft_token: string | null
+          email: string | null
+          id: string
+          last_activity_at: string
+          message: string | null
+          name: string
+          notes: string | null
+          phone: string
+          service: string
+          situation: string | null
+          source: string
+          stage: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          budget?: string | null
+          company?: string | null
+          created_at?: string
+          current_step?: string | null
+          draft_token?: string | null
+          email?: string | null
+          id?: string
+          last_activity_at?: string
+          message?: string | null
+          name: string
+          notes?: string | null
+          phone: string
+          service: string
+          situation?: string | null
+          source?: string
+          stage?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          budget?: string | null
+          company?: string | null
+          created_at?: string
+          current_step?: string | null
+          draft_token?: string | null
+          email?: string | null
+          id?: string
+          last_activity_at?: string
+          message?: string | null
+          name?: string
+          notes?: string | null
+          phone?: string
+          service?: string
+          situation?: string | null
+          source?: string
+          stage?: string | null
+          status?: string
+          updated_at?: string
+        }
         Relationships: []
       }
       services: {
         Row: {
           category: string
+          created_at: string
           cta_label: string | null
           cta_url: string | null
-          created_at: string
           icon: string
           id: string
           image: string | null
@@ -114,9 +185,9 @@ export type Database = {
         }
         Insert: {
           category?: string
+          created_at?: string
           cta_label?: string | null
           cta_url?: string | null
-          created_at?: string
           icon?: string
           id?: string
           image?: string | null
@@ -133,9 +204,9 @@ export type Database = {
         }
         Update: {
           category?: string
+          created_at?: string
           cta_label?: string | null
           cta_url?: string | null
-          created_at?: string
           icon?: string
           id?: string
           image?: string | null
@@ -148,69 +219,6 @@ export type Database = {
           slug?: string
           sort_order?: number
           title?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      service_requests: {
-        Row: {
-          budget: string | null
-          company: string | null
-          created_at: string
-          email: string | null
-          id: string
-          message: string | null
-          name: string
-          notes: string | null
-          phone: string
-          service: string
-          situation: string | null
-          current_step: string | null
-          last_activity_at: string
-          draft_token: string | null
-          source: string
-          stage: string | null
-          status: string
-          updated_at: string
-        }
-        Insert: {
-          budget?: string | null
-          company?: string | null
-          created_at?: string
-          email?: string | null
-          id?: string
-          message?: string | null
-          name: string
-          notes?: string | null
-          phone: string
-          service: string
-          situation?: string | null
-          current_step?: string | null
-          last_activity_at?: string
-          draft_token?: string | null
-          source?: string
-          stage?: string | null
-          status?: string
-          updated_at?: string
-        }
-        Update: {
-          budget?: string | null
-          company?: string | null
-          created_at?: string
-          email?: string | null
-          id?: string
-          message?: string | null
-          name?: string
-          notes?: string | null
-          phone?: string
-          service?: string
-          situation?: string | null
-          current_step?: string | null
-          last_activity_at?: string
-          draft_token?: string | null
-          source?: string
-          stage?: string | null
-          status?: string
           updated_at?: string
         }
         Relationships: []
@@ -280,6 +288,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_list_users: {
+        Args: never
+        Returns: {
+          created_at: string
+          display_name: string
+          email: string
+          is_admin: boolean
+          last_sign_in_at: string
+          user_id: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -289,45 +308,34 @@ export type Database = {
       }
       save_lead_draft: {
         Args: {
-          _token: string
+          _company: string
+          _email: string
+          _message: string
           _name: string
           _phone: string
-          _email: string
-          _company: string
           _service: string
           _situation: string
-          _message: string
           _source: string
           _step: string
+          _token: string
         }
         Returns: string
       }
       submit_lead_draft: {
         Args: {
-          _token: string | null
+          _budget: string
+          _company: string
+          _email: string
+          _message: string
           _name: string
           _phone: string
-          _email: string
-          _company: string
           _service: string
           _situation: string
-          _stage: string
-          _budget: string
-          _message: string
           _source: string
+          _stage: string
+          _token: string
         }
         Returns: string
-      }
-      admin_list_users: {
-        Args: Record<string, never>
-        Returns: {
-          user_id: string
-          email: string
-          display_name: string
-          created_at: string
-          last_sign_in_at: string | null
-          is_admin: boolean
-        }[]
       }
     }
     Enums: {

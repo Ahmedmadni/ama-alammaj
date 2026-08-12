@@ -106,7 +106,7 @@ export function ServiceRequestForm({
     if (!draftToken.current) return;
     try {
       await supabase.rpc("save_lead_draft", {
-        _token: draftToken.current,
+        _token: draftToken.current!,
         _name: f.name.trim(),
         _phone: f.phone.trim(),
         _email: f.email.trim(),
@@ -170,7 +170,7 @@ export function ServiceRequestForm({
     // يُرقّي مسودة هذا الزائر إلى طلب مكتمل بدل إنشاء سجل مكرر،
     // أو يُنشئ طلبًا جديدًا مباشرة إن لم تكن هناك مسودة.
     const { error } = await supabase.rpc("submit_lead_draft", {
-      _token: draftToken.current,
+      _token: draftToken.current!,
       _name: form.name.trim(),
       _phone: form.phone.trim(),
       _email: form.email.trim(),
