@@ -141,7 +141,7 @@ export function Navigation() {
           <Link
             to="/request"
             className={cn(
-              "hidden rounded-full px-5 py-2.5 text-sm font-semibold shadow-soft transition-all sm:inline-flex",
+              "order-last hidden rounded-full px-5 py-2.5 text-sm font-semibold shadow-soft transition-all sm:inline-flex",
               scrolled
                 ? "bg-primary text-primary-foreground hover:bg-secondary"
                 : "bg-primary text-primary-foreground ring-2 ring-primary-foreground/45 hover:bg-secondary hover:ring-primary-foreground/60",
