@@ -9,7 +9,7 @@ const title = "إدارة الأعمال | شركة العماج AMA";
 const description =
   "إدارة الأعمال المعروضة في موقع شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA).";
 
-export const Route = createFileRoute("/_authenticated/admin/projects")({
+export const Route = createFileRoute("/_authenticated/admin_/projects")({
   head: () => ({
     meta: [
       { title },
