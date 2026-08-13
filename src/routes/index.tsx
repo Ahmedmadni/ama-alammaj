@@ -8,7 +8,7 @@ import { Testimonials } from "@/components/masar/testimonials";
 import { SmartJourney } from "@/components/masar/smart-journey";
 import { ProjectCard } from "@/components/masar/portfolio";
 import { SectionHeader, Reveal } from "@/components/masar/section";
-import { solutions, whyUs } from "@/data/site";
+import { solutions, whyUs, SITE_URL } from "@/data/site";
 import { sortProjects, type Project } from "@/data/projects";
 import { listPublicProjects } from "@/lib/projects.functions";
 import { listPublicServices } from "@/lib/services.functions";
@@ -58,6 +58,16 @@ export const Route = createFileRoute("/")({
               itemOffered: { "@type": "Service", name: s.title, description: s.desc },
             })),
           },
+        }),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "شركة العماج AMA",
+          url: SITE_URL,
+          inLanguage: "ar",
         }),
       },
     ],

@@ -6,11 +6,13 @@ import { ProjectCard } from "@/components/masar/portfolio";
 import { Reveal } from "@/components/masar/section";
 import { sortProjects, type Project } from "@/data/projects";
 import { listPublicProjects } from "@/lib/projects.functions";
+import { SITE_URL } from "@/data/site";
 import { cn } from "@/lib/utils";
 
 const title = "أعمالنا | شركة العماج AMA — مواقع ومنصات ومتاجر رقمية";
 const description =
   "استعرض المشاريع الرقمية والمنصات والمتاجر التي عملنا على تصميمها وتطويرها في شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA).";
+const canonical = `${SITE_URL}/portfolio`;
 
 export const Route = createFileRoute("/portfolio")({
   loader: () => listPublicProjects(),
@@ -21,8 +23,10 @@ export const Route = createFileRoute("/portfolio")({
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: canonical },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: canonical }],
   }),
   component: PortfolioPage,
   errorComponent: () => (

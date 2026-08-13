@@ -2,10 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Navigation } from "@/components/masar/navigation";
 import { Footer, CTASection } from "@/components/masar/closing";
 import { SystemsCarousel, ProjectStages } from "@/components/masar/sections";
+import { SITE_URL } from "@/data/site";
 
 const title = "البرامج والأنظمة | شركة العماج AMA — اختر الأدوات قبل أن تستثمر";
 const description =
   "نرشّح لك أنظمة المحاسبة والموارد البشرية وإدارة العملاء والمشاريع والتجارة الإلكترونية المناسبة لحجم مشروعك، ونهيّئها وندرّب فريقك عليها.";
+const canonical = `${SITE_URL}/systems`;
 
 export const Route = createFileRoute("/systems")({
   head: () => ({
@@ -15,8 +17,10 @@ export const Route = createFileRoute("/systems")({
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: canonical },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: canonical }],
   }),
   component: SystemsPage,
   errorComponent: () => (

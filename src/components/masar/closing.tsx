@@ -164,6 +164,14 @@ export function Footer() {
               </li>
               <li>
                 <Link
+                  to="/blog"
+                  className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
+                >
+                  المدوّنة
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/request"
                   className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
                 >

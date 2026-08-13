@@ -1,10 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Navigation } from "@/components/masar/navigation";
 import { Footer, CTASection } from "@/components/masar/closing";
+import { SITE_URL } from "@/data/site";
 
 const title = "نطاق الخدمات | شركة العماج AMA";
 const description =
   "نطاق الخدمات المتكاملة التي تقدّمها شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA): الاستشارات الإدارية، الحلول الرقمية، التسويق، ودعم الأعمال والتشغيل.";
+const canonical = `${SITE_URL}/service-scope`;
 
 export const Route = createFileRoute("/service-scope")({
   head: () => ({
@@ -14,8 +16,10 @@ export const Route = createFileRoute("/service-scope")({
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: canonical },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: canonical }],
   }),
   component: ServiceScopePage,
 });

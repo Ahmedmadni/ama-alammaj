@@ -4,10 +4,12 @@ import { Footer, CTASection, StatsBar } from "@/components/masar/closing";
 import { WhyUsGrid, ProcessTimeline, GrowthJourney } from "@/components/masar/sections";
 import { Testimonials } from "@/components/masar/testimonials";
 import { listPublicTestimonials } from "@/lib/testimonials.functions";
+import { SITE_URL } from "@/data/site";
 
 const title = "لماذا شركة العماج AMA | منظومة واحدة لنمو مشروعك";
 const description =
   "تعرّف على ما يميز شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA): فريق متعدد التخصصات، حلول مرنة حسب مرحلة المشروع، ومنهجية عمل واضحة من الاحتياج إلى التنفيذ.";
+const canonical = `${SITE_URL}/why-us`;
 
 export const Route = createFileRoute("/why-us")({
   head: () => ({
@@ -17,8 +19,10 @@ export const Route = createFileRoute("/why-us")({
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: canonical },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: canonical }],
   }),
   loader: async () => ({ testimonials: await listPublicTestimonials() }),
   component: WhyUsPage,

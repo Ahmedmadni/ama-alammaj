@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { buildRobotsTxt, buildSitemapXml } from "./lib/sitemap";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -46,6 +47,28 @@ function isH3SwallowedErrorBody(body: string): boolean {
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    // خريطة الموقع وrobots.txt تُخدَّمان مباشرةً هنا (قبل موجّه TanStack Start)
+    // لأن محاولة إرجاعهما من loader داخل الموجّه تصطدم بتسلسل seroval لبيانات
+    // الـ SSR، الذي لا يدعم رمي/إرجاع كائن Response خام من مسار صفحة. كلاهما
+    // يُبنى من SITE_URL المركزي في src/data/site.ts فقط.
+    const url = new URL(request.url);
+    if (url.pathname === "/sitemap.xml") {
+      try {
+        const xml = await buildSitemapXml();
+        return new Response(xml, {
+          headers: { "content-type": "application/xml; charset=utf-8" },
+        });
+      } catch (error) {
+        console.error(error);
+        return new Response("", { status: 500 });
+      }
+    }
+    if (url.pathname === "/robots.txt") {
+      return new Response(buildRobotsTxt(), {
+        headers: { "content-type": "text/plain; charset=utf-8" },
+      });
+    }
+
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);

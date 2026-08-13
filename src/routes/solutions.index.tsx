@@ -3,11 +3,13 @@ import { Navigation } from "@/components/masar/navigation";
 import { Footer, CTASection } from "@/components/masar/closing";
 import { SolutionCard } from "@/components/masar/sections";
 import { listPublicServices } from "@/lib/services.functions";
+import { SITE_URL } from "@/data/site";
 import type { Service } from "@/data/services";
 
 const title = "الحلول | شركة العماج AMA — حلول أعمال ونمو متكاملة";
 const description =
   "استعرض حلول شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA): الشركات الناشئة، الحلول الرقمية، التسويق والنمو، التنظيم والتشغيل، البرامج والأنظمة، والكفاءات والفرق.";
+const canonical = `${SITE_URL}/solutions`;
 
 export const Route = createFileRoute("/solutions/")({
   loader: () => listPublicServices(),
@@ -18,8 +20,10 @@ export const Route = createFileRoute("/solutions/")({
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: canonical },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: canonical }],
   }),
   component: SolutionsPage,
   errorComponent: () => (
