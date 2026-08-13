@@ -34,6 +34,7 @@ function Icon({ name, className }: { name: string; className?: string }) {
 
 const mainNav = [
   { to: "/admin" as const, label: "الرئيسية", icon: "home" },
+  { to: "/admin/projects" as const, label: "الأعمال", icon: "briefcase" },
   { to: "/admin/services" as const, label: "الخدمات", icon: "layers" },
   { to: "/admin/requests" as const, label: "طلبات الخدمات", icon: "inbox" },
   { to: "/admin/customers" as const, label: "العملاء", icon: "users" },
