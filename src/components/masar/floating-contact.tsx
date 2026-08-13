@@ -8,7 +8,7 @@ export function FloatingContact() {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="fixed bottom-5 start-5 z-50 flex flex-col items-start gap-3 print:hidden">
+    <div className="fixed bottom-5 end-5 z-50 flex flex-col items-end gap-3 print:hidden">
       <AnimatePresence>
         {open && (
           <motion.div

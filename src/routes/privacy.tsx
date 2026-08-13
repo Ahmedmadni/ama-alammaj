@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Navigation } from "@/components/masar/navigation";
 import { Footer } from "@/components/masar/closing";
+import { SITE_URL } from "@/data/site";
 
 const title = "سياسة الخصوصية | شركة العماج AMA";
 const description =
   "سياسة الخصوصية الخاصة بشركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA) وكيفية جمع بياناتك واستخدامها وحمايتها.";
+const canonical = `${SITE_URL}/privacy`;
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
@@ -14,8 +16,10 @@ export const Route = createFileRoute("/privacy")({
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: canonical },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: canonical }],
   }),
   component: PrivacyPage,
 });

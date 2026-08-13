@@ -21,8 +21,11 @@ import { Route as SystemsRouteImport } from './routes/systems'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WhyUsRouteImport } from './routes/why-us'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as BlogIndexRouteImport } from './routes/blog.index'
+import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as SolutionsIndexRouteImport } from './routes/solutions.index'
 import { Route as SolutionsSlugRouteImport } from './routes/solutions.$slug'
+import { Route as AuthenticatedAdminArticlesRouteImport } from './routes/_authenticated/admin_.articles'
 import { Route as AuthenticatedAdminCustomersRouteImport } from './routes/_authenticated/admin_.customers'
 import { Route as AuthenticatedAdminProjectsRouteImport } from './routes/_authenticated/admin_.projects'
 import { Route as AuthenticatedAdminRequestsRouteImport } from './routes/_authenticated/admin_.requests'
@@ -89,6 +92,16 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SolutionsIndexRoute = SolutionsIndexRouteImport.update({
   id: '/solutions/',
   path: '/solutions/',
@@ -99,6 +112,12 @@ const SolutionsSlugRoute = SolutionsSlugRouteImport.update({
   path: '/solutions/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminArticlesRoute =
+  AuthenticatedAdminArticlesRouteImport.update({
+    id: '/admin_/articles',
+    path: '/admin/articles',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminCustomersRoute =
   AuthenticatedAdminCustomersRouteImport.update({
     id: '/admin_/customers',
@@ -147,8 +166,11 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/why-us': typeof WhyUsRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
+  '/blog/': typeof BlogIndexRoute
   '/solutions/': typeof SolutionsIndexRoute
+  '/admin/articles': typeof AuthenticatedAdminArticlesRoute
   '/admin/customers': typeof AuthenticatedAdminCustomersRoute
   '/admin/projects': typeof AuthenticatedAdminProjectsRoute
   '/admin/requests': typeof AuthenticatedAdminRequestsRoute
@@ -168,8 +190,11 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/why-us': typeof WhyUsRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
+  '/blog': typeof BlogIndexRoute
   '/solutions': typeof SolutionsIndexRoute
+  '/admin/articles': typeof AuthenticatedAdminArticlesRoute
   '/admin/customers': typeof AuthenticatedAdminCustomersRoute
   '/admin/projects': typeof AuthenticatedAdminProjectsRoute
   '/admin/requests': typeof AuthenticatedAdminRequestsRoute
@@ -191,8 +216,11 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/why-us': typeof WhyUsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
+  '/blog/': typeof BlogIndexRoute
   '/solutions/': typeof SolutionsIndexRoute
+  '/_authenticated/admin_/articles': typeof AuthenticatedAdminArticlesRoute
   '/_authenticated/admin_/customers': typeof AuthenticatedAdminCustomersRoute
   '/_authenticated/admin_/projects': typeof AuthenticatedAdminProjectsRoute
   '/_authenticated/admin_/requests': typeof AuthenticatedAdminRequestsRoute
@@ -214,8 +242,11 @@ export interface FileRouteTypes {
     | '/terms'
     | '/why-us'
     | '/admin'
+    | '/blog/$slug'
     | '/solutions/$slug'
+    | '/blog/'
     | '/solutions/'
+    | '/admin/articles'
     | '/admin/customers'
     | '/admin/projects'
     | '/admin/requests'
@@ -235,8 +266,11 @@ export interface FileRouteTypes {
     | '/terms'
     | '/why-us'
     | '/admin'
+    | '/blog/$slug'
     | '/solutions/$slug'
+    | '/blog'
     | '/solutions'
+    | '/admin/articles'
     | '/admin/customers'
     | '/admin/projects'
     | '/admin/requests'
@@ -257,8 +291,11 @@ export interface FileRouteTypes {
     | '/terms'
     | '/why-us'
     | '/_authenticated/admin'
+    | '/blog/$slug'
     | '/solutions/$slug'
+    | '/blog/'
     | '/solutions/'
+    | '/_authenticated/admin_/articles'
     | '/_authenticated/admin_/customers'
     | '/_authenticated/admin_/projects'
     | '/_authenticated/admin_/requests'
@@ -279,7 +316,9 @@ export interface RootRouteChildren {
   SystemsRoute: typeof SystemsRoute
   TermsRoute: typeof TermsRoute
   WhyUsRoute: typeof WhyUsRoute
+  BlogSlugRoute: typeof BlogSlugRoute
   SolutionsSlugRoute: typeof SolutionsSlugRoute
+  BlogIndexRoute: typeof BlogIndexRoute
   SolutionsIndexRoute: typeof SolutionsIndexRoute
 }
 
@@ -369,6 +408,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/solutions/': {
       id: '/solutions/'
       path: '/solutions'
@@ -382,6 +435,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/solutions/$slug'
       preLoaderRoute: typeof SolutionsSlugRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin_/articles': {
+      id: '/_authenticated/admin_/articles'
+      path: '/admin/articles'
+      fullPath: '/admin/articles'
+      preLoaderRoute: typeof AuthenticatedAdminArticlesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin_/customers': {
       id: '/_authenticated/admin_/customers'
@@ -430,6 +490,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedAdminArticlesRoute: typeof AuthenticatedAdminArticlesRoute
   AuthenticatedAdminCustomersRoute: typeof AuthenticatedAdminCustomersRoute
   AuthenticatedAdminProjectsRoute: typeof AuthenticatedAdminProjectsRoute
   AuthenticatedAdminRequestsRoute: typeof AuthenticatedAdminRequestsRoute
@@ -440,6 +501,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedAdminArticlesRoute: AuthenticatedAdminArticlesRoute,
   AuthenticatedAdminCustomersRoute: AuthenticatedAdminCustomersRoute,
   AuthenticatedAdminProjectsRoute: AuthenticatedAdminProjectsRoute,
   AuthenticatedAdminRequestsRoute: AuthenticatedAdminRequestsRoute,
@@ -463,7 +525,9 @@ const rootRouteChildren: RootRouteChildren = {
   SystemsRoute: SystemsRoute,
   TermsRoute: TermsRoute,
   WhyUsRoute: WhyUsRoute,
+  BlogSlugRoute: BlogSlugRoute,
   SolutionsSlugRoute: SolutionsSlugRoute,
+  BlogIndexRoute: BlogIndexRoute,
   SolutionsIndexRoute: SolutionsIndexRoute,
 }
 export const routeTree = rootRouteImport

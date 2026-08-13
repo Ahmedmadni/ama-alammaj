@@ -7,6 +7,7 @@ import { Reveal } from "@/components/masar/section";
 import { SmartLeadForm } from "@/components/masar/smart-lead-form";
 import { LEAD_SOURCES } from "@/data/journey";
 import { listPublicServices } from "@/lib/services.functions";
+import { SITE_URL } from "@/data/site";
 
 export const Route = createFileRoute("/solutions/$slug")({
   loader: async ({ params }) => {
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/solutions/$slug")({
     const others = services.filter((x) => x.id !== service.id).slice(0, 3);
     return { service, others };
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, params }) => {
     if (!loaderData) {
       return {
         meta: [
@@ -27,6 +28,7 @@ export const Route = createFileRoute("/solutions/$slug")({
     }
     const title = `${loaderData.service.title} | شركة العماج AMA`;
     const description = loaderData.service.intro.slice(0, 155);
+    const canonical = `${SITE_URL}/solutions/${params.slug}`;
     return {
       meta: [
         { title },
@@ -34,7 +36,45 @@ export const Route = createFileRoute("/solutions/$slug")({
         { property: "og:title", content: title },
         { property: "og:description", content: description },
         { property: "og:type", content: "article" },
+        { property: "og:url", content: canonical },
         { name: "twitter:card", content: "summary_large_image" },
+      ],
+      links: [{ rel: "canonical", href: canonical }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Service",
+            name: loaderData.service.title,
+            description: loaderData.service.intro,
+            serviceType: loaderData.service.category,
+            url: canonical,
+            areaServed: "SA",
+            provider: {
+              "@type": "ProfessionalService",
+              name: "شركة العماج AMA",
+              url: SITE_URL,
+            },
+          }),
+        },
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "الرئيسية", item: `${SITE_URL}/` },
+              { "@type": "ListItem", position: 2, name: "الحلول", item: `${SITE_URL}/solutions` },
+              {
+                "@type": "ListItem",
+                position: 3,
+                name: loaderData.service.title,
+                item: canonical,
+              },
+            ],
+          }),
+        },
       ],
     };
   },

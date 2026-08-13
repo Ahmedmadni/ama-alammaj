@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Navigation } from "@/components/masar/navigation";
 import { Footer } from "@/components/masar/closing";
+import { SITE_URL } from "@/data/site";
 
 const title = "الشروط والأحكام | شركة العماج AMA";
 const description =
   "الشروط والأحكام الخاصة باستخدام موقع وخدمات شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA).";
+const canonical = `${SITE_URL}/terms`;
 
 export const Route = createFileRoute("/terms")({
   head: () => ({
@@ -14,8 +16,10 @@ export const Route = createFileRoute("/terms")({
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: canonical },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: canonical }],
   }),
   component: TermsPage,
 });

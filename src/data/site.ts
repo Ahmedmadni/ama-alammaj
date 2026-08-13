@@ -11,6 +11,9 @@ import systemMarketing from "@/assets/systems/marketing-tools.jpg";
 import systemProjects from "@/assets/systems/projects.jpg";
 import systemEcommerce from "@/assets/systems/ecommerce.jpg";
 
+/** النطاق الإنتاجي للموقع — يُستخدم لبناء روابط canonical/og:url المطلقة وخريطة الموقع. */
+export const SITE_URL = "https://ahmedelmadni.com";
+
 export const nav = [
   { label: "الرئيسية", to: "/" as const },
   { label: "أعمالنا", to: "/portfolio" as const },

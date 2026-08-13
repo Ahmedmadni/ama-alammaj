@@ -25,7 +25,7 @@ export const Route = createFileRoute("/_authenticated/admin_/projects")({
 });
 
 const SELECT =
-  "id, slug, title, url, preview_image, category, description, featured, sort_order, tags";
+  "id, slug, title, url, preview_image, category, description, featured, sort_order, tags, published";
 
 type Draft = {
   slug: string;
@@ -99,7 +99,7 @@ function AdminProjectsPage() {
       featured: p.featured,
       sort_order: p.order,
       tags: p.tags.join("، "),
-      published: true,
+      published: p.published ?? true,
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }

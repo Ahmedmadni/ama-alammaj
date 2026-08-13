@@ -28,20 +28,26 @@ function publicClient() {
   });
 }
 
+/**
+ * منطق القراءة الفعلي، بلا غلاف createServerFn — يُستخدم من مسارات الصفحات
+ * (عبر listPublicServices أدناه) ومن نقاط خادم أخرى خارج موجّه TanStack Start
+ * (مثل بناء sitemap.xml في src/server.ts) لا تتوفر فيها سياق الـ AsyncLocalStorage
+ * الذي يتطلبه createServerFn.
+ */
+export async function fetchPublicServices(): Promise<Service[]> {
+  try {
+    const supabase = publicClient();
+    const { data, error } = await supabase
+      .from("services")
+      .select(SELECT)
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true });
+    if (error || !data || data.length === 0) return staticServices();
+    return sortServices((data as ServiceRow[]).map(mergeService));
+  } catch {
+    return staticServices();
+  }
+}
+
 /** الخدمات النشطة العامة (تعمل أثناء التوليد المسبق). */
-export const listPublicServices = createServerFn({ method: "GET" }).handler(
-  async (): Promise<Service[]> => {
-    try {
-      const supabase = publicClient();
-      const { data, error } = await supabase
-        .from("services")
-        .select(SELECT)
-        .eq("is_active", true)
-        .order("sort_order", { ascending: true });
-      if (error || !data || data.length === 0) return staticServices();
-      return sortServices((data as ServiceRow[]).map(mergeService));
-    } catch {
-      return staticServices();
-    }
-  },
-);
+export const listPublicServices = createServerFn({ method: "GET" }).handler(fetchPublicServices);

@@ -13,6 +13,8 @@ export type Project = {
   featured: boolean;
   order: number;
   tags: string[];
+  /** غير مُتوفّر إلا عند اختياره صراحةً (مثل لوحة إدارة الأعمال). */
+  published?: boolean;
 };
 
 export type ProjectRow = {
@@ -26,6 +28,7 @@ export type ProjectRow = {
   featured: boolean;
   sort_order: number;
   tags: string[];
+  published?: boolean;
 };
 
 export function mapProject(row: ProjectRow): Project {
@@ -40,6 +43,7 @@ export function mapProject(row: ProjectRow): Project {
     featured: row.featured,
     order: row.sort_order,
     tags: row.tags ?? [],
+    ...(row.published !== undefined && { published: row.published }),
   };
 }
 
