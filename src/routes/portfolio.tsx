@@ -43,7 +43,7 @@ export const Route = createFileRoute("/portfolio")({
             itemListElement: ((loaderData ?? []) as Project[]).map((p, i) => ({
               "@type": "ListItem",
               position: i + 1,
-              name: p.name,
+              name: p.title,
               url: p.url,
             })),
           },
