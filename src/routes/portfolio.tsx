@@ -16,7 +16,7 @@ const canonical = `${SITE_URL}/portfolio`;
 
 export const Route = createFileRoute("/portfolio")({
   loader: () => listPublicProjects(),
-  head: () => ({
+  head: ({ loaderData }) => ({
     meta: [
       { title },
       { name: "description", content: description },
@@ -27,6 +27,29 @@ export const Route = createFileRoute("/portfolio")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: canonical }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: "أعمالنا | شركة العماج AMA",
+          description,
+          url: canonical,
+          inLanguage: "ar",
+          mainEntity: {
+            "@type": "ItemList",
+            name: "مشاريع شركة العماج AMA",
+            itemListElement: ((loaderData ?? []) as Project[]).map((p, i) => ({
+              "@type": "ListItem",
+              position: i + 1,
+              name: p.title,
+              url: p.url,
+            })),
+          },
+        }),
+      },
+    ],
   }),
   component: PortfolioPage,
   errorComponent: () => (

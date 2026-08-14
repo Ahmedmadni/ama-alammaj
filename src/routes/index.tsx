@@ -33,13 +33,13 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "/" },
+      { property: "og:url", content: `${SITE_URL}/` },
       { property: "og:locale", content: "ar_SA" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: title },
       { name: "twitter:description", content: description },
     ],
-    links: [{ rel: "canonical", href: "/" }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/` }],
     scripts: [
       {
         type: "application/ld+json",
@@ -49,7 +49,7 @@ export const Route = createFileRoute("/")({
           name: "شركة العماج AMA",
           description,
           areaServed: "SA",
-          url: "/",
+          url: SITE_URL,
           hasOfferCatalog: {
             "@type": "OfferCatalog",
             name: "حلول شركة العماج AMA",
