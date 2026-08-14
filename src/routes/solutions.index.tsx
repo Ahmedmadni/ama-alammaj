@@ -8,7 +8,7 @@ import type { Service } from "@/data/services";
 
 const title = "الحلول | شركة العماج AMA — حلول أعمال ونمو متكاملة";
 const description =
-  "استعرض حلول شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA): الشركات الناشئة، الحلول الرقمية، التسويق والنمو، التنظيم والتشغيل، البرامج والأنظمة، والكفاءات والفرق.";
+  "حلول شركة العماج AMA: الشركات الناشئة، الحلول الرقمية، التسويق والنمو، التنظيم والتشغيل، البرامج والأنظمة، والكفاءات والفرق.";
 const canonical = `${SITE_URL}/solutions`;
 
 export const Route = createFileRoute("/solutions/")({
@@ -58,6 +58,9 @@ function SolutionsPage() {
 
         <section className="py-14 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            <h2 className="mb-6 text-2xl font-extrabold text-navy sm:text-3xl">
+              قائمة الحلول
+            </h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {services.map((s, i) => (
                 <SolutionCard key={s.id} s={s} index={i} />

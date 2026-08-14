@@ -12,7 +12,7 @@ import systemProjects from "@/assets/systems/projects.jpg";
 import systemEcommerce from "@/assets/systems/ecommerce.jpg";
 
 /** النطاق الإنتاجي للموقع — يُستخدم لبناء روابط canonical/og:url المطلقة وخريطة الموقع. */
-export const SITE_URL = "https://ahmedelmadni.com";
+export const SITE_URL = "https://alammaj.com.sa";
 
 export const nav = [
   { label: "الرئيسية", to: "/" as const },
