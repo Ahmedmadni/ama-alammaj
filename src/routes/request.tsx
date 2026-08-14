@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Navigation } from "@/components/masar/navigation";
 import { Footer } from "@/components/masar/closing";
 import { ServiceRequestForm } from "@/components/masar/service-request";
+import { SITE_URL } from "@/data/site";
+
 
 const title = "طلب خدمة ومقياس الجاهزية | شركة العماج AMA";
 const description =
