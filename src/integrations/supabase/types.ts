@@ -121,7 +121,7 @@ export type Database = {
           id: string
           performed_by: string
           performed_by_name: string | null
-          request_id: string
+          request_id: string | null
         }
         Insert: {
           action_type: string
@@ -130,7 +130,7 @@ export type Database = {
           id?: string
           performed_by?: string
           performed_by_name?: string | null
-          request_id: string
+          request_id?: string | null
         }
         Update: {
           action_type?: string
@@ -139,7 +139,7 @@ export type Database = {
           id?: string
           performed_by?: string
           performed_by_name?: string | null
-          request_id?: string
+          request_id?: string | null
         }
         Relationships: [
           {
@@ -165,6 +165,9 @@ export type Database = {
           name: string
           notes: string | null
           phone: string
+          rejection_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
           service: string
           situation: string | null
           source: string
@@ -185,6 +188,9 @@ export type Database = {
           name: string
           notes?: string | null
           phone: string
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           service: string
           situation?: string | null
           source?: string
@@ -205,6 +211,9 @@ export type Database = {
           name?: string
           notes?: string | null
           phone?: string
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           service?: string
           situation?: string | null
           source?: string
@@ -339,6 +348,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_approve_service_request: {
+        Args: { _id: string }
+        Returns: undefined
+      }
+      admin_delete_service_request: {
+        Args: { _id: string; _reason?: string }
+        Returns: undefined
+      }
       admin_list_users: {
         Args: never
         Returns: {
@@ -349,6 +366,10 @@ export type Database = {
           last_sign_in_at: string
           user_id: string
         }[]
+      }
+      admin_reject_service_request: {
+        Args: { _id: string; _reason: string }
+        Returns: undefined
       }
       has_role: {
         Args: {
