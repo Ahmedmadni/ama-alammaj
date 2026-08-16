@@ -1,6 +1,8 @@
 /**
  * أنواع الإجراءات المتاحة على طلب الخدمة — قائمة محكومة يشترك فيها
  * نموذج "اتخاذ إجراء" وسجل الإجراءات.
+ * ملاحظة: approved / rejected / deleted تُسجَّل تلقائيًا من دوال قاعدة البيانات
+ * (admin_approve/reject/delete_service_request) ولا تُختار يدويًا.
  */
 export const actionTypes = [
   { value: "call", label: "اتصال هاتفي" },
@@ -14,10 +16,19 @@ export const actionTypes = [
   { value: "other", label: "إجراء آخر" },
 ] as const;
 
+/** إجراءات المراجعة المسجّلة من قاعدة البيانات (للعرض فقط). */
+export const reviewActionTypes = [
+  { value: "approved", label: "اعتماد الطلب" },
+  { value: "rejected", label: "رفض الطلب" },
+  { value: "deleted", label: "حذف الطلب" },
+] as const;
+
 export type ActionType = (typeof actionTypes)[number]["value"];
 
 export const actionTypeLabel = (value: string): string =>
-  actionTypes.find((a) => a.value === value)?.label ?? value;
+  actionTypes.find((a) => a.value === value)?.label ??
+  reviewActionTypes.find((a) => a.value === value)?.label ??
+  value;
 
 export type RequestAction = {
   id: string;
