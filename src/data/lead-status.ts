@@ -2,11 +2,13 @@
  * دورة حياة العميل المحتمل — مصدر واحد للحالات يستخدمه:
  * - لوحة طلبات الخدمة (/admin/requests)
  * - لوحة العملاء (/admin/customers)
+ * - قائمة مراجعة الطلبات (/admin/review)
  * القيمة (value) تُحفظ في عمود service_requests.status، والتسمية (label) للعرض.
  */
 export const leadStatuses = [
   { value: "incomplete", label: "غير مكتمل" },
   { value: "new", label: "جديد" },
+  { value: "rejected", label: "مرفوض" },
   { value: "contacted", label: "تم التواصل" },
   { value: "following_up", label: "قيد المتابعة" },
   { value: "qualified", label: "مؤهل" },
