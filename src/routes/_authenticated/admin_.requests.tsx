@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminShell } from "@/components/masar/admin-shell";
+import { ReasonDialog } from "@/components/masar/reason-dialog";
 import { leadStatuses, leadStatusLabel, isIncomplete } from "@/data/lead-status";
 import { situationById } from "@/data/journey";
 import { actionTypes, actionTypeLabel, type RequestAction } from "@/data/request-actions";
+import { isCurrentUserAdmin, notifyPendingChanged } from "@/lib/admin-review";
 import { cn } from "@/lib/utils";
 
 const title = "طلبات الخدمة | شركة العماج AMA";
@@ -90,6 +93,7 @@ function RequestsPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   // سجل الإجراءات لكل طلب مفتوح + نموذج "اتخاذ إجراء"
   const [actions, setActions] = useState<Record<string, RequestAction[]>>({});
@@ -97,6 +101,10 @@ function RequestsPage() {
   const [actionType, setActionType] = useState<string>(actionTypes[0].value);
   const [actionDesc, setActionDesc] = useState("");
   const [savingAction, setSavingAction] = useState(false);
+
+  // حذف نهائي (Admin فقط) عبر admin_delete_service_request(_id, _reason)
+  const [deleteTarget, setDeleteTarget] = useState<ServiceRequest | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -111,7 +119,27 @@ function RequestsPage() {
 
   useEffect(() => {
     load();
+    isCurrentUserAdmin().then(setIsAdmin);
   }, []);
+
+  async function deleteRequest(reason: string) {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    const { error } = await supabase.rpc("admin_delete_service_request", {
+      _id: deleteTarget.id,
+      _reason: reason,
+    });
+    setDeleting(false);
+    if (error) {
+      toast.error("تعذّر حذف الطلب: " + error.message);
+      return;
+    }
+    toast.success(`تم حذف بيانات «${deleteTarget.name}» نهائيًا.`);
+    setItems((prev) => prev.filter((r) => r.id !== deleteTarget.id));
+    if (expanded === deleteTarget.id) setExpanded(null);
+    setDeleteTarget(null);
+    notifyPendingChanged();
+  }
 
   const loadActions = useCallback(async (requestId: string) => {
     const { data, error } = await supabase
@@ -281,6 +309,15 @@ function RequestsPage() {
                 >
                   {expanded === r.id ? "إخفاء" : "التفاصيل والإجراءات"}
                 </button>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => setDeleteTarget(r)}
+                    className="rounded-full border border-destructive/40 px-4 py-2 text-sm font-semibold text-destructive hover:bg-destructive/5"
+                  >
+                    حذف
+                  </button>
+                )}
               </div>
 
               {expanded === r.id && (
@@ -384,6 +421,17 @@ function RequestsPage() {
           ))}
         </ul>
       )}
+
+      <ReasonDialog
+        open={deleteTarget !== null}
+        title="حذف بيانات هذا الطلب نهائيًا"
+        description={`لا يمكن التراجع عن حذف بيانات «${deleteTarget?.name ?? ""}». تُحفظ بيانات الطلب في سجل الإجراءات قبل الحذف.`}
+        confirmLabel="تأكيد الحذف"
+        destructive
+        busy={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={deleteRequest}
+      />
     </AdminShell>
   );
 }

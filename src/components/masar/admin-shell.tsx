@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "./navigation";
+import { fetchPendingReviewCount, onPendingChanged } from "@/lib/admin-review";
 import { cn } from "@/lib/utils";
 
 /** أيقونات خطية موحّدة (نفس أسلوب أيقونات الموقع، بلا مكتبة إضافية). */
@@ -10,6 +11,7 @@ const paths: Record<string, string> = {
   briefcase: "M3 8h18v11H3zM8 8V6a2 2 0 012-2h4a2 2 0 012 2v2",
   layers: "M12 3l9 5-9 5-9-5 9-5zM3 14l9 5 9-5",
   inbox: "M3 13h5l1 3h6l1-3h5M3 13l2-8h14l2 8v6H3z",
+  bell: "M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1",
   users:
     "M16 19v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M9.5 7a3 3 0 100 6 3 3 0 000-6zM21 19v-1a4 4 0 00-3-3.9",
   shield: "M12 3l8 3v6c0 4.5-3.2 7.9-8 9-4.8-1.1-8-4.5-8-9V6z",
@@ -35,6 +37,7 @@ function Icon({ name, className }: { name: string; className?: string }) {
 
 const mainNav = [
   { to: "/admin" as const, label: "الرئيسية", icon: "home" },
+  { to: "/admin/review" as const, label: "طلبات المراجعة", icon: "bell" },
   { to: "/admin/projects" as const, label: "الأعمال", icon: "briefcase" },
   { to: "/admin/services" as const, label: "الخدمات", icon: "layers" },
   { to: "/admin/requests" as const, label: "طلبات الخدمات", icon: "inbox" },
@@ -45,12 +48,19 @@ const mainNav = [
 
 const adminNav = [{ to: "/admin/users" as const, label: "المستخدمون والصلاحيات", icon: "shield" }];
 
-function NavList({ onNavigate }: { onNavigate?: () => void }) {
+function NavList({
+  onNavigate,
+  pendingCount = 0,
+}: {
+  onNavigate?: () => void;
+  pendingCount?: number;
+}) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   const item = (to: string, label: string, icon: string) => {
     // "/admin" يجب أن يكون نشطًا فقط عند تطابق تام، وإلا لظلّ نشطًا في كل الصفحات.
     const active = to === "/admin" ? pathname === "/admin" : pathname.startsWith(to);
+    const badge = to === "/admin/review" && pendingCount > 0 ? pendingCount : null;
     return (
       <li key={to}>
         <Link
@@ -67,6 +77,14 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
         >
           <Icon name={icon} />
           <span className="min-w-0 flex-1 truncate">{label}</span>
+          {badge !== null && (
+            <span
+              aria-label={`${badge} بانتظار المراجعة`}
+              className="grid min-w-5 shrink-0 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-bold leading-5 text-primary-foreground"
+            >
+              {badge > 99 ? "99+" : badge}
+            </span>
+          )}
         </Link>
       </li>
     );
@@ -108,11 +126,30 @@ export function AdminShell({
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
+  const [pendingCount, setPendingCount] = useState(0);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? null));
   }, []);
+
+  // شارة "طلبات المراجعة" — تُعاد عند فتح اللوحة/تغيّر الصفحة، وتتحدّث فورًا
+  // أيضًا عبر إشارة notifyPendingChanged() التي تُطلقها صفحة المراجعة بعد أي
+  // اعتماد/رفض/حذف، دون الحاجة إلى تنقّل بين الصفحات.
+  useEffect(() => {
+    let cancelled = false;
+    const refresh = () => {
+      fetchPendingReviewCount().then((count) => {
+        if (!cancelled) setPendingCount(count);
+      });
+    };
+    refresh();
+    const unsubscribe = onPendingChanged(refresh);
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }, [pathname]);
 
   // إغلاق الدرج عند الانتقال لصفحة أخرى، ومنع تمرير الخلفية أثناء فتحه.
   useEffect(() => setOpen(false), [pathname]);
@@ -137,7 +174,7 @@ export function AdminShell({
         </Link>
         <span className="mt-3 block text-xs font-semibold text-muted-foreground">لوحة التحكم</span>
       </div>
-      <NavList onNavigate={() => setOpen(false)} />
+      <NavList onNavigate={() => setOpen(false)} pendingCount={pendingCount} />
       <div className="border-t border-hairline p-4">
         {email && (
           <p dir="ltr" className="mb-3 truncate px-3 text-start text-xs text-muted-foreground">

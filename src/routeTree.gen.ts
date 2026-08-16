@@ -29,6 +29,7 @@ import { Route as AuthenticatedAdminArticlesRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminCustomersRouteImport } from './routes/_authenticated/admin_.customers'
 import { Route as AuthenticatedAdminProjectsRouteImport } from './routes/_authenticated/admin_.projects'
 import { Route as AuthenticatedAdminRequestsRouteImport } from './routes/_authenticated/admin_.requests'
+import { Route as AuthenticatedAdminReviewRouteImport } from './routes/_authenticated/admin_.review'
 import { Route as AuthenticatedAdminServicesRouteImport } from './routes/_authenticated/admin_.services'
 import { Route as AuthenticatedAdminTestimonialsRouteImport } from './routes/_authenticated/admin_.testimonials'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin_.users'
@@ -136,6 +137,12 @@ const AuthenticatedAdminRequestsRoute =
     path: '/admin/requests',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminReviewRoute =
+  AuthenticatedAdminReviewRouteImport.update({
+    id: '/admin_/review',
+    path: '/admin/review',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminServicesRoute =
   AuthenticatedAdminServicesRouteImport.update({
     id: '/admin_/services',
@@ -174,6 +181,7 @@ export interface FileRoutesByFullPath {
   '/admin/customers': typeof AuthenticatedAdminCustomersRoute
   '/admin/projects': typeof AuthenticatedAdminProjectsRoute
   '/admin/requests': typeof AuthenticatedAdminRequestsRoute
+  '/admin/review': typeof AuthenticatedAdminReviewRoute
   '/admin/services': typeof AuthenticatedAdminServicesRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
@@ -198,6 +206,7 @@ export interface FileRoutesByTo {
   '/admin/customers': typeof AuthenticatedAdminCustomersRoute
   '/admin/projects': typeof AuthenticatedAdminProjectsRoute
   '/admin/requests': typeof AuthenticatedAdminRequestsRoute
+  '/admin/review': typeof AuthenticatedAdminReviewRoute
   '/admin/services': typeof AuthenticatedAdminServicesRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
@@ -224,6 +233,7 @@ export interface FileRoutesById {
   '/_authenticated/admin_/customers': typeof AuthenticatedAdminCustomersRoute
   '/_authenticated/admin_/projects': typeof AuthenticatedAdminProjectsRoute
   '/_authenticated/admin_/requests': typeof AuthenticatedAdminRequestsRoute
+  '/_authenticated/admin_/review': typeof AuthenticatedAdminReviewRoute
   '/_authenticated/admin_/services': typeof AuthenticatedAdminServicesRoute
   '/_authenticated/admin_/testimonials': typeof AuthenticatedAdminTestimonialsRoute
   '/_authenticated/admin_/users': typeof AuthenticatedAdminUsersRoute
@@ -250,6 +260,7 @@ export interface FileRouteTypes {
     | '/admin/customers'
     | '/admin/projects'
     | '/admin/requests'
+    | '/admin/review'
     | '/admin/services'
     | '/admin/testimonials'
     | '/admin/users'
@@ -274,6 +285,7 @@ export interface FileRouteTypes {
     | '/admin/customers'
     | '/admin/projects'
     | '/admin/requests'
+    | '/admin/review'
     | '/admin/services'
     | '/admin/testimonials'
     | '/admin/users'
@@ -299,6 +311,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin_/customers'
     | '/_authenticated/admin_/projects'
     | '/_authenticated/admin_/requests'
+    | '/_authenticated/admin_/review'
     | '/_authenticated/admin_/services'
     | '/_authenticated/admin_/testimonials'
     | '/_authenticated/admin_/users'
@@ -464,6 +477,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRequestsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin_/review': {
+      id: '/_authenticated/admin_/review'
+      path: '/admin/review'
+      fullPath: '/admin/review'
+      preLoaderRoute: typeof AuthenticatedAdminReviewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin_/services': {
       id: '/_authenticated/admin_/services'
       path: '/admin/services'
@@ -494,6 +514,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminCustomersRoute: typeof AuthenticatedAdminCustomersRoute
   AuthenticatedAdminProjectsRoute: typeof AuthenticatedAdminProjectsRoute
   AuthenticatedAdminRequestsRoute: typeof AuthenticatedAdminRequestsRoute
+  AuthenticatedAdminReviewRoute: typeof AuthenticatedAdminReviewRoute
   AuthenticatedAdminServicesRoute: typeof AuthenticatedAdminServicesRoute
   AuthenticatedAdminTestimonialsRoute: typeof AuthenticatedAdminTestimonialsRoute
   AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
@@ -505,6 +526,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminCustomersRoute: AuthenticatedAdminCustomersRoute,
   AuthenticatedAdminProjectsRoute: AuthenticatedAdminProjectsRoute,
   AuthenticatedAdminRequestsRoute: AuthenticatedAdminRequestsRoute,
+  AuthenticatedAdminReviewRoute: AuthenticatedAdminReviewRoute,
   AuthenticatedAdminServicesRoute: AuthenticatedAdminServicesRoute,
   AuthenticatedAdminTestimonialsRoute: AuthenticatedAdminTestimonialsRoute,
   AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,

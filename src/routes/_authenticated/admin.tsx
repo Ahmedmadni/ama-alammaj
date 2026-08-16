@@ -141,6 +141,36 @@ function AdminHome() {
         <p className="text-sm text-muted-foreground">جارٍ التحميل…</p>
       ) : (
         <div className="flex flex-col gap-8">
+          {stats.isNew > 0 && (
+            <Link
+              to="/admin/review"
+              className="flex items-center gap-4 rounded-2xl border border-primary/25 bg-sky/50 p-5 transition-colors hover:bg-sky focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-6 w-6"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  aria-hidden
+                >
+                  <path
+                    d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-bold text-navy">طلبات بانتظار المراجعة</span>
+                <span className="block text-sm text-navy/70">
+                  {stats.isNew} طلب جديد — راجع البيانات ثم اعتمد أو ارفض قبل إضافتها إلى العملاء.
+                </span>
+              </span>
+              <span className="shrink-0 text-sm font-semibold text-primary">مراجعة ←</span>
+            </Link>
+          )}
           <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Kpi label="إجمالي طلبات الخدمات" value={stats.total} />
             <Kpi label="الطلبات الجديدة" value={stats.isNew} />

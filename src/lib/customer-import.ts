@@ -87,7 +87,7 @@ export function buildTemplateCsv(): string {
     "شركة نموذجية",
     "الحلول الرقمية",
     "معرض تجاري",
-    "جديد",
+    "تم التواصل",
     "مهتم بمتجر إلكتروني",
   ];
   return "﻿" + importColumns.join(",") + "\n" + example.join(",") + "\n";
@@ -144,7 +144,7 @@ export function validateRows(rows: string[][], existingPhones: Set<string>): Par
       company: at(r, map.company),
       service: at(r, map.service) || "غير محدد",
       source: at(r, map.source) || "استيراد",
-      status: statusLabel ? (statusByLabel.get(statusLabel) ?? "new") : "new",
+      status: statusLabel ? (statusByLabel.get(statusLabel) ?? "contacted") : "contacted",
       notes: at(r, map.notes),
       errors,
       duplicate,

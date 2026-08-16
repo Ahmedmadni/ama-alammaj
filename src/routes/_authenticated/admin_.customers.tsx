@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminShell } from "@/components/masar/admin-shell";
+import { ReasonDialog } from "@/components/masar/reason-dialog";
 import { leadStatuses, leadStatusLabel } from "@/data/lead-status";
+import { isCurrentUserAdmin, notifyPendingChanged, PENDING_STATUS } from "@/lib/admin-review";
 import {
   buildTemplateCsv,
   importColumns,
@@ -54,7 +57,9 @@ const emptyDraft = {
   company: "",
   service: "",
   source: "إضافة يدوية",
-  status: "new",
+  // العميل المُضاف يدويًا معروف/مؤكَّد أصلًا للإدارة، فلا يُعامَل كطلب جديد
+  // بانتظار المراجعة (وإلا اختفى فورًا من القائمة بعد إضافته).
+  status: "contacted",
   notes: "",
 };
 
@@ -68,11 +73,16 @@ function CustomersPage() {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState("");
   const [savingNote, setSavingNote] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   // إضافة عميل جديد
   const [addOpen, setAddOpen] = useState(false);
   const [draft, setDraft] = useState({ ...emptyDraft });
   const [saving, setSaving] = useState(false);
+
+  // حذف نهائي (Admin فقط) عبر admin_delete_service_request(_id, _reason)
+  const [deleteTarget, setDeleteTarget] = useState<Customer | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   // استيراد
   const [importOpen, setImportOpen] = useState(false);
@@ -87,6 +97,9 @@ function CustomersPage() {
     const { data, error: err } = await supabase
       .from("service_requests")
       .select(SELECT)
+      // الطلبات الجديدة (بانتظار المراجعة) تُدار في «طلبات المراجعة» ولا
+      // تُعدّ عملاء بعد.
+      .neq("status", PENDING_STATUS)
       .order("created_at", { ascending: false });
     if (err) setError("تعذّر تحميل العملاء: " + err.message);
     setItems((data ?? []) as Customer[]);
@@ -95,7 +108,27 @@ function CustomersPage() {
 
   useEffect(() => {
     load();
+    isCurrentUserAdmin().then(setIsAdmin);
   }, [load]);
+
+  async function deleteCustomer(reason: string) {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    const { error: err } = await supabase.rpc("admin_delete_service_request", {
+      _id: deleteTarget.id,
+      _reason: reason,
+    });
+    setDeleting(false);
+    if (err) {
+      toast.error("تعذّر حذف العميل: " + err.message);
+      return;
+    }
+    toast.success(`تم حذف بيانات «${deleteTarget.name}» نهائيًا.`);
+    setItems((prev) => prev.filter((r) => r.id !== deleteTarget.id));
+    if (expanded === deleteTarget.id) setExpanded(null);
+    setDeleteTarget(null);
+    notifyPendingChanged();
+  }
 
   async function updateStatus(id: string, status: string) {
     const { error: err } = await supabase.from("service_requests").update({ status }).eq("id", id);
@@ -559,6 +592,15 @@ function CustomersPage() {
                 >
                   {expanded === c.id ? "إخفاء" : "التفاصيل"}
                 </button>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => setDeleteTarget(c)}
+                    className="rounded-full border border-destructive/40 px-4 py-2 text-sm font-semibold text-destructive hover:bg-destructive/5"
+                  >
+                    حذف
+                  </button>
+                )}
               </div>
 
               {expanded === c.id && (
@@ -599,6 +641,17 @@ function CustomersPage() {
           ))}
         </ul>
       )}
+
+      <ReasonDialog
+        open={deleteTarget !== null}
+        title="حذف بيانات هذا العميل نهائيًا"
+        description={`لا يمكن التراجع عن حذف بيانات «${deleteTarget?.name ?? ""}». تُحفظ بيانات الطلب في سجل الإجراءات قبل الحذف.`}
+        confirmLabel="تأكيد الحذف"
+        destructive
+        busy={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={deleteCustomer}
+      />
     </AdminShell>
   );
 }
