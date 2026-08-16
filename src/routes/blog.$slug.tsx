@@ -5,6 +5,7 @@ import { ArticleContent } from "@/components/masar/article-content";
 import { ArticleCard } from "@/components/masar/blog";
 import { fetchPublicArticleBySlug, listPublicArticles } from "@/lib/articles.functions";
 import { readingTimeMinutes } from "@/data/articles";
+import { categoryForLabel } from "@/data/article-categories";
 import { SITE_URL } from "@/data/site";
 
 export const Route = createFileRoute("/blog/$slug")({
@@ -122,11 +123,21 @@ function ArticlePage() {
               <span aria-hidden>/</span>
               <span className="truncate text-navy/40">{article.title}</span>
             </nav>
-            {article.category && (
-              <span className="inline-flex rounded-full bg-sky px-3 py-1 text-xs font-semibold text-primary">
-                {article.category}
-              </span>
-            )}
+            {/* التصنيف يقود إلى أرشيفه إن كان تصنيفًا معرّفًا، وإلا يبقى نصًا. */}
+            {article.category &&
+              (categoryForLabel(article.category) ? (
+                <Link
+                  to="/blog/category/$slug"
+                  params={{ slug: categoryForLabel(article.category)!.slug }}
+                  className="inline-flex rounded-full bg-sky px-3 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                >
+                  {categoryForLabel(article.category)!.label}
+                </Link>
+              ) : (
+                <span className="inline-flex rounded-full bg-sky px-3 py-1 text-xs font-semibold text-primary">
+                  {article.category}
+                </span>
+              ))}
             <h1 className="mt-4 text-3xl font-extrabold leading-tight text-navy sm:text-4xl lg:text-[2.75rem]">
               {article.title}
             </h1>

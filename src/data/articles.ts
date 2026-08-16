@@ -64,6 +64,12 @@ export function sortArticlesByDate(list: Article[]): Article[] {
   });
 }
 
+/**
+ * عدد المقالات في صفحة واحدة — مضاعف ٣ ليملأ شبكة البطاقات (٣ أعمدة) تمامًا،
+ * ومصدر واحد تستخدمه /blog وأرشيف التصنيفات وبناء sitemap.
+ */
+export const ARTICLES_PAGE_SIZE = 9;
+
 const WORDS_PER_MINUTE = 180;
 
 /** وقت قراءة تقديري بالدقائق من عدد الكلمات (يدعم النص العربي بلا تبعية إضافية). */

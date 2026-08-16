@@ -1,5 +1,6 @@
 import { fetchPublicServices } from "@/lib/services.functions";
 import { fetchPublicArticles } from "@/lib/articles.functions";
+import { categoryForLabel } from "@/data/article-categories";
 import { SITE_URL } from "@/data/site";
 
 /**
@@ -34,9 +35,21 @@ function escapeXml(value: string) {
  */
 export async function buildSitemapXml(): Promise<string> {
   const [services, articles] = await Promise.all([fetchPublicServices(), fetchPublicArticles()]);
+
+  // أرشيف التصنيفات يدخل الخريطة فقط إذا كان يحوي مقالًا منشورًا واحدًا على
+  // الأقل — لا تُدرج صفحات أرشيف فارغة (وهي أصلًا noindex في الصفحة نفسها).
+  const categorySlugs = [
+    ...new Set(
+      articles
+        .map((a) => categoryForLabel(a.category)?.slug)
+        .filter((s): s is string => Boolean(s)),
+    ),
+  ];
+
   const urls = [
     ...staticPaths,
     ...services.map((s) => `/solutions/${s.id}`),
+    ...categorySlugs.map((slug) => `/blog/category/${slug}`),
     ...articles.map((a) => `/blog/${a.slug}`),
   ];
   const entries = urls

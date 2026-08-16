@@ -47,6 +47,43 @@ export async function fetchPublicArticles(): Promise<Article[]> {
 /** المقالات المنشورة العامة (تعمل أثناء التوليد المسبق). */
 export const listPublicArticles = createServerFn({ method: "GET" }).handler(fetchPublicArticles);
 
+export type ArticlesPage = { items: Article[]; total: number };
+
+export type ArticlesPageInput = {
+  page: number;
+  pageSize: number;
+  /** صياغات التصنيف المقبولة؛ فارغة أو غير محددة = كل التصنيفات. */
+  categories?: string[];
+};
+
+/**
+ * صفحة واحدة من المقالات المنشورة — تجلب صفوف الصفحة المطلوبة فقط بدل تحميل
+ * كل المقالات، فتبقى /blog وأرشيف التصنيفات ثابتة التكلفة مهما نما المحتوى.
+ * الترتيب يتم في قاعدة البيانات لأن الترتيب على مستوى الصفحة الواحدة لا يكفي.
+ */
+export async function fetchPublicArticlesPage(input: ArticlesPageInput): Promise<ArticlesPage> {
+  try {
+    const supabase = publicClient();
+    const from = Math.max(0, (input.page - 1) * input.pageSize);
+    let query = supabase.from("articles").select(SELECT, { count: "exact" }).eq("published", true);
+    if (input.categories && input.categories.length > 0) {
+      query = query.in("category", input.categories);
+    }
+    const { data, error, count } = await query
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false })
+      .range(from, from + input.pageSize - 1);
+    if (error || !data) return { items: [], total: 0 };
+    return { items: (data as ArticleRow[]).map(mapArticle), total: count ?? 0 };
+  } catch {
+    return { items: [], total: 0 };
+  }
+}
+
+export const listPublicArticlesPage = createServerFn({ method: "GET" })
+  .validator((input: ArticlesPageInput) => input)
+  .handler(({ data }) => fetchPublicArticlesPage(data));
+
 /** مقال منشور واحد حسب الـ slug، أو null إن لم يوجد/لم يُنشر بعد. */
 export const fetchPublicArticleBySlug = createServerFn({ method: "GET" })
   .validator((slug: string) => slug)
