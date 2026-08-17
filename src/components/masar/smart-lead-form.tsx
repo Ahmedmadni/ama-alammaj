@@ -106,7 +106,29 @@ export function SmartLeadForm({
     setTouched({ name: true, phone: true, email: true });
     if (!allValid || saving) return;
     setSaving(true);
-    await persist(context.step ?? "lead-captured");
+    const token = getDraftToken();
+    if (token) {
+      // يُرقّي المسودة إلى طلب مُرسَل فعليًا (status='new') فيدخل قائمة
+      // مراجعة الطلبات — بخلاف الحفظ التلقائي أثناء الكتابة (save_lead_draft)
+      // الذي يبقي السجل "incomplete" ولا يُدخله المراجعة إن هجر الزائر النموذج.
+      try {
+        await supabase.rpc("submit_lead_draft", {
+          _token: token,
+          _name: values.name.trim(),
+          _phone: values.phone.trim(),
+          _email: values.email.trim(),
+          _company: "",
+          _service: context.service ?? "",
+          _situation: context.situation ?? "",
+          _stage: "",
+          _budget: "",
+          _message: "",
+          _source: context.source,
+        });
+      } catch {
+        // الإرسال الفعلي أهم من الحفظ الصامت؛ التوصيات تُعرض محليًا بغضّ النظر.
+      }
+    }
     setSaving(false);
     onUnlock();
   }

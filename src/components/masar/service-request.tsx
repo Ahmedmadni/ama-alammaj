@@ -40,6 +40,20 @@ const empty: FormState = {
 const fieldClass =
   "w-full rounded-2xl border border-hairline bg-background px-4 py-3 text-sm text-navy outline-none transition-colors placeholder:text-muted-foreground focus:border-primary";
 
+/** سؤال "ما مرحلة مشروعك؟" وحده متعدد الاختيار؛ بقية أسئلة المقياس أحادية. */
+const STAGE_QUESTION_ID = "stage";
+const MULTI_VALUE_DELIM = "، ";
+
+function toggleMultiValue(current: string | undefined, option: string): string {
+  const values = current ? current.split(MULTI_VALUE_DELIM).filter(Boolean) : [];
+  const next = values.includes(option) ? values.filter((v) => v !== option) : [...values, option];
+  return next.join(MULTI_VALUE_DELIM);
+}
+
+function isMultiSelected(current: string | undefined, option: string): boolean {
+  return (current ?? "").split(MULTI_VALUE_DELIM).includes(option);
+}
+
 function recommendationsFrom(a: Record<string, string>) {
   const r: string[] = [];
   if (a["brand"] && a["brand"] !== "نعم") r.push("ابدأ ببناء الهوية التجارية");
@@ -236,29 +250,49 @@ export function ServiceRequestForm({
             </div>
 
             <div className="mt-6 space-y-6">
-              {assessmentQuestions.map((q) => (
-                <fieldset key={q.id}>
-                  <legend className="text-sm font-bold text-navy">{q.q}</legend>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {q.options.map((o) => (
-                      <button
-                        key={o}
-                        type="button"
-                        onClick={() => setAnswers((a) => ({ ...a, [q.id]: o }))}
-                        aria-pressed={answers[q.id] === o}
-                        className={cn(
-                          "rounded-full border px-4 py-2 text-sm transition-colors",
-                          answers[q.id] === o
-                            ? "border-primary bg-sky font-semibold text-primary"
-                            : "border-hairline text-navy/75 hover:border-primary hover:text-primary",
-                        )}
-                      >
-                        {o}
-                      </button>
-                    ))}
-                  </div>
-                </fieldset>
-              ))}
+              {assessmentQuestions.map((q) => {
+                const isStage = q.id === STAGE_QUESTION_ID;
+                return (
+                  <fieldset key={q.id}>
+                    <legend className="text-sm font-bold text-navy">
+                      {q.q}
+                      {isStage && (
+                        <span className="mr-2 text-xs font-normal text-muted-foreground">
+                          (يمكنك اختيار أكثر من مرحلة)
+                        </span>
+                      )}
+                    </legend>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {q.options.map((o) => {
+                        const active = isStage
+                          ? isMultiSelected(answers[q.id], o)
+                          : answers[q.id] === o;
+                        return (
+                          <button
+                            key={o}
+                            type="button"
+                            onClick={() =>
+                              setAnswers((a) => ({
+                                ...a,
+                                [q.id]: isStage ? toggleMultiValue(a[q.id], o) : o,
+                              }))
+                            }
+                            aria-pressed={active}
+                            className={cn(
+                              "rounded-full border px-4 py-2 text-sm transition-colors",
+                              active
+                                ? "border-primary bg-sky font-semibold text-primary"
+                                : "border-hairline text-navy/75 hover:border-primary hover:text-primary",
+                            )}
+                          >
+                            {o}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+                );
+              })}
             </div>
 
             {answered > 0 && (

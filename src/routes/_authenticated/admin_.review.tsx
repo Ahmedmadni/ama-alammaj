@@ -52,6 +52,15 @@ const field =
 
 const PAGE_SIZE = 10;
 
+/**
+ * لا يوجد عمود مخصّص لمصدر النموذج. لكن نموذج طلب الخدمة الكامل يُرسل
+ * دائمًا stage/budget غير فارغَين (لهما قيمة افتراضية)، بينما النموذج
+ * المبسّط لا يجمع هذين الحقلين إطلاقًا — فوجود أحدهما علامة موثوقة على
+ * أن الطلب جاء من النموذج الكامل.
+ */
+const formOriginLabel = (r: Pick<PendingRequest, "stage" | "budget">) =>
+  r.stage || r.budget ? "طلب خدمة كامل" : "نموذج مبسط";
+
 const formatDateTime = (iso: string) => {
   const d = new Date(iso);
   return `${d.toLocaleDateString("ar-SA")} — ${d.toLocaleTimeString("ar-SA", {
@@ -249,7 +258,12 @@ function ReviewPage() {
                 <span className="rounded-full bg-mist px-3 py-1 text-xs font-semibold text-navy/75">
                   {leadStatusLabel(r.status)}
                 </span>
-                <span className="text-xs text-muted-foreground">{formatDateTime(r.created_at)}</span>
+                <span className="rounded-full border border-hairline px-3 py-1 text-xs font-semibold text-navy/60">
+                  {formOriginLabel(r)}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {formatDateTime(r.created_at)}
+                </span>
               </div>
 
               <div className="mt-3 grid gap-1.5 border-t border-hairline pt-3 text-sm text-navy/85">
