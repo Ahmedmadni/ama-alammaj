@@ -13,7 +13,7 @@ const canonical = `${SITE_URL}/solutions`;
 
 export const Route = createFileRoute("/solutions/")({
   loader: () => listPublicServices(),
-  head: () => ({
+  head: ({ loaderData }) => ({
     meta: [
       { title },
       { name: "description", content: description },
@@ -24,6 +24,44 @@ export const Route = createFileRoute("/solutions/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: canonical }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: title,
+          description,
+          url: canonical,
+          inLanguage: "ar",
+          mainEntity: {
+            "@type": "ItemList",
+            name: "حلول شركة العماج AMA",
+            itemListElement: ((loaderData ?? []) as Service[]).map((s, i) => ({
+              "@type": "ListItem",
+              position: i + 1,
+              item: {
+                "@type": "Service",
+                name: s.title,
+                description: s.desc,
+                url: `${SITE_URL}/solutions/${s.id}`,
+              },
+            })),
+          },
+        }),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "الرئيسية", item: `${SITE_URL}/` },
+            { "@type": "ListItem", position: 2, name: "الحلول", item: canonical },
+          ],
+        }),
+      },
+    ],
   }),
   component: SolutionsPage,
   errorComponent: () => (
@@ -58,9 +96,7 @@ function SolutionsPage() {
 
         <section className="py-14 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <h2 className="mb-6 text-2xl font-extrabold text-navy sm:text-3xl">
-              قائمة الحلول
-            </h2>
+            <h2 className="mb-6 text-2xl font-extrabold text-navy sm:text-3xl">قائمة الحلول</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {services.map((s, i) => (
                 <SolutionCard key={s.id} s={s} index={i} />

@@ -84,6 +84,10 @@ function normalize(value: string): string {
 export const categoryBySlug = (slug: string): ArticleCategory | undefined =>
   articleCategories.find((c) => c.slug === slug);
 
+/** تصنيف المقالات المقابل لخدمة معيّنة (id من solutions/services)، إن وُجد. */
+export const categoryForService = (serviceId: string): ArticleCategory | undefined =>
+  articleCategories.find((c) => c.serviceId === serviceId);
+
 /** يطابق قيمة articles.category المخزّنة بالتصنيف المعرّف، أو undefined. */
 export function categoryForLabel(value: string): ArticleCategory | undefined {
   if (!value.trim()) return undefined;

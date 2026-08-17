@@ -5,8 +5,11 @@ import { Navigation } from "@/components/masar/navigation";
 import { Footer, CTASection } from "@/components/masar/closing";
 import { Reveal } from "@/components/masar/section";
 import { SmartLeadForm } from "@/components/masar/smart-lead-form";
+import { RelatedArticles } from "@/components/masar/related-articles";
 import { LEAD_SOURCES } from "@/data/journey";
 import { listPublicServices } from "@/lib/services.functions";
+import { listPublicArticlesPage } from "@/lib/articles.functions";
+import { categoryForService, labelsForCategory } from "@/data/article-categories";
 import { SITE_URL } from "@/data/site";
 
 export const Route = createFileRoute("/solutions/$slug")({
@@ -15,7 +18,19 @@ export const Route = createFileRoute("/solutions/$slug")({
     const service = services.find((s) => s.id === params.slug);
     if (!service) throw notFound();
     const others = services.filter((x) => x.id !== service.id).slice(0, 3);
-    return { service, others };
+
+    // مقالات ذات صلة بهذه الخدمة تحديدًا، عبر تصنيف المقالات المقابل لها
+    // في المصدر الموحّد (article-categories.ts) — أحدث 3 مقالات منشورة فقط.
+    const category = categoryForService(service.id);
+    const relatedArticles = category
+      ? (
+          await listPublicArticlesPage({
+            data: { page: 1, pageSize: 3, categories: labelsForCategory(category) },
+          })
+        ).items
+      : [];
+
+    return { service, others, category, relatedArticles };
   },
   head: ({ loaderData, params }) => {
     if (!loaderData) {
@@ -152,7 +167,7 @@ function ServiceLeadCapture({
 }
 
 function SolutionPage() {
-  const { service: s, others } = Route.useLoaderData();
+  const { service: s, others, category, relatedArticles } = Route.useLoaderData();
 
   return (
     <div className="min-h-screen bg-background">
@@ -272,6 +287,9 @@ function SolutionPage() {
             </div>
           </section>
         )}
+
+        {/* مقالات ذات صلة */}
+        {category && <RelatedArticles articles={relatedArticles} category={category} />}
 
         {/* حلول أخرى */}
         {others.length > 0 && (
