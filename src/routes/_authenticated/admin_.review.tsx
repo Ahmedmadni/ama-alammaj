@@ -138,7 +138,10 @@ function ReviewPage() {
     setBusyId(row.id);
     const { error } = await supabase.rpc("admin_approve_service_request", { _id: row.id });
     setBusyId(null);
-    if (error) return toast.error("تعذّر اعتماد الطلب: " + error.message);
+    if (error) {
+      toast.error("تعذّر اعتماد الطلب: " + error.message);
+      return;
+    }
     toast.success("تم اعتماد الطلب ونقله إلى مسار العملاء.");
     setItems((prev) => prev.filter((r) => r.id !== row.id));
     void refreshCount();
@@ -154,9 +157,10 @@ function ReviewPage() {
         : await supabase.rpc("admin_delete_service_request", { _id: row.id, _reason: reason });
     setBusyId(null);
     if (error) {
-      return toast.error(
+      toast.error(
         (mode === "reject" ? "تعذّر رفض الطلب: " : "تعذّر حذف الطلب: ") + error.message,
       );
+      return;
     }
     toast.success(mode === "reject" ? "تم رفض الطلب." : "تم حذف الطلب وتسجيله في السجل.");
     setDialog(null);
