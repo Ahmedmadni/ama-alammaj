@@ -22,9 +22,9 @@ export default defineTool({
         isError: true,
       };
     const supabase = supabaseForUser(ctx);
-    const patch: Record<string, string> = {};
-    if (status) patch['status'] = status;
-    if (notes) patch['notes'] = notes;
+    const patch: { status?: string; notes?: string } = {};
+    if (status) patch.status = status;
+    if (notes) patch.notes = notes;
     const { data, error } = await supabase
       .from("service_requests")
       .update(patch)
