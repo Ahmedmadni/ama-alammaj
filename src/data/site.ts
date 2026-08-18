@@ -22,7 +22,7 @@ export const nav = [
 export const navAnchors = [
   { label: "الحلول", to: "/solutions" as const },
   { label: "أعمالنا", to: "/portfolio" as const },
-  { label: "لماذا شركة العماج AMA", to: "/why-us" as const },
+  { label: "لماذا AMA BUSINESS SOLUTIONS", to: "/why-us" as const },
   { label: "البرامج والأنظمة", to: "/systems" as const },
   { label: "طلب خدمة", to: "/request" as const },
 ];
@@ -259,10 +259,20 @@ export const systems = [
   },
 ];
 
+/*
+ * ⚠️ بيانات تواصل غير مكتملة — تحتاج قيمًا حقيقية قبل الإطلاق.
+ *
+ * البريد نُقل من نطاق `masar.sa` القديم إلى نطاق الموقع الفعلي، لكن يجب
+ * التأكد من أن الصندوق موجود ويستقبل فعلًا.
+ *
+ * أما الرقمان أدناه فما زالا قيمتين نائبتين (966500000000): زر واتساب العائم
+ * يظهر في كل صفحة ويقود إلى رقم غير حقيقي، أي أن كل زائر يضغطه يُفقد.
+ * لا يمكن تخمين الرقم الصحيح — يجب إدخاله يدويًا.
+ */
 export const contact = {
-  whatsapp: "966500000000",
-  email: "info@masar.sa",
-  phoneDisplay: "+966 50 000 0000",
+  whatsapp: "966500000000", // TODO: رقم واتساب حقيقي
+  email: "info@alammaj.com.sa",
+  phoneDisplay: "+966 50 000 0000", // TODO: رقم هاتف حقيقي
 };
 
 export const serviceOptions = [

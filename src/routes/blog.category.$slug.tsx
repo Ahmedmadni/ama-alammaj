@@ -44,7 +44,7 @@ export const Route = createFileRoute("/blog/category/$slug")({
     if (!loaderData) {
       return {
         meta: [
-          { title: "التصنيف غير موجود | شركة العماج AMA" },
+          { title: "التصنيف غير موجود | AMA BUSINESS SOLUTIONS" },
           { name: "robots", content: "noindex" },
         ],
       };
@@ -52,8 +52,8 @@ export const Route = createFileRoute("/blog/category/$slug")({
     const { category, total, page } = loaderData;
     const title =
       page > 1
-        ? `${category.label} | مدوّنة شركة العماج AMA — صفحة ${page}`
-        : `${category.label} | مدوّنة شركة العماج AMA`;
+        ? `${category.label} | مدوّنة AMA BUSINESS SOLUTIONS — صفحة ${page}`
+        : `${category.label} | مدوّنة AMA BUSINESS SOLUTIONS`;
     const canonical = canonicalFor(params.slug, page);
     return {
       meta: [

@@ -4,10 +4,9 @@ import { Footer } from "@/components/masar/closing";
 import { ServiceRequestForm } from "@/components/masar/service-request";
 import { SITE_URL } from "@/data/site";
 
-
-const title = "طلب خدمة ومقياس الجاهزية | شركة العماج AMA";
+const title = "طلب خدمة ومقياس الجاهزية | AMA BUSINESS SOLUTIONS";
 const description =
-  "أجب عن أسئلة مقياس جاهزية مشروعك ثم أرسل طلب الخدمة، وسيعود إليك فريق شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA) بخطوة عملية واضحة.";
+  "أجب عن أسئلة مقياس جاهزية مشروعك ثم أرسل طلب الخدمة، وسيعود إليك فريق AMA BUSINESS SOLUTIONS بخطوة عملية واضحة.";
 
 /** سياق الرحلة الذكية يصل عبر رابط الصفحة فلا يعيد العميل اختيار الخدمة. */
 type RequestSearch = {

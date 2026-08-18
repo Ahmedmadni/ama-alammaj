@@ -22,13 +22,13 @@ export const Route = createFileRoute("/blog/$slug")({
     if (!loaderData) {
       return {
         meta: [
-          { title: "المقال غير موجود | شركة العماج AMA" },
+          { title: "المقال غير موجود | AMA BUSINESS SOLUTIONS" },
           { name: "robots", content: "noindex" },
         ],
       };
     }
     const { article } = loaderData;
-    const title = `${article.seoTitle || article.title} | شركة العماج AMA`;
+    const title = `${article.seoTitle || article.title} | AMA BUSINESS SOLUTIONS`;
     const description = article.seoDescription || article.excerpt || article.title;
     const canonical = `${SITE_URL}/blog/${params.slug}`;
     const publishedAt = article.publishedAt ?? article.createdAt;
@@ -58,8 +58,8 @@ export const Route = createFileRoute("/blog/$slug")({
             ...(article.coverImage ? { image: article.coverImage } : {}),
             datePublished: publishedAt,
             dateModified: article.updatedAt,
-            author: { "@type": "Organization", name: "شركة العماج AMA", url: SITE_URL },
-            publisher: { "@type": "Organization", name: "شركة العماج AMA", url: SITE_URL },
+            author: { "@type": "Organization", name: "AMA BUSINESS SOLUTIONS", url: SITE_URL },
+            publisher: { "@type": "Organization", name: "AMA BUSINESS SOLUTIONS", url: SITE_URL },
             mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
           }),
         },

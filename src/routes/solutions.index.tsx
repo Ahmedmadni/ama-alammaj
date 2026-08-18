@@ -6,9 +6,9 @@ import { listPublicServices } from "@/lib/services.functions";
 import { SITE_URL } from "@/data/site";
 import type { Service } from "@/data/services";
 
-const title = "الحلول | شركة العماج AMA — حلول أعمال ونمو متكاملة";
+const title = "الحلول | AMA BUSINESS SOLUTIONS — حلول أعمال ونمو متكاملة";
 const description =
-  "حلول شركة العماج AMA: الشركات الناشئة، الحلول الرقمية، التسويق والنمو، التنظيم والتشغيل، البرامج والأنظمة، والكفاءات والفرق.";
+  "حلول AMA BUSINESS SOLUTIONS: الشركات الناشئة، الحلول الرقمية، التسويق والنمو، التنظيم والتشغيل، البرامج والأنظمة، والكفاءات والفرق.";
 const canonical = `${SITE_URL}/solutions`;
 
 export const Route = createFileRoute("/solutions/")({
@@ -36,7 +36,7 @@ export const Route = createFileRoute("/solutions/")({
           inLanguage: "ar",
           mainEntity: {
             "@type": "ItemList",
-            name: "حلول شركة العماج AMA",
+            name: "حلول AMA BUSINESS SOLUTIONS",
             itemListElement: ((loaderData ?? []) as Service[]).map((s, i) => ({
               "@type": "ListItem",
               position: i + 1,

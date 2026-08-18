@@ -9,9 +9,9 @@ import { listPublicProjects } from "@/lib/projects.functions";
 import { SITE_URL } from "@/data/site";
 import { cn } from "@/lib/utils";
 
-const title = "أعمالنا | شركة العماج AMA — مواقع ومنصات ومتاجر رقمية";
+const title = "أعمالنا | AMA BUSINESS SOLUTIONS — مواقع ومنصات ومتاجر رقمية";
 const description =
-  "استعرض المشاريع الرقمية والمنصات والمتاجر التي عملنا على تصميمها وتطويرها في شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA).";
+  "استعرض المشاريع الرقمية والمنصات والمتاجر التي عملنا على تصميمها وتطويرها في AMA BUSINESS SOLUTIONS.";
 const canonical = `${SITE_URL}/portfolio`;
 
 export const Route = createFileRoute("/portfolio")({
@@ -33,13 +33,13 @@ export const Route = createFileRoute("/portfolio")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "CollectionPage",
-          name: "أعمالنا | شركة العماج AMA",
+          name: "أعمالنا | AMA BUSINESS SOLUTIONS",
           description,
           url: canonical,
           inLanguage: "ar",
           mainEntity: {
             "@type": "ItemList",
-            name: "مشاريع شركة العماج AMA",
+            name: "مشاريع AMA BUSINESS SOLUTIONS",
             itemListElement: ((loaderData ?? []) as Project[]).map((p, i) => ({
               "@type": "ListItem",
               position: i + 1,

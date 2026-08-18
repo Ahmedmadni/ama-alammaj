@@ -29,7 +29,8 @@ export function RelatedArticles({
                 مقالات ذات صلة
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
-                محتوى من مدوّنة شركة العماج AMA حول {category.label} يساعدك على فهم الخطوة التالية.
+                محتوى من مدوّنة AMA BUSINESS SOLUTIONS حول {category.label} يساعدك على فهم الخطوة
+                التالية.
               </p>
             </div>
             <Link

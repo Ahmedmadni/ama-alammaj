@@ -36,12 +36,12 @@ export const Route = createFileRoute("/solutions/$slug")({
     if (!loaderData) {
       return {
         meta: [
-          { title: "الحل غير موجود | شركة العماج AMA" },
+          { title: "الحل غير موجود | AMA BUSINESS SOLUTIONS" },
           { name: "robots", content: "noindex" },
         ],
       };
     }
-    const title = `${loaderData.service.title} | شركة العماج AMA`;
+    const title = `${loaderData.service.title} | AMA BUSINESS SOLUTIONS`;
     const description = loaderData.service.intro.slice(0, 155);
     const canonical = `${SITE_URL}/solutions/${params.slug}`;
     return {
@@ -68,7 +68,7 @@ export const Route = createFileRoute("/solutions/$slug")({
             areaServed: "SA",
             provider: {
               "@type": "ProfessionalService",
-              name: "شركة العماج AMA",
+              name: "AMA BUSINESS SOLUTIONS",
               url: SITE_URL,
             },
           }),
@@ -144,7 +144,7 @@ function ServiceLeadCapture({
           source: LEAD_SOURCES.servicePage,
           step: "service-page",
         }}
-        intro={`اترك بياناتك ليتواصل معك فريق شركة العماج AMA حول «${serviceTitle}» ونقترح عليك ما يناسب وضعك.`}
+        intro={`اترك بياناتك ليتواصل معك فريق AMA BUSINESS SOLUTIONS حول «${serviceTitle}» ونقترح عليك ما يناسب وضعك.`}
         unlocked={unlocked}
         onUnlock={() => {
           setUnlocked(true);
@@ -243,8 +243,8 @@ function SolutionPage() {
                     ماذا نقدّم ضمن هذا الحل؟
                   </h2>
                   <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                    يعمل فريق شركة العماج AMA معك عبر هذه العناصر ضمن منظومة الخدمات المتكاملة، بما
-                    يتناسب مع مرحلة مشروعك واحتياجه الفعلي.
+                    يعمل فريق AMA BUSINESS SOLUTIONS معك عبر هذه العناصر ضمن منظومة الخدمات
+                    المتكاملة، بما يتناسب مع مرحلة مشروعك واحتياجه الفعلي.
                   </p>
                   <ol className="mt-8 space-y-0">
                     {s.includes.map((x: string, i: number) => (

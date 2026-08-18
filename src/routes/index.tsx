@@ -16,9 +16,9 @@ import { listPublicTestimonials } from "@/lib/testimonials.functions";
 import type { Service } from "@/data/services";
 import type { Testimonial } from "@/data/testimonials";
 
-const title = "شركة العماج AMA | الخدمات المتكاملة لانطلاق مشروعك ونموه";
+const title = "AMA BUSINESS SOLUTIONS | الخدمات المتكاملة لانطلاق مشروعك ونموه";
 const description =
-  "شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA) تجمع التنظيم والتقنية والتصميم والتسويق ودعم التشغيل لمساعدة مشروعك على الانطلاق والنمو في مكان واحد.";
+  "AMA BUSINESS SOLUTIONS تجمع التنظيم والتقنية والتصميم والتسويق ودعم التشغيل لمساعدة مشروعك على الانطلاق والنمو في مكان واحد.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -46,13 +46,13 @@ export const Route = createFileRoute("/")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "ProfessionalService",
-          name: "شركة العماج AMA",
+          name: "AMA BUSINESS SOLUTIONS",
           description,
           areaServed: "SA",
           url: SITE_URL,
           hasOfferCatalog: {
             "@type": "OfferCatalog",
-            name: "حلول شركة العماج AMA",
+            name: "حلول AMA BUSINESS SOLUTIONS",
             itemListElement: solutions.map((s) => ({
               "@type": "Offer",
               itemOffered: { "@type": "Service", name: s.title, description: s.desc },
@@ -65,7 +65,7 @@ export const Route = createFileRoute("/")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "WebSite",
-          name: "شركة العماج AMA",
+          name: "AMA BUSINESS SOLUTIONS",
           url: SITE_URL,
           inLanguage: "ar",
         }),

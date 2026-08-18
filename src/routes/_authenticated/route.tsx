@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { PERMISSIONS, fetchMyPermissions } from "@/lib/permissions";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -7,17 +8,18 @@ export const Route = createFileRoute("/_authenticated")({
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) throw redirect({ to: "/auth" });
 
-    // Authorization is decided by the database, not by the client: has_role()
-    // runs server-side against user_roles, and every admin table is
-    // additionally protected by its own RLS policy. A non-admin who reaches
-    // an /admin URL directly is redirected here and would still read nothing.
-    const { data: isAdmin } = await supabase.rpc("has_role", {
-      _user_id: data.user.id,
-      _role: "admin",
-    });
-    if (!isAdmin) throw redirect({ to: "/" });
+    // Authorization is decided by the database, never by the client: the
+    // permission set comes from my_permissions() (SECURITY DEFINER over
+    // user_roles -> role_permissions), and every table is additionally guarded
+    // by its own RLS policy. This gate only decides what to *render* — someone
+    // who forces an /admin URL past it still reads nothing they may not read.
+    //
+    // The gate is a permission, not a role, so an employee or a marketer can
+    // enter their own area while a plain 'user' cannot enter at all.
+    const permissions = await fetchMyPermissions();
+    if (!permissions.has(PERMISSIONS.dashboardAccess)) throw redirect({ to: "/" });
 
-    return { user: data.user, isAdmin: true as const };
+    return { user: data.user, permissions };
   },
   component: () => <Outlet />,
 });

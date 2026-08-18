@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState, useRouteContext } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "./navigation";
 import { fetchPendingReviewCount, onPendingChanged } from "@/lib/admin-review";
+import { PERMISSIONS } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 
 /** أيقونات خطية موحّدة (نفس أسلوب أيقونات الموقع، بلا مكتبة إضافية). */
@@ -15,6 +16,7 @@ const paths: Record<string, string> = {
   users:
     "M16 19v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M9.5 7a3 3 0 100 6 3 3 0 000-6zM21 19v-1a4 4 0 00-3-3.9",
   shield: "M12 3l8 3v6c0 4.5-3.2 7.9-8 9-4.8-1.1-8-4.5-8-9V6z",
+  share: "M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M16 6l-4-4-4 4M12 2v13",
   quote: "M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z",
   document: "M7 3h7l5 5v13a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1zM13 3v6h6M9 13h6M9 17h6",
   logout: "M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9",
@@ -35,27 +37,89 @@ function Icon({ name, className }: { name: string; className?: string }) {
   );
 }
 
+/**
+ * كل عنصر تنقّل مرتبط بصلاحية. الإخفاء هنا لتجربة استخدام نظيفة فقط — المنع
+ * الحقيقي في RLS، فمن يكتب الرابط يدويًا يصل إلى صفحة لا تُرجع له بيانات.
+ */
 const mainNav = [
-  { to: "/admin" as const, label: "الرئيسية", icon: "home" },
-  { to: "/admin/review" as const, label: "طلبات المراجعة", icon: "bell" },
-  { to: "/admin/projects" as const, label: "الأعمال", icon: "briefcase" },
-  { to: "/admin/services" as const, label: "الخدمات", icon: "layers" },
-  { to: "/admin/requests" as const, label: "طلبات الخدمات", icon: "inbox" },
-  { to: "/admin/customers" as const, label: "العملاء", icon: "users" },
-  { to: "/admin/testimonials" as const, label: "آراء العملاء", icon: "quote" },
-  { to: "/admin/articles" as const, label: "المقالات", icon: "document" },
+  { to: "/admin" as const, label: "الرئيسية", icon: "home", perm: PERMISSIONS.dashboardAccess },
+  {
+    to: "/admin/review" as const,
+    label: "طلبات المراجعة",
+    icon: "bell",
+    perm: PERMISSIONS.requestsApprove,
+  },
+  {
+    to: "/admin/requests" as const,
+    label: "طلبات الخدمات",
+    icon: "inbox",
+    perm: PERMISSIONS.requestsReadAll,
+  },
+  {
+    to: "/admin/customers" as const,
+    label: "العملاء",
+    icon: "users",
+    perm: PERMISSIONS.requestsReadAll,
+  },
+  {
+    to: "/admin/referrals" as const,
+    label: "إحالاتي ونقاطي",
+    icon: "share",
+    perm: PERMISSIONS.referralsOwn,
+  },
+  {
+    to: "/admin/points" as const,
+    label: "سجل النقاط",
+    icon: "document",
+    perm: PERMISSIONS.pointsReadAll,
+  },
+  {
+    to: "/admin/projects" as const,
+    label: "الأعمال",
+    icon: "briefcase",
+    perm: PERMISSIONS.catalogManage,
+  },
+  {
+    to: "/admin/services" as const,
+    label: "الخدمات",
+    icon: "layers",
+    perm: PERMISSIONS.catalogManage,
+  },
+  {
+    to: "/admin/testimonials" as const,
+    label: "آراء العملاء",
+    icon: "quote",
+    perm: PERMISSIONS.catalogManage,
+  },
+  {
+    to: "/admin/articles" as const,
+    label: "المقالات",
+    icon: "document",
+    perm: PERMISSIONS.contentManage,
+  },
 ];
 
-const adminNav = [{ to: "/admin/users" as const, label: "المستخدمون والصلاحيات", icon: "shield" }];
+const adminNav = [
+  {
+    to: "/admin/users" as const,
+    label: "المستخدمون والصلاحيات",
+    icon: "shield",
+    perm: PERMISSIONS.usersRead,
+  },
+];
 
 function NavList({
   onNavigate,
   pendingCount = 0,
+  permissions,
 }: {
   onNavigate?: () => void;
   pendingCount?: number;
+  permissions: Set<string>;
 }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const visibleMain = mainNav.filter((n) => permissions.has(n.perm));
+  const visibleAdmin = adminNav.filter((n) => permissions.has(n.perm));
 
   const item = (to: string, label: string, icon: string) => {
     // "/admin" يجب أن يكون نشطًا فقط عند تطابق تام، وإلا لظلّ نشطًا في كل الصفحات.
@@ -92,15 +156,17 @@ function NavList({
 
   return (
     <nav className="flex flex-1 flex-col gap-6 overflow-y-auto p-4">
-      <ul className="flex flex-col gap-1">{mainNav.map((n) => item(n.to, n.label, n.icon))}</ul>
-      <div>
-        <span className="px-3 text-[11px] font-bold uppercase tracking-[0.16em] text-navy/35">
-          الإدارة
-        </span>
-        <ul className="mt-2 flex flex-col gap-1">
-          {adminNav.map((n) => item(n.to, n.label, n.icon))}
-        </ul>
-      </div>
+      <ul className="flex flex-col gap-1">{visibleMain.map((n) => item(n.to, n.label, n.icon))}</ul>
+      {visibleAdmin.length > 0 && (
+        <div>
+          <span className="px-3 text-[11px] font-bold uppercase tracking-[0.16em] text-navy/35">
+            الإدارة
+          </span>
+          <ul className="mt-2 flex flex-col gap-1">
+            {visibleAdmin.map((n) => item(n.to, n.label, n.icon))}
+          </ul>
+        </div>
+      )}
       <div className="mt-auto">
         <ul className="flex flex-col gap-1 border-t border-hairline pt-4">
           {item("/portfolio", "عرض الموقع", "briefcase")}
@@ -128,6 +194,8 @@ export function AdminShell({
   const [email, setEmail] = useState<string | null>(null);
   const [pendingCount, setPendingCount] = useState(0);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // مجموعة الصلاحيات محسوبة في حارس /_authenticated من قاعدة البيانات.
+  const { permissions } = useRouteContext({ from: "/_authenticated" });
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? null));
@@ -174,7 +242,11 @@ export function AdminShell({
         </Link>
         <span className="mt-3 block text-xs font-semibold text-muted-foreground">لوحة التحكم</span>
       </div>
-      <NavList onNavigate={() => setOpen(false)} pendingCount={pendingCount} />
+      <NavList
+        onNavigate={() => setOpen(false)}
+        pendingCount={pendingCount}
+        permissions={permissions}
+      />
       <div className="border-t border-hairline p-4">
         {email && (
           <p dir="ltr" className="mb-3 truncate px-3 text-start text-xs text-muted-foreground">

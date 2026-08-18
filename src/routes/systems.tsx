@@ -4,7 +4,7 @@ import { Footer, CTASection } from "@/components/masar/closing";
 import { SystemsCarousel, ProjectStages } from "@/components/masar/sections";
 import { SITE_URL, systems } from "@/data/site";
 
-const title = "البرامج والأنظمة | شركة العماج AMA — اختر الأدوات قبل أن تستثمر";
+const title = "البرامج والأنظمة | AMA BUSINESS SOLUTIONS — اختر الأدوات قبل أن تستثمر";
 const description =
   "نرشّح لك أنظمة المحاسبة والموارد البشرية وإدارة العملاء والمشاريع والتجارة الإلكترونية المناسبة لحجم مشروعك، ونهيّئها وندرّب فريقك عليها.";
 const canonical = `${SITE_URL}/systems`;

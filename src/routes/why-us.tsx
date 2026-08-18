@@ -6,9 +6,9 @@ import { Testimonials } from "@/components/masar/testimonials";
 import { listPublicTestimonials } from "@/lib/testimonials.functions";
 import { SITE_URL } from "@/data/site";
 
-const title = "لماذا شركة العماج AMA | منظومة واحدة لنمو مشروعك";
+const title = "لماذا AMA BUSINESS SOLUTIONS | منظومة واحدة لنمو مشروعك";
 const description =
-  "ما يميز شركة العماج AMA: فريق متعدد التخصصات، حلول مرنة حسب مرحلة مشروعك، ومنهجية واضحة من الاحتياج حتى التنفيذ.";
+  "ما يميز AMA BUSINESS SOLUTIONS: فريق متعدد التخصصات، حلول مرنة حسب مرحلة مشروعك، ومنهجية واضحة من الاحتياج حتى التنفيذ.";
 const canonical = `${SITE_URL}/why-us`;
 
 export const Route = createFileRoute("/why-us")({
@@ -45,7 +45,7 @@ function WhyUsPage() {
         <section className="mesh-blue border-b border-hairline pb-14 pt-32 lg:pb-20 lg:pt-40">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <span className="inline-flex rounded-full bg-sky px-3 py-1 text-xs font-semibold text-primary">
-              لماذا شركة العماج AMA
+              لماذا AMA BUSINESS SOLUTIONS
             </span>
             <h1 className="mt-4 max-w-2xl text-3xl font-extrabold leading-tight text-navy sm:text-4xl lg:text-5xl">
               جهة واحدة ترافقك من الفكرة إلى التوسع

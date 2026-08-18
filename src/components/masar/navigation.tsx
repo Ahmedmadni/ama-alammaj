@@ -26,7 +26,7 @@ export function Logo({ tone = "light" }: { tone?: "light" | "dark" }) {
             tone === "dark" ? "text-navy" : "text-primary-foreground",
           )}
         >
-          العماج AMA
+          AMA BUSINESS SOLUTIONS
         </span>
         <span
           className={cn(
