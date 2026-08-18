@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { forwardLeadToSheet } from "@/lib/leads.functions";
+import { attachReferralIfAny } from "@/lib/referral";
 import { LEAD_SOURCES } from "@/data/journey";
 import {
   serviceOptions,
@@ -131,6 +132,7 @@ export function ServiceRequestForm({
         _source: src,
         _step: f.message.trim() ? "تفاصيل الطلب" : "إكمال بيانات التواصل",
       });
+      await attachReferralIfAny(draftToken.current);
     } catch {
       /* المسودة مساعدة فقط ولا يجوز أن تُفشل تجربة الزائر */
     }
@@ -201,6 +203,9 @@ export function ServiceRequestForm({
       toast.error("تعذّر إرسال الطلب، حاول مرة أخرى");
       return;
     }
+    // نسبة الإحالة تُثبَّت قبل تدوير الرمز، وإلا فقدنا المفتاح الذي يصل
+    // المسودة بصاحب رابط الإحالة.
+    await attachReferralIfAny(draftToken.current);
     // المسودة أصبحت طلبًا مُرسَلًا: نبدأ رمزًا جديدًا حتى لا يُحدَّث الطلب لاحقًا.
     if (typeof window !== "undefined") {
       sessionStorage.removeItem("ama-draft-token");
@@ -450,7 +455,7 @@ export function ServiceRequestForm({
               animate={{ opacity: 1, y: 0 }}
               className="rounded-2xl border border-hairline bg-sky p-4 text-sm text-navy"
             >
-              تم استلام طلبك بنجاح، سيتواصل معك فريق شركة العماج AMA خلال يوم عمل.
+              تم استلام طلبك بنجاح، سيتواصل معك فريق AMA BUSINESS SOLUTIONS خلال يوم عمل.
             </motion.p>
           )}
         </form>

@@ -9,9 +9,9 @@ import { listPublicArticlesPage } from "@/lib/articles.functions";
 import { ARTICLES_PAGE_SIZE } from "@/data/articles";
 import { SITE_URL } from "@/data/site";
 
-const baseTitle = "المدوّنة | شركة العماج AMA — مقالات ونصائح لنمو مشروعك";
+const baseTitle = "المدوّنة | AMA BUSINESS SOLUTIONS — مقالات ونصائح لنمو مشروعك";
 const baseDescription =
-  "مقالات ونصائح من شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA) حول التنظيم والتقنية والتسويق ونمو الأعمال.";
+  "مقالات ونصائح من AMA BUSINESS SOLUTIONS حول التنظيم والتقنية والتسويق ونمو الأعمال.";
 
 /** الصفحة الأولى بلا معامل، والصفحات التالية بمعامل ?page=N قابل للزحف. */
 const canonicalFor = (page: number) =>
@@ -94,7 +94,7 @@ function BlogIndexPage() {
               مقالات ونصائح لنمو مشروعك
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
-              محتوى عملي حول التنظيم والتقنية والتسويق، من فريق شركة العماج AMA.
+              محتوى عملي حول التنظيم والتقنية والتسويق، من فريق AMA BUSINESS SOLUTIONS.
             </p>
             <div className="mt-7">
               <ArticleCategoriesNav />

@@ -32,3 +32,24 @@ export function rotateDraftToken(): string | null {
   sessionStorage.setItem(KEY, token);
   return token;
 }
+
+/**
+ * كود الإحالة — يُلتقط عند دخول الزائر من /ref/:code ويبقى طوال الجلسة، حتى
+ * لو تنقّل بين صفحات الموقع قبل أن يملأ النموذج.
+ *
+ * لا يُرسَل من المتصفح أي معرّف مستخدم، بل الكود العام فقط؛ وقاعدة البيانات
+ * هي التي تحوّله إلى صاحبه عبر دالة SECURITY DEFINER. لذلك لا يستطيع أحد
+ * نسب عميل إلى مستخدم يختاره بنفسه.
+ */
+const REFERRAL_KEY = "ama-referral-code";
+
+export function rememberReferralCode(code: string): void {
+  if (typeof window === "undefined") return;
+  const clean = code.trim().toUpperCase();
+  if (clean) sessionStorage.setItem(REFERRAL_KEY, clean);
+}
+
+export function getReferralCode(): string | null {
+  if (typeof window === "undefined") return null;
+  return sessionStorage.getItem(REFERRAL_KEY);
+}

@@ -3,8 +3,8 @@
 @import "tw-animate-css";
 
 /*
- * مسار — Design system
- * Blue-first Saudi premium identity. Light only (no dark mode).
+ * AMA BUSINESS SOLUTIONS — Design system
+ * Blue-first Saudi identity, strong and saturated. Light only (no dark mode).
  */
 
 @theme inline {
@@ -49,45 +49,64 @@
   --color-growth: var(--growth);
   --color-hairline: var(--hairline);
 
-  --shadow-soft: 0 1px 2px oklch(0.303 0.087 255.9 / 0.04), 0 8px 24px -12px oklch(0.303 0.087 255.9 / 0.14);
-  --shadow-lift: 0 2px 4px oklch(0.303 0.087 255.9 / 0.05), 0 24px 48px -20px oklch(0.303 0.087 255.9 / 0.22);
+  --shadow-soft: 0 1px 2px oklch(0.22 0.06 264 / 0.06), 0 8px 24px -12px oklch(0.22 0.06 264 / 0.16);
+  --shadow-lift: 0 2px 4px oklch(0.22 0.06 264 / 0.08), 0 24px 48px -20px oklch(0.22 0.06 264 / 0.26);
 }
 
+/*
+ * هوية AMA BUSINESS SOLUTIONS — أزرق مشبع وقوي، لا باهت ولا رمادي بالكامل.
+ *
+ * مرجع الألوان المعتمد:
+ *   Primary Blue #0000BB · Bright Blue #0066FF · White #FFFFFF
+ *   Neutral Gray #DDDDDD · Black #000000
+ *
+ * كل لون معرَّف كـ token واحد هنا فقط، والواجهة كلها تقرأ منه — فتغيير الهوية
+ * لاحقًا يتم من هذا الملف دون لمس أي مكوّن. التدرّج مقصود:
+ *   primary   = الفعل الأساسي والهوية
+ *   secondary = الأزرق الحيّ للتفاعل والتمييز
+ *   navy      = النصوص عالية التباين
+ *   sky/mist  = الأسطح الثانوية
+ *   hairline  = الحدود
+ */
 :root {
   --radius: 1rem;
 
   --background: oklch(1 0 0);
-  --foreground: oklch(0.278 0.056 249.8);
+  --foreground: oklch(0.18 0.02 265);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.278 0.056 249.8);
+  --card-foreground: oklch(0.18 0.02 265);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.278 0.056 249.8);
+  --popover-foreground: oklch(0.18 0.02 265);
 
-  --primary: oklch(0.46 0.149 255.3);
+  /* #0000BB — الأزرق الأساسي للهوية */
+  --primary: oklch(0.32 0.24 264);
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.518 0.162 254.4);
+  /* #0066FF — الأزرق الحيّ للتفاعل */
+  --secondary: oklch(0.55 0.24 258);
   --secondary-foreground: oklch(1 0 0);
 
-  --muted: oklch(0.98 0.007 247.9);
-  --muted-foreground: oklch(0.568 0.06 248.9);
-  --accent: oklch(0.963 0.018 250.6);
-  --accent-foreground: oklch(0.303 0.087 255.9);
+  --muted: oklch(0.975 0.004 258);
+  --muted-foreground: oklch(0.45 0.04 262);
+  --accent: oklch(0.93 0.045 258);
+  --accent-foreground: oklch(0.32 0.24 264);
 
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: oklch(0.55 0.235 27.5);
   --destructive-foreground: oklch(1 0 0);
 
-  --border: oklch(0.913 0.024 248.1);
-  --input: oklch(0.913 0.024 248.1);
-  --ring: oklch(0.518 0.162 254.4);
+  /* #DDDDDD — الرمادي المحايد للحدود والحقول */
+  --border: oklch(0.885 0.004 258);
+  --input: oklch(0.885 0.004 258);
+  --ring: oklch(0.55 0.24 258);
 
-  --navy: oklch(0.303 0.087 255.9);
-  --navy-foreground: oklch(0.963 0.018 250.6);
-  --brand: oklch(0.46 0.149 255.3);
-  --brand-soft: oklch(0.518 0.162 254.4);
-  --sky: oklch(0.963 0.018 250.6);
-  --mist: oklch(0.98 0.007 247.9);
-  --growth: oklch(0.624 0.126 159.1);
-  --hairline: oklch(0.913 0.024 248.1);
+  /* نصوص عالية التباين، قريبة من الأسود بميل أزرق خفيف */
+  --navy: oklch(0.22 0.06 264);
+  --navy-foreground: oklch(0.97 0.015 258);
+  --brand: oklch(0.32 0.24 264);
+  --brand-soft: oklch(0.55 0.24 258);
+  --sky: oklch(0.93 0.045 258);
+  --mist: oklch(0.975 0.004 258);
+  --growth: oklch(0.58 0.145 158);
+  --hairline: oklch(0.885 0.004 258);
 }
 
 @layer base {
@@ -129,8 +148,8 @@
 
 @utility mesh-blue {
   background-image:
-    radial-gradient(60% 60% at 85% 10%, oklch(0.963 0.018 250.6) 0%, transparent 60%),
-    radial-gradient(50% 50% at 5% 30%, oklch(0.98 0.007 247.9) 0%, transparent 65%);
+    radial-gradient(60% 60% at 85% 10%, oklch(0.93 0.045 258) 0%, transparent 60%),
+    radial-gradient(50% 50% at 5% 30%, oklch(0.975 0.004 258) 0%, transparent 65%);
 }
 
 @keyframes masar-float {
@@ -148,7 +167,7 @@
 }
 
 @utility text-shadow-hero {
-  text-shadow: 0 2px 10px oklch(0.18 0.05 255.9 / 0.55), 0 1px 2px oklch(0.18 0.05 255.9 / 0.35);
+  text-shadow: 0 2px 10px oklch(0.16 0.06 264 / 0.6), 0 1px 2px oklch(0.16 0.06 264 / 0.4);
 }
 
 @utility ring-cta {

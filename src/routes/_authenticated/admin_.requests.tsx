@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useRouteContext } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminShell } from "@/components/masar/admin-shell";
@@ -7,12 +7,12 @@ import { ReasonDialog } from "@/components/masar/reason-dialog";
 import { leadStatuses, leadStatusLabel, isIncomplete } from "@/data/lead-status";
 import { situationById } from "@/data/journey";
 import { actionTypes, actionTypeLabel, type RequestAction } from "@/data/request-actions";
-import { isCurrentUserAdmin, notifyPendingChanged } from "@/lib/admin-review";
+import { notifyPendingChanged } from "@/lib/admin-review";
+import { PERMISSIONS } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 
-const title = "طلبات الخدمة | شركة العماج AMA";
-const description =
-  "إدارة طلبات الخدمة الواردة من موقع شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA).";
+const title = "طلبات الخدمة | AMA BUSINESS SOLUTIONS";
+const description = "إدارة طلبات الخدمة الواردة من موقع AMA BUSINESS SOLUTIONS.";
 
 export const Route = createFileRoute("/_authenticated/admin_/requests")({
   head: () => ({
@@ -37,6 +37,11 @@ type ServiceRequest = {
   message: string | null;
   status: string;
   created_at: string;
+  assigned_to: string | null;
+  referrer_user_id: string | null;
+  service_value: number | null;
+  value_confirmed_at: string | null;
+  value_confirmed_by: string | null;
   situation: string | null;
   current_step: string | null;
   last_activity_at: string;
@@ -44,7 +49,13 @@ type ServiceRequest = {
 };
 
 const SELECT =
-  "id, name, phone, email, company, service, stage, budget, message, status, created_at, situation, current_step, last_activity_at, source";
+  "id, name, phone, email, company, service, stage, budget, message, status, created_at, situation, current_step, last_activity_at, source, assigned_to, referrer_user_id, service_value, value_confirmed_at, value_confirmed_by";
+
+/** الحالات التي تحرسها قاعدة البيانات بصلاحية اعتماد؛ لا تُعرض لمن لا يملكها
+ * حتى لا يواجه خيارًا سيُرفض دائمًا. الإسناد له عنصر تحكم مستقل أعلاه، فلا
+ * يظهر في هذه القائمة العامة مطلقًا. */
+const APPROVAL_GATED_STATUSES = new Set(["qualified", "rejected"]);
+const ASSIGNMENT_ONLY_STATUS = "assigned";
 
 const field =
   "w-full rounded-xl border border-hairline bg-background px-4 py-2.5 text-sm outline-none focus:border-primary";
@@ -86,14 +97,43 @@ function ActionTimeline({ actions }: { actions: RequestAction[] }) {
   );
 }
 
+type Assignee = { user_id: string; display_name: string };
+
 function RequestsPage() {
+  const { permissions } = useRouteContext({ from: "/_authenticated" });
+  const canAssign = permissions.has(PERMISSIONS.requestsAssign);
+  const canApprove = permissions.has(PERMISSIONS.requestsApprove);
+  const canDelete = permissions.has(PERMISSIONS.requestsDelete);
+  const canConfirmValue = permissions.has(PERMISSIONS.requestsConfirmValue);
+  const canSeeAllPoints = permissions.has(PERMISSIONS.pointsReadAll);
+  // القائمة التي يراها هذا المستخدم فعليًا: تُخفى الحالات التي سترفضها قاعدة
+  // البيانات لعدم امتلاكه صلاحية الاعتماد، بدل تركه يواجه خطأً بعد الاختيار.
+  const visibleStatuses = useMemo(
+    () =>
+      leadStatuses.filter(
+        (s) =>
+          s.value !== ASSIGNMENT_ONLY_STATUS &&
+          (canApprove || !APPROVAL_GATED_STATUSES.has(s.value)),
+      ),
+    [canApprove],
+  );
+  const [confirmValueOpen, setConfirmValueOpen] = useState<string | null>(null);
+  const [confirmValueInput, setConfirmValueInput] = useState("");
+  const [confirmingValue, setConfirmingValue] = useState(false);
+  const [assignees, setAssignees] = useState<Assignee[]>([]);
+  // خريطة معرّف → اسم لعرض "المُسنَد إليه"/"مصدر الإحالة" بأسماء بدل UUID.
+  // آمنة الجلب دائمًا: admin_list_users تُرجع صفوفًا فقط لمن يملك users.read،
+  // وتعود فارغة بصمت لغيره بدل خطأ.
+  const [peopleMap, setPeopleMap] = useState<Record<string, string>>({});
+  const [requestPoints, setRequestPoints] = useState<
+    Record<string, { id: string; points: number; reason: string }[]>
+  >({});
   const [items, setItems] = useState<ServiceRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
 
   // سجل الإجراءات لكل طلب مفتوح + نموذج "اتخاذ إجراء"
   const [actions, setActions] = useState<Record<string, RequestAction[]>>({});
@@ -119,8 +159,47 @@ function RequestsPage() {
 
   useEffect(() => {
     load();
-    isCurrentUserAdmin().then(setIsAdmin);
+    // تُستخدم فقط لعرض الأسماء بدل UUID في "المُسنَد إليه"/"مصدر الإحالة"،
+    // والفرز إلى قائمة الإسناد الفعلية. تعود فارغة بصمت لمن لا يملك
+    // users.read، فاستدعاؤها آمن لكل مستخدم بلا تمييز.
+    supabase.rpc("admin_list_users").then(({ data }) => {
+      const rows = (data ?? []) as { user_id: string; display_name: string; roles: string[] }[];
+      setPeopleMap(Object.fromEntries(rows.map((u) => [u.user_id, u.display_name])));
+      setAssignees(
+        rows
+          .filter((u) =>
+            u.roles.some((r) => ["admin", "manager", "employee", "support"].includes(r)),
+          )
+          .map((u) => ({ user_id: u.user_id, display_name: u.display_name })),
+      );
+    });
   }, []);
+
+  const personName = (id: string | null) => (id ? (peopleMap[id] ?? id.slice(0, 8)) : null);
+
+  const loadRequestPoints = useCallback(async (requestId: string) => {
+    const { data, error } = await supabase
+      .from("points_ledger")
+      .select("id, points, reason")
+      .eq("request_id", requestId)
+      .order("created_at", { ascending: true });
+    if (error) return;
+    setRequestPoints((prev) => ({ ...prev, [requestId]: data ?? [] }));
+  }, []);
+
+  /** الإسناد يمر عبر دالة قاعدة بيانات تسجّل المُسنِد والوقت وتفرض الصلاحية. */
+  async function assignRequest(id: string, assignee: string) {
+    const { error } = await supabase.rpc("admin_assign_request", {
+      _id: id,
+      _assignee: assignee || null,
+    });
+    if (error) {
+      toast.error("تعذّر الإسناد: " + error.message);
+      return;
+    }
+    toast.success(assignee ? "تم إسناد مهمة التواصل." : "تم إلغاء الإسناد.");
+    await load();
+  }
 
   async function deleteRequest(reason: string) {
     if (!deleteTarget) return;
@@ -158,6 +237,30 @@ function RequestsPage() {
     setExpanded(next);
     setActionOpen(null);
     if (next && !actions[next]) void loadActions(next);
+    if (next && canSeeAllPoints && !requestPoints[next]) void loadRequestPoints(next);
+  }
+
+  /** اعتماد قيمة الخدمة — للمدير فقط؛ هذه القيمة تُحتسب عليها نقاط الإحالة. */
+  async function confirmServiceValue(id: string) {
+    const value = Number(confirmValueInput);
+    if (!Number.isFinite(value) || value < 0) {
+      toast.error("أدخل قيمة صحيحة");
+      return;
+    }
+    setConfirmingValue(true);
+    const { error } = await supabase.rpc("admin_confirm_service_value", {
+      _id: id,
+      _value: value,
+    });
+    setConfirmingValue(false);
+    if (error) {
+      toast.error("تعذّر اعتماد القيمة: " + error.message);
+      return;
+    }
+    toast.success("تم اعتماد قيمة الخدمة.");
+    setConfirmValueOpen(null);
+    setConfirmValueInput("");
+    await load();
   }
 
   async function updateStatus(id: string, status: string) {
@@ -291,12 +394,37 @@ function RequestsPage() {
                 <span className="text-xs text-muted-foreground">
                   {new Date(r.created_at).toLocaleDateString("ar-SA")}
                 </span>
+                {!canAssign && r.assigned_to && (
+                  <span className="rounded-full bg-mist px-3 py-1 text-xs font-semibold text-navy/75">
+                    مُسنَد: {personName(r.assigned_to)}
+                  </span>
+                )}
+                {canAssign && (
+                  <select
+                    value={r.assigned_to ?? ""}
+                    onChange={(e) => assignRequest(r.id, e.target.value)}
+                    aria-label="الموظف المسؤول"
+                    className="rounded-full border border-hairline bg-background px-3 py-1.5 text-xs font-semibold text-navy"
+                  >
+                    <option value="">بلا إسناد</option>
+                    {assignees.map((a) => (
+                      <option key={a.user_id} value={a.user_id}>
+                        {a.display_name}
+                      </option>
+                    ))}
+                  </select>
+                )}
                 <select
                   value={r.status}
                   onChange={(e) => updateStatus(r.id, e.target.value)}
                   className="rounded-full border border-hairline bg-background px-3 py-1.5 text-xs font-semibold text-navy"
                 >
-                  {leadStatuses.map((s) => (
+                  {/* الخيار الحالي يبقى ظاهرًا دائمًا حتى لو كان من الحالات المحجوبة عن هذا المستخدم،
+                      وإلا اختفت القيمة المختارة فعليًا من القائمة. */}
+                  {!visibleStatuses.some((s) => s.value === r.status) && (
+                    <option value={r.status}>{leadStatusLabel(r.status)}</option>
+                  )}
+                  {visibleStatuses.map((s) => (
                     <option key={s.value} value={s.value}>
                       {s.label}
                     </option>
@@ -309,7 +437,7 @@ function RequestsPage() {
                 >
                   {expanded === r.id ? "إخفاء" : "التفاصيل والإجراءات"}
                 </button>
-                {isAdmin && (
+                {canDelete && (
                   <button
                     type="button"
                     onClick={() => setDeleteTarget(r)}
@@ -356,10 +484,98 @@ function RequestsPage() {
                     <p className="text-xs text-muted-foreground">
                       الحالة الحالية: {leadStatusLabel(r.status)} · المصدر: {r.source}
                     </p>
+                    {r.referrer_user_id && (
+                      <p className="text-xs text-muted-foreground">
+                        مصدر الإحالة: {personName(r.referrer_user_id)}
+                      </p>
+                    )}
                     <p className="text-xs text-muted-foreground">
                       أنشئ: {new Date(r.created_at).toLocaleDateString("ar-SA")} · آخر نشاط:{" "}
                       {formatDateTime(r.last_activity_at)}
                     </p>
+
+                    {/* اعتماد قيمة الخدمة — للمدير فقط؛ هذه القيمة تُحتسب عليها
+                        نقاط الإحالة، فلا تظهر لمن لا يملك صلاحية الاعتماد. */}
+                    {(canConfirmValue || r.value_confirmed_at) && (
+                      <div className="mt-2 rounded-xl border border-hairline bg-mist p-3">
+                        <p className="text-xs font-bold text-navy">قيمة الخدمة</p>
+                        {r.value_confirmed_at ? (
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            معتمدة: {Number(r.service_value).toLocaleString("ar-SA")} ر.س ·{" "}
+                            {formatDateTime(r.value_confirmed_at)}
+                            {r.value_confirmed_by && (
+                              <span dir="ltr" className="mr-1">
+                                ({r.value_confirmed_by.slice(0, 8)})
+                              </span>
+                            )}
+                          </p>
+                        ) : canConfirmValue ? (
+                          confirmValueOpen === r.id ? (
+                            <div className="mt-2 flex flex-wrap items-center gap-2">
+                              <input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                value={confirmValueInput}
+                                onChange={(e) => setConfirmValueInput(e.target.value)}
+                                placeholder="القيمة بالريال"
+                                className={cn(field, "w-40 py-1.5")}
+                              />
+                              <button
+                                type="button"
+                                onClick={() => confirmServiceValue(r.id)}
+                                disabled={confirmingValue}
+                                className="rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-60"
+                              >
+                                {confirmingValue ? "جارٍ…" : "تأكيد الاعتماد"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmValueOpen(null)}
+                                className="text-xs font-semibold text-muted-foreground hover:text-navy"
+                              >
+                                إلغاء
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setConfirmValueOpen(r.id);
+                                setConfirmValueInput("");
+                              }}
+                              className="mt-1.5 text-xs font-semibold text-primary hover:underline"
+                            >
+                              اعتماد قيمة الخدمة
+                            </button>
+                          )
+                        ) : (
+                          <p className="mt-1 text-xs text-muted-foreground">لم تُعتمد بعد</p>
+                        )}
+                      </div>
+                    )}
+
+                    {canSeeAllPoints && (requestPoints[r.id]?.length ?? 0) > 0 && (
+                      <div className="mt-2 rounded-xl border border-hairline bg-mist p-3">
+                        <p className="text-xs font-bold text-navy">نقاط الإحالة على هذا الطلب</p>
+                        <ul className="mt-1 space-y-0.5">
+                          {(requestPoints[r.id] ?? []).map((p) => (
+                            <li key={p.id} className="text-xs text-muted-foreground">
+                              {p.reason}:{" "}
+                              <span
+                                className={cn(
+                                  "font-bold",
+                                  Number(p.points) < 0 ? "text-destructive" : "text-growth",
+                                )}
+                              >
+                                {Number(p.points) > 0 ? "+" : ""}
+                                {Number(p.points).toLocaleString("ar-SA")}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </div>
 
                   <div>

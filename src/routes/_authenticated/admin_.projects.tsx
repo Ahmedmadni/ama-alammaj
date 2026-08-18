@@ -5,9 +5,8 @@ import { mapProject, sortProjects, type Project, type ProjectRow } from "@/data/
 import { AdminShell } from "@/components/masar/admin-shell";
 import { cn } from "@/lib/utils";
 
-const title = "إدارة الأعمال | شركة العماج AMA";
-const description =
-  "إدارة الأعمال المعروضة في موقع شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA).";
+const title = "إدارة الأعمال | AMA BUSINESS SOLUTIONS";
+const description = "إدارة الأعمال المعروضة في موقع AMA BUSINESS SOLUTIONS.";
 
 export const Route = createFileRoute("/_authenticated/admin_/projects")({
   head: () => ({

@@ -2,9 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Navigation } from "@/components/masar/navigation";
 import { Footer, CTASection } from "@/components/masar/closing";
 import { SystemsCarousel, ProjectStages } from "@/components/masar/sections";
-import { SITE_URL } from "@/data/site";
+import { SITE_URL, systems } from "@/data/site";
 
-const title = "البرامج والأنظمة | شركة العماج AMA — اختر الأدوات قبل أن تستثمر";
+const title = "البرامج والأنظمة | AMA BUSINESS SOLUTIONS — اختر الأدوات قبل أن تستثمر";
 const description =
   "نرشّح لك أنظمة المحاسبة والموارد البشرية وإدارة العملاء والمشاريع والتجارة الإلكترونية المناسبة لحجم مشروعك، ونهيّئها وندرّب فريقك عليها.";
 const canonical = `${SITE_URL}/systems`;
@@ -21,6 +21,40 @@ export const Route = createFileRoute("/systems")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: canonical }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: title,
+          description,
+          url: canonical,
+          inLanguage: "ar",
+          mainEntity: {
+            "@type": "ItemList",
+            name: "أنواع الأنظمة التي نرشّحها ونهيّئها",
+            itemListElement: systems.map((sys, i) => ({
+              "@type": "ListItem",
+              position: i + 1,
+              name: sys.title,
+              description: sys.desc,
+            })),
+          },
+        }),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "الرئيسية", item: `${SITE_URL}/` },
+            { "@type": "ListItem", position: 2, name: "البرامج والأنظمة", item: canonical },
+          ],
+        }),
+      },
+    ],
   }),
   component: SystemsPage,
   errorComponent: () => (

@@ -128,8 +128,8 @@ export function Footer() {
           <div>
             <Logo tone="dark" />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-primary-foreground/65">
-              شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA) تساعد الشركات الناشئة والمنشآت
-              الصغيرة على الانطلاق والتنظيم والنمو من خلال منظومة متكاملة.
+              AMA BUSINESS SOLUTIONS تساعد الشركات الناشئة والمنشآت الصغيرة على الانطلاق والتنظيم
+              والنمو من خلال منظومة متكاملة.
             </p>
             <div className="mt-5 flex gap-2">
               {["in", "X", "ig", "yt"].map((s) => (
@@ -151,7 +151,7 @@ export function Footer() {
                   to="/why-us"
                   className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
                 >
-                  لماذا شركة العماج AMA
+                  لماذا AMA BUSINESS SOLUTIONS
                 </Link>
               </li>
               <li>
@@ -261,7 +261,7 @@ export function Footer() {
         <div className="flex flex-col gap-6 py-8">
           <p className="text-xs leading-relaxed text-primary-foreground/45">{legalNote}</p>
           <p className="text-xs text-primary-foreground/55">
-            جميع الحقوق محفوظة © شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA)
+            جميع الحقوق محفوظة © AMA BUSINESS SOLUTIONS
           </p>
         </div>
       </div>

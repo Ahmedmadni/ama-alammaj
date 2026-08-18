@@ -15,9 +15,8 @@ import {
 } from "@/lib/customer-import";
 import { cn } from "@/lib/utils";
 
-const title = "العملاء | شركة العماج AMA";
-const description =
-  "متابعة العملاء المحتملين الواردين إلى شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA).";
+const title = "العملاء | AMA BUSINESS SOLUTIONS";
+const description = "متابعة العملاء المحتملين الواردين إلى AMA BUSINESS SOLUTIONS.";
 
 export const Route = createFileRoute("/_authenticated/admin_/customers")({
   head: () => ({

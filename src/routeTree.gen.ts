@@ -26,13 +26,16 @@ import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } fr
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as RefCodeRouteImport } from './routes/ref.$code'
 import { Route as SolutionsIndexRouteImport } from './routes/solutions.index'
 import { Route as SolutionsSlugRouteImport } from './routes/solutions.$slug'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as AuthenticatedAdminArticlesRouteImport } from './routes/_authenticated/admin_.articles'
 import { Route as AuthenticatedAdminCustomersRouteImport } from './routes/_authenticated/admin_.customers'
+import { Route as AuthenticatedAdminPointsRouteImport } from './routes/_authenticated/admin_.points'
 import { Route as AuthenticatedAdminProjectsRouteImport } from './routes/_authenticated/admin_.projects'
+import { Route as AuthenticatedAdminReferralsRouteImport } from './routes/_authenticated/admin_.referrals'
 import { Route as AuthenticatedAdminRequestsRouteImport } from './routes/_authenticated/admin_.requests'
 import { Route as AuthenticatedAdminReviewRouteImport } from './routes/_authenticated/admin_.review'
 import { Route as AuthenticatedAdminServicesRouteImport } from './routes/_authenticated/admin_.services'
@@ -126,6 +129,11 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RefCodeRoute = RefCodeRouteImport.update({
+  id: '/ref/$code',
+  path: '/ref/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SolutionsIndexRoute = SolutionsIndexRouteImport.update({
   id: '/solutions/',
   path: '/solutions/',
@@ -159,10 +167,22 @@ const AuthenticatedAdminCustomersRoute =
     path: '/admin/customers',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminPointsRoute =
+  AuthenticatedAdminPointsRouteImport.update({
+    id: '/admin_/points',
+    path: '/admin/points',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminProjectsRoute =
   AuthenticatedAdminProjectsRouteImport.update({
     id: '/admin_/projects',
     path: '/admin/projects',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminReferralsRoute =
+  AuthenticatedAdminReferralsRouteImport.update({
+    id: '/admin_/referrals',
+    path: '/admin/referrals',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAdminRequestsRoute =
@@ -216,6 +236,7 @@ export interface FileRoutesByFullPath {
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/ref/$code': typeof RefCodeRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/solutions/': typeof SolutionsIndexRoute
@@ -223,7 +244,9 @@ export interface FileRoutesByFullPath {
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/admin/articles': typeof AuthenticatedAdminArticlesRoute
   '/admin/customers': typeof AuthenticatedAdminCustomersRoute
+  '/admin/points': typeof AuthenticatedAdminPointsRoute
   '/admin/projects': typeof AuthenticatedAdminProjectsRoute
+  '/admin/referrals': typeof AuthenticatedAdminReferralsRoute
   '/admin/requests': typeof AuthenticatedAdminRequestsRoute
   '/admin/review': typeof AuthenticatedAdminReviewRoute
   '/admin/services': typeof AuthenticatedAdminServicesRoute
@@ -247,6 +270,7 @@ export interface FileRoutesByTo {
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/ref/$code': typeof RefCodeRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/blog': typeof BlogIndexRoute
   '/solutions': typeof SolutionsIndexRoute
@@ -254,7 +278,9 @@ export interface FileRoutesByTo {
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/admin/articles': typeof AuthenticatedAdminArticlesRoute
   '/admin/customers': typeof AuthenticatedAdminCustomersRoute
+  '/admin/points': typeof AuthenticatedAdminPointsRoute
   '/admin/projects': typeof AuthenticatedAdminProjectsRoute
+  '/admin/referrals': typeof AuthenticatedAdminReferralsRoute
   '/admin/requests': typeof AuthenticatedAdminRequestsRoute
   '/admin/review': typeof AuthenticatedAdminReviewRoute
   '/admin/services': typeof AuthenticatedAdminServicesRoute
@@ -280,6 +306,7 @@ export interface FileRoutesById {
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/ref/$code': typeof RefCodeRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/solutions/': typeof SolutionsIndexRoute
@@ -287,7 +314,9 @@ export interface FileRoutesById {
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/_authenticated/admin_/articles': typeof AuthenticatedAdminArticlesRoute
   '/_authenticated/admin_/customers': typeof AuthenticatedAdminCustomersRoute
+  '/_authenticated/admin_/points': typeof AuthenticatedAdminPointsRoute
   '/_authenticated/admin_/projects': typeof AuthenticatedAdminProjectsRoute
+  '/_authenticated/admin_/referrals': typeof AuthenticatedAdminReferralsRoute
   '/_authenticated/admin_/requests': typeof AuthenticatedAdminRequestsRoute
   '/_authenticated/admin_/review': typeof AuthenticatedAdminReviewRoute
   '/_authenticated/admin_/services': typeof AuthenticatedAdminServicesRoute
@@ -313,6 +342,7 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-protected-resource'
     | '/admin'
     | '/blog/$slug'
+    | '/ref/$code'
     | '/solutions/$slug'
     | '/blog/'
     | '/solutions/'
@@ -320,7 +350,9 @@ export interface FileRouteTypes {
     | '/.mcp/invoke-tool/$tool'
     | '/admin/articles'
     | '/admin/customers'
+    | '/admin/points'
     | '/admin/projects'
+    | '/admin/referrals'
     | '/admin/requests'
     | '/admin/review'
     | '/admin/services'
@@ -344,6 +376,7 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-protected-resource'
     | '/admin'
     | '/blog/$slug'
+    | '/ref/$code'
     | '/solutions/$slug'
     | '/blog'
     | '/solutions'
@@ -351,7 +384,9 @@ export interface FileRouteTypes {
     | '/.mcp/invoke-tool/$tool'
     | '/admin/articles'
     | '/admin/customers'
+    | '/admin/points'
     | '/admin/projects'
+    | '/admin/referrals'
     | '/admin/requests'
     | '/admin/review'
     | '/admin/services'
@@ -376,6 +411,7 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-protected-resource'
     | '/_authenticated/admin'
     | '/blog/$slug'
+    | '/ref/$code'
     | '/solutions/$slug'
     | '/blog/'
     | '/solutions/'
@@ -383,7 +419,9 @@ export interface FileRouteTypes {
     | '/.mcp/invoke-tool/$tool'
     | '/_authenticated/admin_/articles'
     | '/_authenticated/admin_/customers'
+    | '/_authenticated/admin_/points'
     | '/_authenticated/admin_/projects'
+    | '/_authenticated/admin_/referrals'
     | '/_authenticated/admin_/requests'
     | '/_authenticated/admin_/review'
     | '/_authenticated/admin_/services'
@@ -408,6 +446,7 @@ export interface RootRouteChildren {
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  RefCodeRoute: typeof RefCodeRoute
   SolutionsSlugRoute: typeof SolutionsSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
   SolutionsIndexRoute: typeof SolutionsIndexRoute
@@ -537,6 +576,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ref/$code': {
+      id: '/ref/$code'
+      path: '/ref/$code'
+      fullPath: '/ref/$code'
+      preLoaderRoute: typeof RefCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/solutions/': {
       id: '/solutions/'
       path: '/solutions'
@@ -579,11 +625,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminCustomersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin_/points': {
+      id: '/_authenticated/admin_/points'
+      path: '/admin/points'
+      fullPath: '/admin/points'
+      preLoaderRoute: typeof AuthenticatedAdminPointsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin_/projects': {
       id: '/_authenticated/admin_/projects'
       path: '/admin/projects'
       fullPath: '/admin/projects'
       preLoaderRoute: typeof AuthenticatedAdminProjectsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin_/referrals': {
+      id: '/_authenticated/admin_/referrals'
+      path: '/admin/referrals'
+      fullPath: '/admin/referrals'
+      preLoaderRoute: typeof AuthenticatedAdminReferralsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin_/requests': {
@@ -635,7 +695,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedAdminArticlesRoute: typeof AuthenticatedAdminArticlesRoute
   AuthenticatedAdminCustomersRoute: typeof AuthenticatedAdminCustomersRoute
+  AuthenticatedAdminPointsRoute: typeof AuthenticatedAdminPointsRoute
   AuthenticatedAdminProjectsRoute: typeof AuthenticatedAdminProjectsRoute
+  AuthenticatedAdminReferralsRoute: typeof AuthenticatedAdminReferralsRoute
   AuthenticatedAdminRequestsRoute: typeof AuthenticatedAdminRequestsRoute
   AuthenticatedAdminReviewRoute: typeof AuthenticatedAdminReviewRoute
   AuthenticatedAdminServicesRoute: typeof AuthenticatedAdminServicesRoute
@@ -647,7 +709,9 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedAdminArticlesRoute: AuthenticatedAdminArticlesRoute,
   AuthenticatedAdminCustomersRoute: AuthenticatedAdminCustomersRoute,
+  AuthenticatedAdminPointsRoute: AuthenticatedAdminPointsRoute,
   AuthenticatedAdminProjectsRoute: AuthenticatedAdminProjectsRoute,
+  AuthenticatedAdminReferralsRoute: AuthenticatedAdminReferralsRoute,
   AuthenticatedAdminRequestsRoute: AuthenticatedAdminRequestsRoute,
   AuthenticatedAdminReviewRoute: AuthenticatedAdminReviewRoute,
   AuthenticatedAdminServicesRoute: AuthenticatedAdminServicesRoute,
@@ -675,6 +739,7 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   BlogSlugRoute: BlogSlugRoute,
+  RefCodeRoute: RefCodeRoute,
   SolutionsSlugRoute: SolutionsSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
   SolutionsIndexRoute: SolutionsIndexRoute,

@@ -5,9 +5,8 @@ import { AdminShell } from "@/components/masar/admin-shell";
 import { leadStatuses, leadStatusLabel } from "@/data/lead-status";
 import { actionTypeLabel, type RequestAction } from "@/data/request-actions";
 
-const title = "لوحة التحكم | شركة العماج AMA";
-const description =
-  "لوحة تحكم موقع شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA).";
+const title = "لوحة التحكم | AMA BUSINESS SOLUTIONS";
+const description = "لوحة تحكم موقع AMA BUSINESS SOLUTIONS.";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({

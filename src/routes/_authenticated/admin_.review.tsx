@@ -1,21 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useRouteContext } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminShell } from "@/components/masar/admin-shell";
 import { ReasonDialog } from "@/components/masar/reason-dialog";
 import { leadStatusLabel } from "@/data/lead-status";
 import { situationById } from "@/data/journey";
-import {
-  PENDING_STATUS,
-  fetchPendingReviewCount,
-  isCurrentUserAdmin,
-  notifyPendingChanged,
-} from "@/lib/admin-review";
+import { PENDING_STATUS, fetchPendingReviewCount, notifyPendingChanged } from "@/lib/admin-review";
+import { PERMISSIONS } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 
-const title = "مراجعة الطلبات | شركة العماج AMA";
-const description = "مراجعة الطلبات الجديدة الواردة إلى شركة العماج AMA واعتمادها أو رفضها.";
+const title = "مراجعة الطلبات | AMA BUSINESS SOLUTIONS";
+const description = "مراجعة الطلبات الجديدة الواردة إلى AMA BUSINESS SOLUTIONS واعتمادها أو رفضها.";
 
 export const Route = createFileRoute("/_authenticated/admin_/review")({
   head: () => ({
@@ -70,9 +66,12 @@ const formatDateTime = (iso: string) => {
 };
 
 function ReviewPage() {
+  const { permissions } = useRouteContext({ from: "/_authenticated" });
+  // الاعتماد صلاحية لا دور: يستطيع المدير مراجعة الطلبات دون منحه صلاحيات
+  // مدير النظام الكاملة.
+  const canApprove = permissions.has(PERMISSIONS.requestsApprove);
   const [items, setItems] = useState<PendingRequest[]>([]);
   const [loading, setLoading] = useState(true);
-  const [admin, setAdmin] = useState<boolean | null>(null);
   const [search, setSearch] = useState("");
   const [sourceFilter, setSourceFilter] = useState("all");
   const [sort, setSort] = useState<"newest" | "oldest" | "name">("newest");
@@ -96,18 +95,9 @@ function ReviewPage() {
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const ok = await isCurrentUserAdmin();
-      if (cancelled) return;
-      setAdmin(ok);
-      if (ok) await load();
-      else setLoading(false);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [load]);
+    if (canApprove) void load();
+    else setLoading(false);
+  }, [load, canApprove]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -157,9 +147,7 @@ function ReviewPage() {
         : await supabase.rpc("admin_delete_service_request", { _id: row.id, _reason: reason });
     setBusyId(null);
     if (error) {
-      toast.error(
-        (mode === "reject" ? "تعذّر رفض الطلب: " : "تعذّر حذف الطلب: ") + error.message,
-      );
+      toast.error((mode === "reject" ? "تعذّر رفض الطلب: " : "تعذّر حذف الطلب: ") + error.message);
       return;
     }
     toast.success(mode === "reject" ? "تم رفض الطلب." : "تم حذف الطلب وتسجيله في السجل.");
@@ -173,9 +161,9 @@ function ReviewPage() {
     notifyPendingChanged();
   }
 
-  if (admin === false) {
+  if (!canApprove) {
     return (
-      <AdminShell title="مراجعة الطلبات" description="هذه الصفحة متاحة لمديري النظام فقط.">
+      <AdminShell title="مراجعة الطلبات" description="هذه الصفحة متاحة لمن يملك صلاحية الاعتماد.">
         <p className="rounded-2xl border border-hairline bg-background p-6 text-sm text-muted-foreground">
           لا تملك صلاحية الوصول إلى قائمة مراجعة الطلبات.
         </p>

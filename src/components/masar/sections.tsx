@@ -177,7 +177,7 @@ export function WhyUsGrid({ items = whyUs }: { items?: typeof whyUs }) {
             <div className="lg:sticky lg:top-28">
               <span className="mb-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">
                 <span className="h-px w-6 bg-primary" aria-hidden />
-                لماذا شركة العماج AMA
+                لماذا AMA BUSINESS SOLUTIONS
               </span>
               <h2
                 id="why-us-title"
@@ -186,7 +186,7 @@ export function WhyUsGrid({ items = whyUs }: { items?: typeof whyUs }) {
                 حلول مترابطة صُممت حول احتياجات مشروعك
               </h2>
               <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground">
-                تجمع شركة العماج AMA بين الاستراتيجية وتنظيم الأعمال والحلول الرقمية والهوية
+                تجمع AMA BUSINESS SOLUTIONS بين الاستراتيجية وتنظيم الأعمال والحلول الرقمية والهوية
                 والتسويق والدعم التشغيلي ضمن منظومة واحدة مترابطة، بدل التعامل مع جهات متفرقة لكل
                 احتياج على حدة.
               </p>
@@ -281,7 +281,7 @@ function ContextLeadPanel({
           <div className="pb-6">
             {unlocked ? (
               <div className="rounded-2xl border border-hairline bg-mist p-5 text-sm leading-relaxed text-navy/80">
-                شكرًا لك، وصلتنا بياناتك وسيتواصل معك فريق شركة العماج AMA.{" "}
+                شكرًا لك، وصلتنا بياناتك وسيتواصل معك فريق AMA BUSINESS SOLUTIONS.{" "}
                 <Link to="/solutions" className="font-semibold text-primary">
                   استعرض الخدمات المقترحة
                 </Link>
@@ -521,7 +521,7 @@ function ApproachLead({ step }: { step: (typeof approachSteps)[number] }) {
   if (unlocked) {
     return (
       <div className="rounded-2xl border border-primary-foreground/20 bg-primary-foreground/5 p-6 text-sm leading-relaxed text-primary-foreground/85">
-        شكرًا لك، وصلتنا بياناتك وسيتواصل معك فريق شركة العماج AMA بخصوص «{step.title}».{" "}
+        شكرًا لك، وصلتنا بياناتك وسيتواصل معك فريق AMA BUSINESS SOLUTIONS بخصوص «{step.title}».{" "}
         <Link to="/solutions" className="font-semibold text-sky underline-offset-4 hover:underline">
           استعرض الخدمات المقترحة
         </Link>

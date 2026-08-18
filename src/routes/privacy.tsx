@@ -3,7 +3,7 @@ import { Navigation } from "@/components/masar/navigation";
 import { Footer } from "@/components/masar/closing";
 import { SITE_URL } from "@/data/site";
 
-const title = "سياسة الخصوصية | شركة العماج AMA";
+const title = "سياسة الخصوصية | AMA BUSINESS SOLUTIONS";
 const description =
   "سياسة الخصوصية الخاصة بشركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA) وكيفية جمع بياناتك واستخدامها وحمايتها.";
 const canonical = `${SITE_URL}/privacy`;

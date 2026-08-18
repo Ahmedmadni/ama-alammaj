@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { supabase } from "@/integrations/supabase/client";
 import { getDraftToken } from "@/lib/lead-draft";
+import { attachReferralIfAny } from "@/lib/referral";
 import { cn } from "@/lib/utils";
 
 /**
@@ -96,6 +97,7 @@ export function SmartLeadForm({
         _source: context.source,
         _step: step,
       });
+      await attachReferralIfAny(token);
     } catch {
       // حفظ المسودة مساعد فقط ولا يجوز أن يعطّل تجربة الزائر.
     }
@@ -125,6 +127,7 @@ export function SmartLeadForm({
           _message: "",
           _source: context.source,
         });
+        await attachReferralIfAny(token);
       } catch {
         // الإرسال الفعلي أهم من الحفظ الصامت؛ التوصيات تُعرض محليًا بغضّ النظر.
       }

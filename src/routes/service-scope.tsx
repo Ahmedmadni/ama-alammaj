@@ -3,7 +3,7 @@ import { Navigation } from "@/components/masar/navigation";
 import { Footer, CTASection } from "@/components/masar/closing";
 import { SITE_URL } from "@/data/site";
 
-const title = "نطاق الخدمات | شركة العماج AMA";
+const title = "نطاق الخدمات | AMA BUSINESS SOLUTIONS";
 const description =
   "نطاق الخدمات المتكاملة التي تقدّمها شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA): الاستشارات الإدارية، الحلول الرقمية، التسويق، ودعم الأعمال والتشغيل.";
 const canonical = `${SITE_URL}/service-scope`;
