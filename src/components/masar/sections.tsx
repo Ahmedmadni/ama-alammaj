@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, type Variants } from "motion/react";
 import { Link } from "@tanstack/react-router";
 import { useHorizontalCarousel } from "@/hooks/use-horizontal-carousel";
 import { solutions, growthStages, whyUs, processSteps, projectStages, systems } from "@/data/site";
 import type { Service } from "@/data/services";
 import { SectionHeader, CarouselArrows, Reveal } from "./section";
 import { SmartLeadForm } from "./smart-lead-form";
+import { ServiceDetailWithForm } from "./service-detail-with-form";
 import { cn } from "@/lib/utils";
 
 const icons: Record<string, string> = {
@@ -162,10 +163,24 @@ export function GrowthJourney() {
   );
 }
 
+const whyUsContainerVariants: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.12, delayChildren: 0.1 } },
+};
+
+const whyUsItemVariants: Variants = {
+  hidden: { y: 24, opacity: 0 },
+  visible: { y: 0, opacity: 1, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } },
+};
+
 /**
  * لماذا AMA — تركيبة تحريرية غير متماثلة (نص + خط زمني مرقّم) بدل شبكة
  * بطاقات: تشرح كيف تربط AMA احتياجات المشروع المختلفة ضمن منظومة واحدة،
  * بدل عرضها كخدمات منفصلة. تُستخدم في الرئيسية وصفحة "لماذا AMA" معًا.
+ *
+ * كل بند يفتح لوحة ثنائية الأعمدة (ServiceDetailWithForm): نموذج تواصل
+ * مصغّر مرتبط بسياق هذا البند تحديدًا + محتوى تفصيلي غني بالكلمات
+ * المفتاحية عنه، بدل نموذج عام منفصل عن السياق.
  */
 export function WhyUsGrid({ items = whyUs }: { items?: typeof whyUs }) {
   const [openItem, setOpenItem] = useState<string | null>(null);
@@ -186,9 +201,10 @@ export function WhyUsGrid({ items = whyUs }: { items?: typeof whyUs }) {
                 حلول مترابطة صُممت حول احتياجات مشروعك
               </h2>
               <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground">
-                تجمع AMA BUSINESS SOLUTIONS بين الاستراتيجية وتنظيم الأعمال والحلول الرقمية والهوية
-                والتسويق والدعم التشغيلي ضمن منظومة واحدة مترابطة، بدل التعامل مع جهات متفرقة لكل
-                احتياج على حدة.
+                تجمع AMA BUSINESS SOLUTIONS بين الاستراتيجية الإدارية وتنظيم الأعمال والحلول الرقمية
+                والهوية البصرية والتسويق والدعم التشغيلي ضمن منظومة استشارات أعمال واحدة مترابطة،
+                لرواد الأعمال والشركات الناشئة والمنشآت الصغيرة في السعودية — بدل التعامل مع جهات
+                متفرقة لكل احتياج على حدة.
               </p>
               <Link
                 to="/solutions"
@@ -200,104 +216,62 @@ export function WhyUsGrid({ items = whyUs }: { items?: typeof whyUs }) {
             </div>
           </Reveal>
 
-          <div>
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-60px" }}
+            variants={whyUsContainerVariants}
+          >
             {items.map((f, i) => {
               const active = openItem === f.title;
               return (
-                <Reveal key={f.title} delay={i * 0.06}>
-                  <div className="border-t border-hairline first:border-t-0">
-                    <button
-                      type="button"
-                      onClick={() => setOpenItem(active ? null : f.title)}
-                      aria-expanded={active}
-                      className="group flex w-full items-start gap-4 py-6 text-start sm:gap-5"
+                <motion.div
+                  key={f.title}
+                  variants={whyUsItemVariants}
+                  whileHover={{ y: -3 }}
+                  transition={{ duration: 0.25 }}
+                  className="border-t border-hairline first:border-t-0"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenItem(active ? null : f.title)}
+                    aria-expanded={active}
+                    className="group flex w-full items-start gap-4 py-6 text-start sm:gap-5"
+                  >
+                    <span
+                      className={cn(
+                        "font-display grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold tabular-nums transition-colors",
+                        active || i === 0
+                          ? "bg-primary text-primary-foreground"
+                          : "border border-hairline text-navy/45 group-hover:border-primary group-hover:text-primary",
+                      )}
+                      aria-hidden
                     >
-                      <span
-                        className={cn(
-                          "font-display grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold tabular-nums transition-colors",
-                          active || i === 0
-                            ? "bg-primary text-primary-foreground"
-                            : "border border-hairline text-navy/45 group-hover:border-primary group-hover:text-primary",
-                        )}
-                        aria-hidden
-                      >
-                        {String(i + 1).padStart(2, "0")}
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="min-w-0 flex-1 pt-1">
+                      <span className="block text-lg font-bold text-navy sm:text-xl">
+                        {f.title}
                       </span>
-                      <span className="min-w-0 flex-1 pt-1">
-                        <span className="block text-lg font-bold text-navy sm:text-xl">
-                          {f.title}
-                        </span>
-                        <span className="mt-1.5 block text-sm leading-relaxed text-muted-foreground">
-                          {f.metric}
-                        </span>
+                      <span className="mt-1.5 block text-sm leading-relaxed text-muted-foreground">
+                        {f.metric}
                       </span>
-                    </button>
-                    <ContextLeadPanel
-                      open={active}
-                      contextLabel={f.title}
-                      situation={`why-${i + 1}`}
-                      source="why-us"
-                      step="why-us"
-                    />
-                  </div>
-                </Reveal>
+                    </span>
+                  </button>
+                  <ServiceDetailWithForm
+                    open={active}
+                    item={f}
+                    situation={`why-${i + 1}`}
+                    source="why-us"
+                    step="why-us"
+                  />
+                </motion.div>
               );
             })}
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>
-  );
-}
-
-/**
- * لوحة النموذج المصغّر المشتركة التي تنفتح أسفل أي عنصر قابل للنقر في
- * "نهجنا" و"لماذا AMA". السياق يُمرَّر داخليًا ولا يظهر للعميل كمعرّف تقني.
- */
-function ContextLeadPanel({
-  open,
-  contextLabel,
-  situation,
-  source,
-  step,
-}: {
-  open: boolean;
-  contextLabel: string;
-  situation: string;
-  source: string;
-  step: string;
-}) {
-  const [unlocked, setUnlocked] = useState(false);
-  return (
-    <AnimatePresence initial={false}>
-      {open && (
-        <motion.div
-          initial={{ height: 0, opacity: 0 }}
-          animate={{ height: "auto", opacity: 1 }}
-          exit={{ height: 0, opacity: 0 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="overflow-hidden"
-        >
-          <div className="pb-6">
-            {unlocked ? (
-              <div className="rounded-2xl border border-hairline bg-mist p-5 text-sm leading-relaxed text-navy/80">
-                شكرًا لك، وصلتنا بياناتك وسيتواصل معك فريق AMA BUSINESS SOLUTIONS.{" "}
-                <Link to="/solutions" className="font-semibold text-primary">
-                  استعرض الخدمات المقترحة
-                </Link>
-              </div>
-            ) : (
-              <SmartLeadForm
-                context={{ situation, service: contextLabel, source, step }}
-                intro={`اترك بياناتك بخصوص «${contextLabel}» لنقترح عليك الخدمات المناسبة لوضعك.`}
-                unlocked={unlocked}
-                onUnlock={() => setUnlocked(true)}
-              />
-            )}
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
   );
 }
 
