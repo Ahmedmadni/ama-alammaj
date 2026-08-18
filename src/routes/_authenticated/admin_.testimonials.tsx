@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminShell } from "@/components/masar/admin-shell";
+import { PersonAvatar } from "@/components/masar/person-avatar";
 import { cn } from "@/lib/utils";
 
 const title = "آراء العملاء | AMA BUSINESS SOLUTIONS";
@@ -13,6 +15,8 @@ export const Route = createFileRoute("/_authenticated/admin_/testimonials")({
   component: TestimonialsAdmin,
 });
 
+type Gender = "male" | "female" | "";
+
 type Row = {
   id: string;
   client_name: string;
@@ -22,9 +26,12 @@ type Row = {
   is_active: boolean;
   is_temporary: boolean;
   sort_order: number;
+  avatar_url: string | null;
+  gender: "male" | "female" | null;
 };
 
-const SELECT = "id, client_name, client_role, quote, service, is_active, is_temporary, sort_order";
+const SELECT =
+  "id, client_name, client_role, quote, service, is_active, is_temporary, sort_order, avatar_url, gender";
 
 const emptyDraft = {
   client_name: "",
@@ -34,19 +41,14 @@ const emptyDraft = {
   is_active: true,
   is_temporary: true,
   sort_order: 100,
+  avatar_url: "",
+  gender: "" as Gender,
 };
 
 const field =
   "w-full rounded-xl border border-hairline bg-background px-4 py-2.5 text-sm outline-none focus:border-primary";
 
-function initials(name: string) {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0])
-    .join("");
-}
+const AVATAR_BUCKET = "testimonial-avatars";
 
 function TestimonialsAdmin() {
   const [items, setItems] = useState<Row[]>([]);
@@ -56,6 +58,8 @@ function TestimonialsAdmin() {
   const [draft, setDraft] = useState({ ...emptyDraft });
   const [addOpen, setAddOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -87,6 +91,8 @@ function TestimonialsAdmin() {
       is_active: draft.is_active,
       is_temporary: draft.is_temporary,
       sort_order: Number(draft.sort_order) || 100,
+      avatar_url: draft.avatar_url.trim() || null,
+      gender: draft.gender || null,
     };
     const { error } = editing
       ? await supabase.from("testimonials").update(payload).eq("id", editing)
@@ -98,6 +104,26 @@ function TestimonialsAdmin() {
     setAddOpen(false);
     setDraft({ ...emptyDraft });
     await load();
+  }
+
+  /** رفع صورة إلى تخزين Supabase (bucket عام للقراءة) وتعبئة رابطها في المسودة. */
+  async function uploadAvatar(file: File) {
+    setUploading(true);
+    const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+    const path = `${crypto.randomUUID()}.${ext}`;
+    const { error } = await supabase.storage.from(AVATAR_BUCKET).upload(path, file, {
+      cacheControl: "31536000",
+      ...(file.type ? { contentType: file.type } : {}),
+    });
+    if (error) {
+      setUploading(false);
+      toast.error("تعذّر رفع الصورة: " + error.message);
+      return;
+    }
+    const { data } = supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path);
+    setDraft((d) => ({ ...d, avatar_url: data.publicUrl }));
+    setUploading(false);
+    toast.success("تم رفع الصورة.");
   }
 
   async function toggleActive(row: Row) {
@@ -138,6 +164,8 @@ function TestimonialsAdmin() {
       is_active: row.is_active,
       is_temporary: row.is_temporary,
       sort_order: row.sort_order,
+      avatar_url: row.avatar_url ?? "",
+      gender: row.gender ?? "",
     });
   }
 
@@ -214,6 +242,67 @@ function TestimonialsAdmin() {
               onChange={(e) => setDraft({ ...draft, sort_order: Number(e.target.value) })}
             />
           </label>
+          <label className="text-sm">
+            <span className="mb-1.5 block font-medium text-navy">جنس العميل</span>
+            <select
+              className={field}
+              value={draft.gender}
+              onChange={(e) => setDraft({ ...draft, gender: e.target.value as Gender })}
+            >
+              <option value="">غير محدد (فيكتور رجل افتراضيًا)</option>
+              <option value="male">رجل</option>
+              <option value="female">سيدة</option>
+            </select>
+          </label>
+          <div className="text-sm sm:col-span-2">
+            <span className="mb-1.5 block font-medium text-navy">صورة العميل</span>
+            <div className="flex flex-wrap items-center gap-3">
+              <PersonAvatar
+                avatarUrl={draft.avatar_url || null}
+                gender={draft.gender || null}
+                name={draft.client_name || "عميل"}
+                className="h-12 w-12"
+              />
+              <input
+                type="url"
+                placeholder="رابط صورة (اختياري)"
+                className={cn(field, "max-w-xs flex-1")}
+                value={draft.avatar_url}
+                onChange={(e) => setDraft({ ...draft, avatar_url: e.target.value })}
+              />
+              <input
+                ref={fileInput}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (file) void uploadAvatar(file);
+                }}
+              />
+              <button
+                type="button"
+                disabled={uploading}
+                onClick={() => fileInput.current?.click()}
+                className="rounded-full border border-hairline px-4 py-2 text-xs font-semibold text-navy hover:border-primary hover:text-primary disabled:opacity-60"
+              >
+                {uploading ? "جارٍ الرفع…" : "رفع صورة"}
+              </button>
+              {draft.avatar_url && (
+                <button
+                  type="button"
+                  onClick={() => setDraft({ ...draft, avatar_url: "" })}
+                  className="text-xs font-semibold text-muted-foreground hover:text-destructive"
+                >
+                  إزالة الصورة
+                </button>
+              )}
+            </div>
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              بلا صورة، تُعرض للزائر فيكتور خطي حسب الجنس المحدَّد أعلاه (رجل افتراضيًا).
+            </p>
+          </div>
           <label className="flex items-center gap-2 text-sm text-navy">
             <input
               type="checkbox"
@@ -257,12 +346,7 @@ function TestimonialsAdmin() {
               )}
             >
               <div className="flex flex-wrap items-start gap-3">
-                <span
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sky text-xs font-bold text-primary"
-                  aria-hidden
-                >
-                  {initials(r.client_name)}
-                </span>
+                <PersonAvatar avatarUrl={r.avatar_url} gender={r.gender} name={r.client_name} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-bold text-navy">{r.client_name}</span>

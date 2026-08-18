@@ -12,6 +12,8 @@ export type Testimonial = {
   clientRole: string;
   service: string;
   isTemporary: boolean;
+  avatarUrl?: string | null;
+  gender?: "male" | "female" | null;
 };
 
 /** الصف كما يرد من قاعدة البيانات. */
@@ -24,6 +26,8 @@ export type TestimonialRow = {
   is_active: boolean;
   is_temporary: boolean;
   sort_order: number;
+  avatar_url?: string | null;
+  gender?: string | null;
 };
 
 export function mergeTestimonial(row: TestimonialRow): Testimonial {
@@ -34,6 +38,8 @@ export function mergeTestimonial(row: TestimonialRow): Testimonial {
     clientRole: row.client_role,
     service: row.service,
     isTemporary: row.is_temporary,
+    avatarUrl: row.avatar_url ?? null,
+    gender: row.gender === "female" ? "female" : row.gender === "male" ? "male" : null,
   };
 }
 
