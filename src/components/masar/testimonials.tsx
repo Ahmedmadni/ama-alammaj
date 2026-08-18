@@ -1,4 +1,5 @@
 import { testimonials as fallbackTestimonials, type Testimonial } from "@/data/testimonials";
+import { PersonAvatar } from "./person-avatar";
 import { SectionHeader } from "./section";
 
 /**
@@ -8,15 +9,6 @@ import { SectionHeader } from "./section";
  * ٨ بطاقات × ~٣٥٢px ≈ ٢٨٠٠px تغطي الشاشات العريضة.
  */
 const MIN_PER_GROUP = 8;
-
-function initials(name: string) {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0])
-    .join("");
-}
 
 /**
  * آراء العملاء — شريط أفقي متصل بأسلوب تعليق اجتماعي مختصر لا بطاقة كبيرة.
@@ -56,15 +48,6 @@ export function Testimonials({ items: source }: { items?: Testimonial[] }) {
       </div>
 
       <div className="relative mt-10 overflow-hidden">
-        <div
-          className="pointer-events-none absolute inset-y-0 start-0 z-10 w-10 bg-gradient-to-l from-transparent to-mist sm:w-24"
-          aria-hidden
-        />
-        <div
-          className="pointer-events-none absolute inset-y-0 end-0 z-10 w-10 bg-gradient-to-r from-transparent to-mist sm:w-24"
-          aria-hidden
-        />
-
         <ul
           className="marquee-track list-none"
           style={{ "--marquee-gap": "1rem", "--marquee-duration": "60s" } as React.CSSProperties}
@@ -79,12 +62,7 @@ export function Testimonials({ items: source }: { items?: Testimonial[] }) {
                 className="w-[19rem] rounded-2xl border border-hairline/80 bg-background p-5 outline-none focus-visible:ring-2 focus-visible:ring-primary sm:w-[21rem] sm:p-6"
               >
                 <div className="flex items-center gap-3">
-                  <span
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sky text-xs font-bold text-primary"
-                    aria-hidden
-                  >
-                    {initials(t.clientName)}
-                  </span>
+                  <PersonAvatar avatarUrl={t.avatarUrl} gender={t.gender} name={t.clientName} />
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate text-sm font-semibold text-navy">{t.clientName}</span>
                     <span className="truncate text-xs text-muted-foreground">{t.clientRole}</span>

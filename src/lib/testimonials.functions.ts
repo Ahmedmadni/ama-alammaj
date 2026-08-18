@@ -7,7 +7,8 @@ import {
   type TestimonialRow,
 } from "@/data/testimonials";
 
-const SELECT = "id, client_name, client_role, quote, service, is_active, is_temporary, sort_order";
+const SELECT =
+  "id, client_name, client_role, quote, service, is_active, is_temporary, sort_order, avatar_url, gender";
 
 function publicClient() {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
