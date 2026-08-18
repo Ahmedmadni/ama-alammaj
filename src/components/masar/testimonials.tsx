@@ -64,7 +64,9 @@ export function Testimonials({ items: source }: { items?: Testimonial[] }) {
                 <div className="flex items-center gap-3">
                   <PersonAvatar avatarUrl={t.avatarUrl} gender={t.gender} name={t.clientName} />
                   <span className="flex min-w-0 flex-col">
-                    <span className="truncate text-sm font-semibold text-navy">{t.clientName}</span>
+                    <span className="truncate text-sm font-semibold text-primary">
+                      {t.clientName}
+                    </span>
                     <span className="truncate text-xs text-muted-foreground">{t.clientRole}</span>
                   </span>
                 </div>

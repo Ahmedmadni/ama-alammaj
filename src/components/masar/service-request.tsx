@@ -306,7 +306,7 @@ export function ServiceRequestForm({
                 animate={{ opacity: 1, y: 0 }}
                 className="mt-6 rounded-2xl border border-hairline bg-sky p-5"
               >
-                <h4 className="text-sm font-bold text-navy">ملخص أولي لأولوياتك</h4>
+                <h4 className="text-sm font-bold text-primary">ملخص أولي لأولوياتك</h4>
                 <ul className="mt-3 space-y-2">
                   {recs.map((r) => (
                     <li key={r} className="flex items-center gap-2 text-sm text-navy/85">

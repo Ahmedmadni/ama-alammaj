@@ -49,64 +49,64 @@
   --color-growth: var(--growth);
   --color-hairline: var(--hairline);
 
-  --shadow-soft: 0 1px 2px oklch(0.22 0.06 264 / 0.06), 0 8px 24px -12px oklch(0.22 0.06 264 / 0.16);
-  --shadow-lift: 0 2px 4px oklch(0.22 0.06 264 / 0.08), 0 24px 48px -20px oklch(0.22 0.06 264 / 0.26);
+  --shadow-soft: 0 1px 2px rgb(0 0 187 / 0.06), 0 8px 24px -12px rgb(0 0 187 / 0.16);
+  --shadow-lift: 0 2px 4px rgb(0 0 187 / 0.08), 0 24px 48px -20px rgb(0 0 187 / 0.26);
 }
 
 /*
  * هوية AMA BUSINESS SOLUTIONS — أزرق مشبع وقوي، لا باهت ولا رمادي بالكامل.
  *
- * مرجع الألوان المعتمد:
+ * مرجع الألوان المعتمد (قيم hex دقيقة، لا تقريب):
  *   Primary Blue #0000BB · Bright Blue #0066FF · White #FFFFFF
- *   Neutral Gray #DDDDDD · Black #000000
+ *   Secondary Surface #F5F5F7 · Border Gray #DDDDDD
+ *   Text Primary #111111 · Text Secondary #444444 · Error #DC2626
  *
  * كل لون معرَّف كـ token واحد هنا فقط، والواجهة كلها تقرأ منه — فتغيير الهوية
  * لاحقًا يتم من هذا الملف دون لمس أي مكوّن. التدرّج مقصود:
- *   primary   = الفعل الأساسي والهوية
- *   secondary = الأزرق الحيّ للتفاعل والتمييز
- *   navy      = النصوص عالية التباين
- *   sky/mist  = الأسطح الثانوية
+ *   primary   = الفعل الأساسي والهوية، ولون النصوص التفاعلية/الفرعية (H4-H6)
+ *   secondary = الأزرق الحيّ لحالات hover/focus/تفاعل
+ *   navy      = العناوين الرئيسية H1-H3 والنصوص عالية التباين (قريب من الأسود
+ *               للقراءة المريحة)؛ الأزرق فيها استثناء مقصود داخل الهيرو وما شابه
+ *   mist      = سطح ثانوي محايد (بطاقات/أقسام)
+ *   sky       = سطح ثانوي بميل أزرق (شارات وعناصر تمييز تفاعلية)
  *   hairline  = الحدود
  */
 :root {
   --radius: 1rem;
 
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.18 0.02 265);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.02 265);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.02 265);
+  --background: #ffffff;
+  --foreground: #111111;
+  --card: #ffffff;
+  --card-foreground: #111111;
+  --popover: #ffffff;
+  --popover-foreground: #111111;
 
-  /* #0000BB — الأزرق الأساسي للهوية */
-  --primary: oklch(0.32 0.24 264);
-  --primary-foreground: oklch(1 0 0);
-  /* #0066FF — الأزرق الحيّ للتفاعل */
-  --secondary: oklch(0.55 0.24 258);
-  --secondary-foreground: oklch(1 0 0);
+  --primary: #0000bb;
+  --primary-foreground: #ffffff;
+  --secondary: #0066ff;
+  --secondary-foreground: #ffffff;
 
-  --muted: oklch(0.975 0.004 258);
-  --muted-foreground: oklch(0.45 0.04 262);
-  --accent: oklch(0.93 0.045 258);
-  --accent-foreground: oklch(0.32 0.24 264);
+  --muted: #f5f5f7;
+  --muted-foreground: #444444;
+  --accent: #e6efff;
+  --accent-foreground: #0000bb;
 
-  --destructive: oklch(0.55 0.235 27.5);
-  --destructive-foreground: oklch(1 0 0);
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
 
-  /* #DDDDDD — الرمادي المحايد للحدود والحقول */
-  --border: oklch(0.885 0.004 258);
-  --input: oklch(0.885 0.004 258);
-  --ring: oklch(0.55 0.24 258);
+  --border: #dddddd;
+  --input: #dddddd;
+  --ring: #0000bb;
 
-  /* نصوص عالية التباين، قريبة من الأسود بميل أزرق خفيف */
-  --navy: oklch(0.22 0.06 264);
-  --navy-foreground: oklch(0.97 0.015 258);
-  --brand: oklch(0.32 0.24 264);
-  --brand-soft: oklch(0.55 0.24 258);
-  --sky: oklch(0.93 0.045 258);
-  --mist: oklch(0.975 0.004 258);
-  --growth: oklch(0.58 0.145 158);
-  --hairline: oklch(0.885 0.004 258);
+  /* عناوين H1-H3 ونصوص عالية التباين: قريب من الأسود للقراءة المريحة */
+  --navy: #111111;
+  --navy-foreground: #f5f5f7;
+  --brand: #0000bb;
+  --brand-soft: #0066ff;
+  --sky: #e6efff;
+  --mist: #f5f5f7;
+  --growth: #16a34a;
+  --hairline: #dddddd;
 }
 
 @layer base {
@@ -148,8 +148,8 @@
 
 @utility mesh-blue {
   background-image:
-    radial-gradient(60% 60% at 85% 10%, oklch(0.93 0.045 258) 0%, transparent 60%),
-    radial-gradient(50% 50% at 5% 30%, oklch(0.975 0.004 258) 0%, transparent 65%);
+    radial-gradient(60% 60% at 85% 10%, #e6efff 0%, transparent 60%),
+    radial-gradient(50% 50% at 5% 30%, #f5f5f7 0%, transparent 65%);
 }
 
 @keyframes masar-float {
