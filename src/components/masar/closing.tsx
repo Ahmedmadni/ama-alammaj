@@ -126,7 +126,9 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="grid gap-10 border-b border-primary-foreground/10 pb-12 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
           <div>
-            <Logo tone="dark" />
+            {/* الفوتر خلفيته داكنة (bg-navy)؛ tone="dark" مخصّص للعكس (نص داكن
+                على خلفية فاتحة) وكان يجعل اسم الشركة بلون قريب من الخلفية. */}
+            <Logo tone="light" />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-primary-foreground/65">
               AMA BUSINESS SOLUTIONS تساعد الشركات الناشئة والمنشآت الصغيرة على الانطلاق والتنظيم
               والنمو من خلال منظومة متكاملة.
