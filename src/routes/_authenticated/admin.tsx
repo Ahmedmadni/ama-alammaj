@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouteContext } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminShell } from "@/components/masar/admin-shell";
 import { leadStatuses, leadStatusLabel } from "@/data/lead-status";
 import { actionTypeLabel, type RequestAction } from "@/data/request-actions";
+import { PERMISSIONS } from "@/lib/permissions";
 
 const title = "لوحة التحكم | AMA BUSINESS SOLUTIONS";
 const description = "لوحة تحكم موقع AMA BUSINESS SOLUTIONS.";
@@ -66,6 +67,17 @@ function Kpi({ label, value }: { label: string; value: number }) {
 }
 
 function AdminHome() {
+  const { permissions } = useRouteContext({ from: "/_authenticated" });
+  // "إجمالي طلبات الخدمات" وما يتفرّع منها أرقام على مستوى المنشأة كلها، لا
+  // معنى لعرضها لمن يرى عبر RLS نطاقه الخاص فقط (كالمسوّق) — تظهر له عندها
+  // كأنها إجمالي عام بينما هي إحالاته هو فقط. تُعرض فقط لمن يملك
+  // requests.read_all، وتُخفى تمامًا لغيره بدل تضليله برقم جزئي بتسمية كلية.
+  const canReadRequests = permissions.has(PERMISSIONS.requestsReadAll);
+  // "بانتظار المراجعة" يقود إلى /admin/review، وتلك الصفحة محجوبة بصلاحية
+  // requests.approve وحدها (المدير فقط حاليًا). عرض الرابط لمن لا يملكها
+  // يوصله دائمًا إلى شاشة "لا تملك صلاحية الوصول".
+  const canApprove = permissions.has(PERMISSIONS.requestsApprove);
+
   const [requests, setRequests] = useState<RequestRow[]>([]);
   const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [servicesCount, setServicesCount] = useState(0);
@@ -78,23 +90,27 @@ function AdminHome() {
     let cancelled = false;
     (async () => {
       const [r, p, s, t, a] = await Promise.all([
-        supabase
-          .from("service_requests")
-          .select("id, name, service, status, source, created_at")
-          .order("created_at", { ascending: false }),
+        canReadRequests
+          ? supabase
+              .from("service_requests")
+              .select("id, name, service, status, source, created_at")
+              .order("created_at", { ascending: false })
+          : Promise.resolve({ data: [], error: null }),
         supabase
           .from("projects")
           .select("id, title, category, published, created_at")
           .order("created_at", { ascending: false }),
         supabase.from("services").select("id", { count: "exact", head: true }),
         supabase.from("testimonials").select("id", { count: "exact", head: true }),
-        supabase
-          .from("service_request_actions")
-          .select(
-            "id, request_id, action_type, description, performed_by, performed_by_name, created_at, service_requests(name)",
-          )
-          .order("created_at", { ascending: false })
-          .limit(12),
+        canReadRequests
+          ? supabase
+              .from("service_request_actions")
+              .select(
+                "id, request_id, action_type, description, performed_by, performed_by_name, created_at, service_requests(name)",
+              )
+              .order("created_at", { ascending: false })
+              .limit(12)
+          : Promise.resolve({ data: [], error: null }),
       ]);
       if (cancelled) return;
       const err = r.error ?? p.error ?? s.error ?? t.error ?? a.error;
@@ -109,7 +125,7 @@ function AdminHome() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [canReadRequests]);
 
   const stats = useMemo(() => {
     const byStatus = new Map<string, number>();
@@ -140,7 +156,21 @@ function AdminHome() {
         <p className="text-sm text-muted-foreground">جارٍ التحميل…</p>
       ) : (
         <div className="flex flex-col gap-8">
-          {stats.isNew > 0 && (
+          {!canReadRequests && permissions.has(PERMISSIONS.referralsOwn) && (
+            <Link
+              to="/admin/referrals"
+              className="flex items-center gap-4 rounded-2xl border border-primary/25 bg-sky/50 p-5 transition-colors hover:bg-sky focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block font-bold text-navy">إحالاتي ونقاطي</span>
+                <span className="block text-sm text-navy/70">
+                  تابع رابط الإحالة الخاص بك، والعملاء الذين وصلوا عن طريقه، ورصيد نقاطك من هنا.
+                </span>
+              </span>
+              <span className="shrink-0 text-sm font-semibold text-primary">فتح ←</span>
+            </Link>
+          )}
+          {canApprove && stats.isNew > 0 && (
             <Link
               to="/admin/review"
               className="flex items-center gap-4 rounded-2xl border border-primary/25 bg-sky/50 p-5 transition-colors hover:bg-sky focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -171,76 +201,87 @@ function AdminHome() {
             </Link>
           )}
           <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Kpi label="إجمالي طلبات الخدمات" value={stats.total} />
-            <Kpi label="الطلبات الجديدة" value={stats.isNew} />
-            <Kpi label="الطلبات قيد المعالجة" value={stats.inProgress} />
-            <Kpi label="الطلبات المكتملة" value={stats.completed} />
-            <Kpi label="إجمالي العملاء" value={stats.customers} />
+            {canReadRequests && (
+              <>
+                <Kpi label="إجمالي طلبات الخدمات" value={stats.total} />
+                <Kpi label="الطلبات الجديدة" value={stats.isNew} />
+                <Kpi label="الطلبات قيد المعالجة" value={stats.inProgress} />
+                <Kpi label="الطلبات المكتملة" value={stats.completed} />
+                <Kpi label="إجمالي العملاء" value={stats.customers} />
+              </>
+            )}
             <Kpi label="إجمالي الخدمات" value={servicesCount} />
             <Kpi label="إجمالي الأعمال" value={projects.length} />
             <Kpi label="إجمالي آراء العملاء" value={testimonialsCount} />
           </section>
 
-          <section className="grid gap-4 lg:grid-cols-2">
-            <div className={card}>
-              <h2 className="text-base font-bold text-navy">توزيع طلبات الخدمات حسب الحالة</h2>
-              <ul className="mt-3 flex flex-col gap-2">
-                {leadStatuses
-                  .filter((s) => (stats.byStatus.get(s.value) ?? 0) > 0)
-                  .map((s) => (
-                    <li key={s.value} className="flex items-center justify-between text-sm">
-                      <span className="text-navy/75">{s.label}</span>
-                      <span className="font-bold text-navy">{stats.byStatus.get(s.value)}</span>
+          {canReadRequests && (
+            <section className="grid gap-4 lg:grid-cols-2">
+              <div className={card}>
+                <h2 className="text-base font-bold text-navy">توزيع طلبات الخدمات حسب الحالة</h2>
+                <ul className="mt-3 flex flex-col gap-2">
+                  {leadStatuses
+                    .filter((s) => (stats.byStatus.get(s.value) ?? 0) > 0)
+                    .map((s) => (
+                      <li key={s.value} className="flex items-center justify-between text-sm">
+                        <span className="text-navy/75">{s.label}</span>
+                        <span className="font-bold text-navy">{stats.byStatus.get(s.value)}</span>
+                      </li>
+                    ))}
+                  {stats.total === 0 && (
+                    <li className="text-sm text-muted-foreground">لا توجد طلبات بعد</li>
+                  )}
+                </ul>
+              </div>
+
+              <div className={card}>
+                <h2 className="text-base font-bold text-navy">توزيع الطلبات حسب المصدر</h2>
+                <ul className="mt-3 flex flex-col gap-2">
+                  {stats.bySource.map(([src, count]) => (
+                    <li key={src} className="flex items-center justify-between text-sm">
+                      <span className="text-navy/75">{src}</span>
+                      <span className="font-bold text-navy">{count}</span>
                     </li>
                   ))}
-                {stats.total === 0 && (
-                  <li className="text-sm text-muted-foreground">لا توجد طلبات بعد</li>
-                )}
-              </ul>
-            </div>
-
-            <div className={card}>
-              <h2 className="text-base font-bold text-navy">توزيع الطلبات حسب المصدر</h2>
-              <ul className="mt-3 flex flex-col gap-2">
-                {stats.bySource.map(([src, count]) => (
-                  <li key={src} className="flex items-center justify-between text-sm">
-                    <span className="text-navy/75">{src}</span>
-                    <span className="font-bold text-navy">{count}</span>
-                  </li>
-                ))}
-                {stats.bySource.length === 0 && (
-                  <li className="text-sm text-muted-foreground">لا توجد بيانات</li>
-                )}
-              </ul>
-            </div>
-
-            <div className={card}>
-              <div className="flex items-center justify-between">
-                <h2 className="text-base font-bold text-navy">أحدث طلبات الخدمات</h2>
-                <Link to="/admin/requests" className="text-sm font-semibold text-primary">
-                  عرض الكل
-                </Link>
+                  {stats.bySource.length === 0 && (
+                    <li className="text-sm text-muted-foreground">لا توجد بيانات</li>
+                  )}
+                </ul>
               </div>
-              <ul className="mt-3 flex flex-col divide-y divide-hairline">
-                {requests.slice(0, 5).map((r) => (
-                  <li key={r.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                    <span className="min-w-0">
-                      <span className="block truncate font-semibold text-navy">{r.name}</span>
-                      <span className="block truncate text-xs text-muted-foreground">
-                        {r.service} · {formatDateTime(r.created_at)}
-                      </span>
-                    </span>
-                    <span className="shrink-0 rounded-full bg-mist px-2.5 py-1 text-xs font-semibold text-navy/75">
-                      {leadStatusLabel(r.status)}
-                    </span>
-                  </li>
-                ))}
-                {requests.length === 0 && (
-                  <li className="py-2 text-sm text-muted-foreground">لا توجد طلبات</li>
-                )}
-              </ul>
-            </div>
 
+              <div className={card}>
+                <div className="flex items-center justify-between">
+                  <h2 className="text-base font-bold text-navy">أحدث طلبات الخدمات</h2>
+                  <Link to="/admin/requests" className="text-sm font-semibold text-primary">
+                    عرض الكل
+                  </Link>
+                </div>
+                <ul className="mt-3 flex flex-col divide-y divide-hairline">
+                  {requests.slice(0, 5).map((r) => (
+                    <li
+                      key={r.id}
+                      className="flex items-center justify-between gap-3 py-2.5 text-sm"
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate font-semibold text-navy">{r.name}</span>
+                        <span className="block truncate text-xs text-muted-foreground">
+                          {r.service} · {formatDateTime(r.created_at)}
+                        </span>
+                      </span>
+                      <span className="shrink-0 rounded-full bg-mist px-2.5 py-1 text-xs font-semibold text-navy/75">
+                        {leadStatusLabel(r.status)}
+                      </span>
+                    </li>
+                  ))}
+                  {requests.length === 0 && (
+                    <li className="py-2 text-sm text-muted-foreground">لا توجد طلبات</li>
+                  )}
+                </ul>
+              </div>
+            </section>
+          )}
+
+          <section className="grid gap-4 lg:grid-cols-2">
             <div className={card}>
               <div className="flex items-center justify-between">
                 <h2 className="text-base font-bold text-navy">أحدث الأعمال</h2>
@@ -269,51 +310,53 @@ function AdminHome() {
             </div>
           </section>
 
-          <section>
-            <h2 className="text-lg font-bold text-navy">سجل النشاط والأحداث</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              الإجراءات المسجّلة على طلبات الخدمات (المصدر الوحيد المتاح حاليًا للنشاط).
-            </p>
-            <div className="mt-3 overflow-x-auto rounded-2xl border border-hairline bg-background">
-              <table className="w-full min-w-[720px] text-right text-sm">
-                <thead className="bg-mist text-xs text-navy/60">
-                  <tr>
-                    <th className="p-3 font-semibold">المستخدم</th>
-                    <th className="p-3 font-semibold">العملية</th>
-                    <th className="p-3 font-semibold">القسم/العنصر</th>
-                    <th className="p-3 font-semibold">وصف مختصر</th>
-                    <th className="p-3 font-semibold">التاريخ والوقت</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-hairline">
-                  {actions.map((a) => (
-                    <tr key={a.id}>
-                      <td className="p-3 font-semibold text-navy">
-                        {a.performed_by_name ?? "مستخدم"}
-                      </td>
-                      <td className="p-3 text-primary">{actionTypeLabel(a.action_type)}</td>
-                      <td className="p-3 text-navy/75">
-                        طلبات الخدمات · {a.service_requests?.name ?? "طلب"}
-                      </td>
-                      <td className="max-w-[280px] truncate p-3 text-navy/70">
-                        {a.description ?? "—"}
-                      </td>
-                      <td className="p-3 text-xs text-muted-foreground">
-                        {formatDateTime(a.created_at)}
-                      </td>
-                    </tr>
-                  ))}
-                  {actions.length === 0 && (
+          {canReadRequests && (
+            <section>
+              <h2 className="text-lg font-bold text-navy">سجل النشاط والأحداث</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                الإجراءات المسجّلة على طلبات الخدمات (المصدر الوحيد المتاح حاليًا للنشاط).
+              </p>
+              <div className="mt-3 overflow-x-auto rounded-2xl border border-hairline bg-background">
+                <table className="w-full min-w-[720px] text-right text-sm">
+                  <thead className="bg-mist text-xs text-navy/60">
                     <tr>
-                      <td className="p-4 text-sm text-muted-foreground" colSpan={5}>
-                        لا توجد إجراءات مسجلة حتى الآن
-                      </td>
+                      <th className="p-3 font-semibold">المستخدم</th>
+                      <th className="p-3 font-semibold">العملية</th>
+                      <th className="p-3 font-semibold">القسم/العنصر</th>
+                      <th className="p-3 font-semibold">وصف مختصر</th>
+                      <th className="p-3 font-semibold">التاريخ والوقت</th>
                     </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </section>
+                  </thead>
+                  <tbody className="divide-y divide-hairline">
+                    {actions.map((a) => (
+                      <tr key={a.id}>
+                        <td className="p-3 font-semibold text-navy">
+                          {a.performed_by_name ?? "مستخدم"}
+                        </td>
+                        <td className="p-3 text-primary">{actionTypeLabel(a.action_type)}</td>
+                        <td className="p-3 text-navy/75">
+                          طلبات الخدمات · {a.service_requests?.name ?? "طلب"}
+                        </td>
+                        <td className="max-w-[280px] truncate p-3 text-navy/70">
+                          {a.description ?? "—"}
+                        </td>
+                        <td className="p-3 text-xs text-muted-foreground">
+                          {formatDateTime(a.created_at)}
+                        </td>
+                      </tr>
+                    ))}
+                    {actions.length === 0 && (
+                      <tr>
+                        <td className="p-4 text-sm text-muted-foreground" colSpan={5}>
+                          لا توجد إجراءات مسجلة حتى الآن
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
         </div>
       )}
     </AdminShell>
