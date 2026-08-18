@@ -25,5 +25,5 @@ export default defineMcp({
     listProjects,
     listArticles,
     createArticleDraft,
-  ],
+  ] as unknown as Parameters<typeof defineMcp>[0]["tools"],
 });
