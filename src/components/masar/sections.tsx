@@ -241,7 +241,7 @@ export function WhyUsGrid({ items = whyUs }: { items?: typeof whyUs }) {
                     <span
                       className={cn(
                         "font-display grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold tabular-nums transition-colors",
-                        active || i === 0
+                        active
                           ? "bg-primary text-primary-foreground"
                           : "border border-hairline text-navy/45 group-hover:border-primary group-hover:text-primary",
                       )}
@@ -410,11 +410,71 @@ export function HomeServices({ services }: { services: Service[] }) {
  * متتابعة، بتصميم تحريري (خط زمني نصي) بدل مخطط تدفق SaaS.
  */
 const approachSteps = [
-  { no: "01", title: "الاستراتيجية", desc: "نفهم الاحتياج ونرتّب الأولويات قبل التنفيذ." },
-  { no: "02", title: "الأعمال", desc: "نبني الأساس التنظيمي والإداري لمشروعك." },
-  { no: "03", title: "الرقمي", desc: "نصمم ونطوّر الحضور الرقمي بأداء وتجربة واضحة." },
-  { no: "04", title: "الهوية", desc: "نمنح مشروعك حضورًا بصريًا يعكس مكانته." },
-  { no: "05", title: "التشغيل", desc: "نرافقك في التشغيل والمتابعة بعد الإطلاق." },
+  {
+    no: "01",
+    title: "الاستراتيجية",
+    desc: "نفهم الاحتياج ونرتّب الأولويات قبل التنفيذ.",
+    description:
+      "نبدأ كل مشروع بجلسة استشارات إدارية نفهم فيها وضعك الحالي وأهدافك، ثم نرتّب أولويات العمل بناءً على الأثر الفعلي لا على الحماس اللحظي — فلا يُصرف أي جهد أو ميزانية قبل وضوح الوجهة.",
+    benefits: [
+      "تشخيص دقيق لمرحلة مشروعك واحتياجاته قبل أي إنفاق",
+      "خارطة أولويات مبنية على الأثر لا على ردود الفعل",
+      "أساس استراتيجي يوجّه كل المراحل التالية",
+    ],
+    keywords: ["استشارات إدارية", "ترتيب الأولويات", "استراتيجية الأعمال"],
+  },
+  {
+    no: "02",
+    title: "الأعمال",
+    desc: "نبني الأساس التنظيمي والإداري لمشروعك.",
+    description:
+      "نضع الهيكل التنظيمي والإجرائي الذي يجعل مشروعك قابلًا للتشغيل والنمو: تنظيم الأدوار، وتوثيق العمليات، وبناء أساس إداري يمنع الفوضى مع اتساع حجم العمل.",
+    benefits: [
+      "هيكل تنظيمي وإجراءات عمل واضحة قابلة للتوسّع",
+      "توثيق العمليات الأساسية لتقليل الاعتماد على الأشخاص",
+      "أساس إداري يستوعب نمو حجم الأعمال دون ارتباك",
+    ],
+    keywords: ["تنظيم أعمال", "هيكلة العمليات", "الإدارة التشغيلية"],
+  },
+  {
+    no: "03",
+    title: "الرقمي",
+    desc: "نصمم ونطوّر الحضور الرقمي بأداء وتجربة واضحة.",
+    description:
+      "نبني حضورك الرقمي — موقعًا أو متجرًا أو نظامًا — بتجربة استخدام واضحة وأداء عالٍ، مربوطًا بخطة التسويق والتشغيل بدل صفحة معزولة لا تُحوّل الزيارات إلى نتائج.",
+    benefits: [
+      "موقع أو متجر بتجربة استخدام واضحة وأداء سريع",
+      "ربط الحضور الرقمي بخطة التسويق والتشغيل فعليًا",
+      "أساس تقني قابل للتوسع مع نمو الطلبات",
+    ],
+    keywords: ["حلول رقمية", "تطوير المواقع والمتاجر", "تجربة المستخدم"],
+  },
+  {
+    no: "04",
+    title: "الهوية",
+    desc: "نمنح مشروعك حضورًا بصريًا يعكس مكانته.",
+    description:
+      "نصمم هوية بصرية متكاملة تعكس مكانة مشروعك وتميّزه عن منافسيه، من الشعار إلى نظام الألوان والخطوط والتطبيقات، بما يبني ثقة العميل من أول انطباع.",
+    benefits: [
+      "هوية بصرية متسقة عبر كل نقاط التواصل مع العميل",
+      "تمييز واضح عن المنافسين يبني الثقة والتذكّر",
+      "نظام تصميم قابل للتطبيق على كل موادك المستقبلية",
+    ],
+    keywords: ["الهوية البصرية", "تصميم الشعار", "العلامة التجارية"],
+  },
+  {
+    no: "05",
+    title: "التشغيل",
+    desc: "نرافقك في التشغيل والمتابعة بعد الإطلاق.",
+    description:
+      "لا ينتهي دورنا عند الإطلاق: نرافقك في التشغيل اليومي والمتابعة، ونقيس الأداء بتقارير دورية تحوّل الأرقام إلى قرارات تحسين فعلية بدل تركك وحدك بعد التسليم.",
+    benefits: [
+      "مرافقة تشغيلية ومتابعة مستمرة بعد الإطلاق",
+      "تقارير دورية تقيس الأداء الفعلي لا التقديرات",
+      "دورة تحسين مستمرة مبنية على بيانات حقيقية",
+    ],
+    keywords: ["دعم التشغيل", "متابعة الأداء", "تقارير دورية"],
+  },
 ];
 
 export function IntegratedApproach() {
@@ -431,44 +491,51 @@ export function IntegratedApproach() {
           align="start"
         />
 
-        <div className="mt-12 grid gap-0 lg:grid-cols-5 lg:gap-6">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-60px" }}
+          variants={whyUsContainerVariants}
+          className="mt-12 grid gap-0 lg:grid-cols-5 lg:gap-6"
+        >
           {approachSteps.map((s, i) => {
             const active = open === s.no;
             return (
-              <Reveal key={s.no} delay={i * 0.06}>
-                <button
-                  type="button"
-                  onClick={() => setOpen(active ? null : s.no)}
-                  aria-expanded={active}
+              <motion.button
+                key={s.no}
+                variants={whyUsItemVariants}
+                whileHover={{ y: -4 }}
+                type="button"
+                onClick={() => setOpen(active ? null : s.no)}
+                aria-expanded={active}
+                className={cn(
+                  "relative w-full border-t border-primary-foreground/15 py-6 text-start transition-colors lg:h-full lg:border-t-0 lg:border-e lg:py-0 lg:pe-6",
+                  i === approachSteps.length - 1 && "lg:border-e-0",
+                )}
+              >
+                <span
                   className={cn(
-                    "relative w-full border-t border-primary-foreground/15 py-6 text-start transition-colors lg:h-full lg:border-t-0 lg:border-e lg:py-0 lg:pe-6",
-                    i === approachSteps.length - 1 && "lg:border-e-0",
+                    "text-sm font-semibold transition-colors",
+                    active ? "text-secondary" : "text-primary-foreground/50",
                   )}
                 >
-                  <span
-                    className={cn(
-                      "text-sm font-semibold transition-colors",
-                      active ? "text-primary-foreground" : "text-primary-foreground/50",
-                    )}
-                  >
-                    {s.no}
-                  </span>
-                  <span className="mt-3 block text-lg font-bold">{s.title}</span>
-                  <span className="mt-2 block text-sm leading-relaxed text-primary-foreground/70">
-                    {s.desc}
-                  </span>
-                  <span
-                    className={cn(
-                      "mt-3 block h-px bg-primary-foreground transition-all",
-                      active ? "w-12 opacity-100" : "w-0 opacity-0",
-                    )}
-                    aria-hidden
-                  />
-                </button>
-              </Reveal>
+                  {s.no}
+                </span>
+                <span className="mt-3 block text-lg font-bold">{s.title}</span>
+                <span className="mt-2 block text-sm leading-relaxed text-primary-foreground/70">
+                  {s.desc}
+                </span>
+                <span
+                  className={cn(
+                    "mt-3 block h-px bg-secondary transition-all",
+                    active ? "w-12 opacity-100" : "w-0 opacity-0",
+                  )}
+                  aria-hidden
+                />
+              </motion.button>
             );
           })}
-        </div>
+        </motion.div>
 
         <AnimatePresence initial={false}>
           {selected && (
@@ -489,32 +556,82 @@ export function IntegratedApproach() {
   );
 }
 
-/** النموذج المصغّر لمرحلة من "نهجنا" — على خلفية داكنة. */
+/**
+ * لوحة مرحلة "نهجنا" ثنائية الأعمدة على خلفية داكنة: العمود الأيمن (أول في
+ * RTL) نموذج التواصل المصغّر بسياق المرحلة، والأيسر محتوى تفصيلي غني
+ * بالكلمات المفتاحية عنها. النموذج يمر بمسار submit_lead_draft نفسه، فيُسجَّل
+ * في service_requests بـ service=<عنوان المرحلة> و source="integrated-approach".
+ */
 function ApproachLead({ step }: { step: (typeof approachSteps)[number] }) {
   const [unlocked, setUnlocked] = useState(false);
-  if (unlocked) {
-    return (
-      <div className="rounded-2xl border border-primary-foreground/20 bg-primary-foreground/5 p-6 text-sm leading-relaxed text-primary-foreground/85">
-        شكرًا لك، وصلتنا بياناتك وسيتواصل معك فريق AMA BUSINESS SOLUTIONS بخصوص «{step.title}».{" "}
-        <Link to="/solutions" className="font-semibold text-sky underline-offset-4 hover:underline">
-          استعرض الخدمات المقترحة
-        </Link>
-      </div>
-    );
-  }
   return (
-    <SmartLeadForm
-      context={{
-        situation: `approach-${step.no}`,
-        service: step.title,
-        source: "integrated-approach",
-        step: "integrated-approach",
-      }}
-      intro={`اترك بياناتك بخصوص مرحلة «${step.title}» لنقترح عليك الخدمات المناسبة لوضعك.`}
-      unlocked={unlocked}
-      onUnlock={() => setUnlocked(true)}
-      className="border-primary-foreground/20 bg-primary-foreground/5"
-    />
+    <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
+      {/* العمود الأيمن (أول عنصر في RTL): نموذج التواصل */}
+      <motion.div
+        initial={{ opacity: 0, x: 16 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.4, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
+      >
+        {unlocked ? (
+          <div className="rounded-2xl border border-primary-foreground/20 bg-primary-foreground/5 p-6 text-sm leading-relaxed text-primary-foreground/85">
+            شكرًا لك، وصلتنا بياناتك وسيتواصل معك فريق AMA BUSINESS SOLUTIONS بخصوص «{step.title}».{" "}
+            <Link
+              to="/solutions"
+              className="font-semibold text-sky underline-offset-4 hover:underline"
+            >
+              استعرض الخدمات المقترحة
+            </Link>
+          </div>
+        ) : (
+          <SmartLeadForm
+            context={{
+              situation: `approach-${step.no}`,
+              service: step.title,
+              source: "integrated-approach",
+              step: "integrated-approach",
+            }}
+            intro="أدخل بياناتك لاستكشاف الخدمات المناسبة لوضعك"
+            ctaLabel="عرض الخدمات المقترحة"
+            unlocked={unlocked}
+            onUnlock={() => setUnlocked(true)}
+            className="border-primary-foreground/20 bg-primary-foreground/5"
+          />
+        )}
+      </motion.div>
+
+      {/* العمود الأيسر: محتوى تفصيلي عن المرحلة */}
+      <motion.div
+        initial={{ opacity: 0, x: -16 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.4, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+        className="rounded-2xl border border-primary-foreground/15 bg-primary-foreground/5 p-5 sm:p-6"
+      >
+        <h3 className="font-display text-lg font-semibold text-primary-foreground sm:text-xl">
+          {step.title}
+        </h3>
+        <p className="mt-3 text-sm leading-relaxed text-primary-foreground/80">
+          {step.description}
+        </p>
+        <ul className="mt-4 space-y-2">
+          {step.benefits.map((b) => (
+            <li key={b} className="flex items-start gap-2 text-sm text-primary-foreground/80">
+              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-secondary" aria-hidden />
+              {b}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {step.keywords.map((k) => (
+            <span
+              key={k}
+              className="rounded-full bg-primary-foreground/10 px-3 py-1 text-xs font-semibold text-primary-foreground/90"
+            >
+              {k}
+            </span>
+          ))}
+        </div>
+      </motion.div>
+    </div>
   );
 }
 
