@@ -22,9 +22,12 @@ export default defineTool({
     if (!ctx.isAuthenticated())
       return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
     const supabase = supabaseForUser(ctx);
+    const row = Object.fromEntries(
+      Object.entries(input).filter(([, v]) => v !== undefined),
+    ) as { slug: string; title: string; content: string };
     const { data, error } = await supabase
       .from("articles")
-      .insert({ ...input, published: false })
+      .insert({ ...row, published: false })
       .select("id,slug,title,published");
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     return {
