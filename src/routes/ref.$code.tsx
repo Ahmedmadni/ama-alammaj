@@ -75,7 +75,7 @@ function ReferralLandingPage() {
             <span className="inline-flex rounded-full bg-sky px-3 py-1 text-xs font-semibold text-primary">
               دعوة خاصة
             </span>
-            <h1 className="mt-4 max-w-2xl text-3xl font-extrabold leading-tight text-navy sm:text-4xl lg:text-5xl">
+            <h1 className="mt-4 max-w-2xl text-3xl font-semibold leading-tight text-navy sm:text-4xl lg:text-[2.5rem]">
               كل ما يحتاجه مشروعك للانطلاق والنمو… في مكان واحد
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">

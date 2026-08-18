@@ -42,7 +42,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="font-display text-shadow-hero mt-6 text-5xl font-extrabold leading-[1.15] tracking-tight text-primary-foreground sm:text-6xl lg:text-[4.75rem] lg:leading-[1.08]"
+            className="font-display text-shadow-hero mt-6 text-4xl font-semibold leading-[1.2] tracking-tight text-primary-foreground sm:text-5xl lg:text-[3rem]"
           >
             كل ما يحتاجه مشروعك
             <br />

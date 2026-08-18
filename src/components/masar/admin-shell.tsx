@@ -314,7 +314,7 @@ export function AdminShell({
         </header>
 
         <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:py-12">
-          <h1 className="font-display text-2xl font-extrabold text-navy sm:text-3xl">{title}</h1>
+          <h1 className="font-display text-2xl font-semibold text-navy sm:text-3xl">{title}</h1>
           {description && (
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
           )}

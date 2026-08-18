@@ -10,7 +10,7 @@ const description = "تسجيل دخول فريق AMA BUSINESS SOLUTIONS لإد�
 export const Route = createFileRoute("/auth")({
   ssr: false,
   validateSearch: (s: Record<string, unknown>): { next?: string } => {
-    const raw = s['next'];
+    const raw = s["next"];
     return typeof raw === "string" && raw.startsWith("/") ? { next: raw } : {};
   },
   head: () => ({
@@ -76,7 +76,7 @@ function AuthPage() {
         <Link to="/" className="mb-6 inline-flex">
           <Logo />
         </Link>
-        <h1 className="text-2xl font-extrabold text-navy">تسجيل الدخول</h1>
+        <h1 className="text-2xl font-semibold text-navy">تسجيل الدخول</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           الدخول مخصص لفريق AMA BUSINESS SOLUTIONS لإدارة الأعمال المعروضة في الموقع.
         </p>

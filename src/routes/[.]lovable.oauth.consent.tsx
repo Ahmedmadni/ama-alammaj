@@ -10,7 +10,9 @@ type OAuthDetails = {
 };
 
 type OAuthApi = {
-  getAuthorizationDetails: (id: string) => Promise<{ data: OAuthDetails | null; error: Error | null }>;
+  getAuthorizationDetails: (
+    id: string,
+  ) => Promise<{ data: OAuthDetails | null; error: Error | null }>;
   approveAuthorization: (id: string) => Promise<{ data: OAuthDetails | null; error: Error | null }>;
   denyAuthorization: (id: string) => Promise<{ data: OAuthDetails | null; error: Error | null }>;
 };
@@ -20,7 +22,7 @@ const oauth = () => (supabase.auth as unknown as { oauth: OAuthApi }).oauth;
 export const Route = createFileRoute("/.lovable/oauth/consent")({
   ssr: false,
   validateSearch: (s: Record<string, unknown>) => ({
-    authorization_id: typeof s['authorization_id'] === "string" ? s['authorization_id'] : "",
+    authorization_id: typeof s["authorization_id"] === "string" ? s["authorization_id"] : "",
   }),
   beforeLoad: async ({ search, location }) => {
     if (!search.authorization_id) throw new Error("Missing authorization_id");
@@ -79,7 +81,7 @@ function Consent() {
         <span className="mb-6 inline-flex">
           <Logo />
         </span>
-        <h1 className="text-2xl font-extrabold text-navy">ربط {clientName} بحسابك</h1>
+        <h1 className="text-2xl font-semibold text-navy">ربط {clientName} بحسابك</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           سيتمكّن {clientName} من استخدام أدوات موقع العماج نيابةً عنك وبنفس صلاحياتك.
         </p>

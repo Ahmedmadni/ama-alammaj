@@ -85,7 +85,7 @@ function SolutionsPage() {
             <span className="inline-flex rounded-full bg-sky px-3 py-1 text-xs font-semibold text-primary">
               الحلول
             </span>
-            <h1 className="mt-4 max-w-2xl text-3xl font-extrabold leading-tight text-navy sm:text-4xl lg:text-5xl">
+            <h1 className="mt-4 max-w-2xl text-3xl font-semibold leading-tight text-navy sm:text-4xl lg:text-[2.5rem]">
               حلول مترابطة تغطي رحلة مشروعك كاملة
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
@@ -96,7 +96,7 @@ function SolutionsPage() {
 
         <section className="py-14 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <h2 className="mb-6 text-2xl font-extrabold text-navy sm:text-3xl">قائمة الحلول</h2>
+            <h2 className="mb-6 text-2xl font-semibold text-navy sm:text-3xl">قائمة الحلول</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {services.map((s, i) => (
                 <SolutionCard key={s.id} s={s} index={i} />
