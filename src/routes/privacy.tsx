@@ -61,7 +61,7 @@ function PrivacyPage() {
             <span className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
               قانوني
             </span>
-            <h1 className="font-display mt-4 text-4xl font-extrabold leading-tight text-navy sm:text-5xl">
+            <h1 className="font-display mt-4 text-3xl font-semibold leading-tight text-navy sm:text-[2.5rem]">
               سياسة الخصوصية
             </h1>
             <p className="mt-5 text-base leading-relaxed text-muted-foreground">

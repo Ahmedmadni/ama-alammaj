@@ -134,7 +134,7 @@ export function ArticleContent({ content }: { content: string }) {
         const key = `b-${idx}`;
         if (block.type === "h2") {
           return (
-            <h2 key={key} className="mt-10 mb-4 text-2xl font-extrabold text-navy first:mt-0">
+            <h2 key={key} className="mt-10 mb-4 text-2xl font-semibold text-navy first:mt-0">
               {renderInline(block.text, key)}
             </h2>
           );

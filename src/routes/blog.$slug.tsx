@@ -138,7 +138,7 @@ function ArticlePage() {
                   {article.category}
                 </span>
               ))}
-            <h1 className="mt-4 text-3xl font-extrabold leading-tight text-navy sm:text-4xl lg:text-[2.75rem]">
+            <h1 className="mt-4 text-3xl font-semibold leading-tight text-navy sm:text-4xl lg:text-[2.5rem]">
               {article.title}
             </h1>
             <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
@@ -168,7 +168,7 @@ function ArticlePage() {
         {related.length > 0 && (
           <section className="border-t border-hairline py-14 lg:py-20">
             <div className="mx-auto max-w-7xl px-4 sm:px-6">
-              <h2 className="text-xl font-extrabold text-navy sm:text-2xl">مقالات ذات صلة</h2>
+              <h2 className="text-xl font-semibold text-navy sm:text-2xl">مقالات ذات صلة</h2>
               <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {related.map((a) => (
                   <ArticleCard key={a.id} article={a} />

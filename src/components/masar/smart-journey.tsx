@@ -33,7 +33,7 @@ export function SmartJourney({ services }: { services: Service[] }) {
           </span>
           <h2
             id="smart-journey-title"
-            className="font-display mt-4 text-2xl font-extrabold text-navy sm:text-3xl"
+            className="font-display mt-4 text-2xl font-semibold text-navy sm:text-3xl"
           >
             ما الذي تحتاجه أعمالك؟
           </h2>

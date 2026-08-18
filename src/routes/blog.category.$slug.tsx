@@ -129,7 +129,7 @@ function CategoryArchivePage() {
               <span aria-hidden>/</span>
               <span className="text-navy/40">{category.label}</span>
             </nav>
-            <h1 className="max-w-2xl text-3xl font-extrabold leading-tight text-navy sm:text-4xl lg:text-5xl">
+            <h1 className="max-w-2xl text-3xl font-semibold leading-tight text-navy sm:text-4xl lg:text-[2.5rem]">
               {category.label}
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">

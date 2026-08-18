@@ -185,7 +185,7 @@ function SolutionPage() {
                   {s.category}
                 </span>
               )}
-              <h1 className="font-display mt-3 text-4xl font-extrabold leading-[1.1] tracking-tight text-navy sm:text-5xl lg:text-6xl">
+              <h1 className="font-display mt-3 text-3xl font-semibold leading-tight tracking-tight text-navy sm:text-4xl lg:text-[2.5rem]">
                 {s.title}
               </h1>
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">
