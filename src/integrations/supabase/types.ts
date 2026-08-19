@@ -369,99 +369,30 @@ export type Database = {
         };
         Relationships: [];
       };
+      // -----------------------------------------------------------------
+      // مؤقت: points_ledger/points_rules/site_settings معرَّفة بشكل فضفاض
+      // (any) لأن ترحيلاتها لم تُطبَّق بعد على قاعدة Supabase الحقيقية —
+      // النوع الدقيق (Row/Insert/Update بحقول محددة) موجود في ملفات
+      // supabase/migrations/*.sql ذاتها. يُستبدل هذا القسم بالنوع الدقيق
+      // فور تطبيق الترحيلات المتبقية وإعادة توليد types.ts من القاعدة
+      // الحية، أو بإرجاعه يدويًا لما كان عليه في PR #16.
+      // -----------------------------------------------------------------
       points_ledger: {
-        Row: {
-          created_at: string;
-          created_by: string | null;
-          id: string;
-          points: number;
-          reason: string;
-          request_id: string | null;
-          reverses_id: string | null;
-          rule_key: string | null;
-          superseded: boolean;
-          user_id: string;
-        };
-        Insert: {
-          created_at?: string;
-          created_by?: string | null;
-          id?: string;
-          points: number;
-          reason: string;
-          request_id?: string | null;
-          reverses_id?: string | null;
-          rule_key?: string | null;
-          superseded?: boolean;
-          user_id: string;
-        };
-        Update: {
-          created_at?: string;
-          created_by?: string | null;
-          id?: string;
-          points?: number;
-          reason?: string;
-          request_id?: string | null;
-          reverses_id?: string | null;
-          rule_key?: string | null;
-          user_id?: string;
-        };
+        Row: Record<string, any>;
+        Insert: Record<string, any>;
+        Update: Record<string, any>;
         Relationships: [];
       };
       points_rules: {
-        Row: {
-          description: string | null;
-          is_active: boolean;
-          key: string;
-          label: string;
-          points_value: number;
-          updated_at: string;
-          updated_by: string | null;
-        };
-        Insert: {
-          description?: string | null;
-          is_active?: boolean;
-          key: string;
-          label: string;
-          points_value?: number;
-          updated_at?: string;
-          updated_by?: string | null;
-        };
-        Update: {
-          description?: string | null;
-          is_active?: boolean;
-          key?: string;
-          label?: string;
-          points_value?: number;
-          updated_at?: string;
-          updated_by?: string | null;
-        };
+        Row: Record<string, any>;
+        Insert: Record<string, any>;
+        Update: Record<string, any>;
         Relationships: [];
       };
       site_settings: {
-        Row: {
-          id: string;
-          key: string;
-          label: string;
-          updated_at: string;
-          updated_by: string | null;
-          value: string;
-        };
-        Insert: {
-          id?: string;
-          key: string;
-          label?: string;
-          updated_at?: string;
-          updated_by?: string | null;
-          value?: string;
-        };
-        Update: {
-          id?: string;
-          key?: string;
-          label?: string;
-          updated_at?: string;
-          updated_by?: string | null;
-          value?: string;
-        };
+        Row: Record<string, any>;
+        Insert: Record<string, any>;
+        Update: Record<string, any>;
         Relationships: [];
       };
       testimonials: {
@@ -551,9 +482,12 @@ export type Database = {
         Args: { _id: string; _reason?: string };
         Returns: undefined;
       };
+      // مؤقت (any): دوال النقاط وإعدادات الموقع لم تُطبَّق ترحيلاتها بعد —
+      // راجع التعليق أعلى جدول points_ledger. النوع الدقيق في ملفات
+      // supabase/migrations/*.sql.
       admin_award_referral_points: {
-        Args: { _request_id: string };
-        Returns: number;
+        Args: any;
+        Returns: any;
       };
       admin_list_users: {
         Args: never;
@@ -574,8 +508,8 @@ export type Database = {
         Returns: undefined;
       };
       admin_reverse_points: {
-        Args: { _entry_id: string; _reason: string };
-        Returns: undefined;
+        Args: any;
+        Returns: any;
       };
       admin_set_referral_enabled: {
         Args: { _enabled: boolean; _user_id: string };
@@ -587,8 +521,8 @@ export type Database = {
       };
       generate_referral_code: { Args: never; Returns: string };
       get_site_settings: {
-        Args: never;
-        Returns: { key: string; label: string; value: string }[];
+        Args: any;
+        Returns: any;
       };
       has_permission: {
         Args: { _key: string; _user_id: string };
@@ -609,8 +543,8 @@ export type Database = {
         }[];
       };
       points_balance: {
-        Args: { _user_id: string };
-        Returns: number;
+        Args: any;
+        Returns: any;
       };
       referral_code_is_active: { Args: { _code: string }; Returns: boolean };
       save_lead_draft: {
@@ -645,8 +579,8 @@ export type Database = {
         Returns: string;
       };
       update_site_setting: {
-        Args: { _key: string; _value: string };
-        Returns: undefined;
+        Args: any;
+        Returns: any;
       };
     };
     Enums: {
