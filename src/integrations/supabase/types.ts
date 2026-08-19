@@ -382,6 +382,33 @@ export type Database = {
         };
         Relationships: [];
       };
+      site_settings: {
+        Row: {
+          id: string;
+          key: string;
+          label: string;
+          updated_at: string;
+          updated_by: string | null;
+          value: string;
+        };
+        Insert: {
+          id?: string;
+          key: string;
+          label?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          value?: string;
+        };
+        Update: {
+          id?: string;
+          key?: string;
+          label?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          value?: string;
+        };
+        Relationships: [];
+      };
       staff_profiles: {
         Row: {
           created_at: string;
@@ -500,6 +527,14 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      get_site_settings: {
+        Args: never;
+        Returns: { key: string; value: string; label: string }[];
+      };
+      update_site_setting: {
+        Args: { _key: string; _value: string };
+        Returns: undefined;
+      };
       admin_approve_service_request: {
         Args: { _id: string };
         Returns: undefined;

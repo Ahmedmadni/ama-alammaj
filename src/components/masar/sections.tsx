@@ -173,6 +173,10 @@ const whyUsItemVariants: Variants = {
   visible: { y: 0, opacity: 1, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } },
 };
 
+// أيقونة مميّزة لكل بند من "لماذا AMA" (بترتيب عناصر whyUs الستة) — تعيد
+// استخدام مجموعة الأيقونات الخطية نفسها المستخدمة في الموقع، فلا تبعية جديدة.
+const whyUsIconNames = ["trending", "layers", "users", "rocket", "monitor", "settings"];
+
 /**
  * لماذا AMA — تركيبة تحريرية غير متماثلة (نص + خط زمني مرقّم) بدل شبكة
  * بطاقات: تشرح كيف تربط AMA احتياجات المشروع المختلفة ضمن منظومة واحدة،
@@ -230,7 +234,14 @@ export function WhyUsGrid({ items = whyUs }: { items?: typeof whyUs }) {
                   variants={whyUsItemVariants}
                   whileHover={{ y: -3 }}
                   transition={{ duration: 0.25 }}
-                  className="border-t border-hairline first:border-t-0"
+                  className={cn(
+                    "rounded-2xl px-4 transition-all duration-300",
+                    // زجاجية شفافة عند التفعيل/المرور، مع فاصل رفيع بين
+                    // العناصر في الحالة العادية.
+                    active
+                      ? "border border-primary/20 bg-background/70 shadow-soft backdrop-blur-sm"
+                      : "border border-transparent border-t-hairline first:border-t-transparent hover:bg-background/50 hover:backdrop-blur-sm",
+                  )}
                 >
                   <button
                     type="button"
@@ -240,14 +251,18 @@ export function WhyUsGrid({ items = whyUs }: { items?: typeof whyUs }) {
                   >
                     <span
                       className={cn(
-                        "font-display grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold tabular-nums transition-colors",
+                        "relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl transition-colors",
                         active
                           ? "bg-primary text-primary-foreground"
-                          : "border border-hairline text-navy/45 group-hover:border-primary group-hover:text-primary",
+                          : "bg-sky text-primary group-hover:bg-primary group-hover:text-primary-foreground",
                       )}
                       aria-hidden
                     >
-                      {String(i + 1).padStart(2, "0")}
+                      <Icon name={whyUsIconNames[i % whyUsIconNames.length] ?? "layers"} />
+                      {/* رقم التسلسل كشارة صغيرة أعلى الأيقونة */}
+                      <span className="font-display absolute -top-1.5 -left-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-navy px-1 text-[9px] font-bold tabular-nums text-primary-foreground">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
                     </span>
                     <span className="min-w-0 flex-1 pt-1">
                       <span className="block text-lg font-bold text-navy sm:text-xl">
@@ -481,7 +496,18 @@ export function IntegratedApproach() {
   const [open, setOpen] = useState<string | null>(null);
   const selected = approachSteps.find((s) => s.no === open);
   return (
-    <section className="border-y border-hairline bg-navy py-20 text-primary-foreground lg:py-28">
+    <section className="relative isolate overflow-hidden border-y border-hairline bg-gradient-to-b from-[#0b0b1f] via-navy to-[#0b0b1f] py-20 text-primary-foreground lg:py-28">
+      {/* فيكتور خلفية هندسي خفيف */}
+      <svg
+        className="pointer-events-none absolute -right-32 top-10 -z-10 h-[32rem] w-[32rem] opacity-[0.06]"
+        viewBox="0 0 400 400"
+        fill="none"
+        aria-hidden
+      >
+        <circle cx="200" cy="200" r="180" stroke="var(--secondary)" strokeWidth="2" />
+        <circle cx="200" cy="200" r="120" stroke="var(--primary-foreground)" strokeWidth="2" />
+      </svg>
+
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SectionHeader
           eyebrow="نهجنا"
@@ -491,51 +517,61 @@ export function IntegratedApproach() {
           align="start"
         />
 
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-60px" }}
-          variants={whyUsContainerVariants}
-          className="mt-12 grid gap-0 lg:grid-cols-5 lg:gap-6"
-        >
-          {approachSteps.map((s, i) => {
-            const active = open === s.no;
-            return (
-              <motion.button
-                key={s.no}
-                variants={whyUsItemVariants}
-                whileHover={{ y: -4 }}
-                type="button"
-                onClick={() => setOpen(active ? null : s.no)}
-                aria-expanded={active}
-                className={cn(
-                  "relative w-full border-t border-primary-foreground/15 py-6 text-start transition-colors lg:h-full lg:border-t-0 lg:border-e lg:py-0 lg:pe-6",
-                  i === approachSteps.length - 1 && "lg:border-e-0",
-                )}
-              >
-                <span
-                  className={cn(
-                    "text-sm font-semibold transition-colors",
-                    active ? "text-secondary" : "text-primary-foreground/50",
-                  )}
+        <div className="relative mt-12">
+          {/* خط زمني أفقي يربط نقاط المراحل على سطح المكتب */}
+          <span
+            className="absolute inset-x-0 top-6 hidden h-px bg-gradient-to-l from-transparent via-primary-foreground/25 to-transparent lg:block"
+            aria-hidden
+          />
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-60px" }}
+            variants={whyUsContainerVariants}
+            className="grid gap-8 lg:grid-cols-5 lg:gap-6"
+          >
+            {approachSteps.map((s, i) => {
+              const active = open === s.no;
+              return (
+                <motion.button
+                  key={s.no}
+                  variants={whyUsItemVariants}
+                  whileHover={{ y: -4 }}
+                  type="button"
+                  onClick={() => setOpen(active ? null : s.no)}
+                  aria-expanded={active}
+                  className="group relative flex w-full items-start gap-4 text-start lg:flex-col lg:items-start lg:gap-0"
                 >
-                  {s.no}
-                </span>
-                <span className="mt-3 block text-lg font-bold">{s.title}</span>
-                <span className="mt-2 block text-sm leading-relaxed text-primary-foreground/70">
-                  {s.desc}
-                </span>
-                <span
-                  className={cn(
-                    "mt-3 block h-px bg-secondary transition-all",
-                    active ? "w-12 opacity-100" : "w-0 opacity-0",
-                  )}
-                  aria-hidden
-                />
-              </motion.button>
-            );
-          })}
-        </motion.div>
+                  {/* نقطة التسلسل على الخط الزمني */}
+                  <span
+                    className={cn(
+                      "font-display relative z-10 grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 text-sm font-bold tabular-nums transition-colors",
+                      active
+                        ? "border-secondary bg-secondary text-primary-foreground"
+                        : "border-primary-foreground/25 bg-navy text-primary-foreground/70 group-hover:border-secondary group-hover:text-secondary",
+                    )}
+                    aria-hidden
+                  >
+                    {s.no}
+                  </span>
+                  <span className="min-w-0 flex-1 lg:mt-5">
+                    <span className="block text-lg font-bold">{s.title}</span>
+                    <span className="mt-2 block text-sm leading-relaxed text-primary-foreground/70">
+                      {s.desc}
+                    </span>
+                    <span
+                      className={cn(
+                        "mt-3 block h-px bg-secondary transition-all",
+                        active ? "w-12 opacity-100" : "w-0 opacity-0",
+                      )}
+                      aria-hidden
+                    />
+                  </span>
+                </motion.button>
+              );
+            })}
+          </motion.div>
+        </div>
 
         <AnimatePresence initial={false}>
           {selected && (

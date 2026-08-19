@@ -35,7 +35,7 @@ export function Hero() {
             className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold text-primary-foreground text-shadow-hero backdrop-blur"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-growth" aria-hidden />
-            منصة سعودية لحلول الأعمال والنمو
+            شريك نموّك من الفكرة إلى التوسّع
           </motion.span>
 
           <motion.h1

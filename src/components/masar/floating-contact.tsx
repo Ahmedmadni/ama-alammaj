@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Link } from "@tanstack/react-router";
-import { contact } from "@/data/site";
+import { useSiteSettings } from "@/lib/site-settings";
 
-/** أزرار تواصل عائمة (واتساب وبريد) تظهر في كل الصفحات. */
+/** أزرار تواصل عائمة (واتساب وبريد) تظهر في كل الصفحات. الأرقام تُقرأ من
+ *  إعدادات الموقع القابلة للتحرير من لوحة التحكم. */
 export function FloatingContact() {
   const [open, setOpen] = useState(false);
+  const settings = useSiteSettings();
 
   return (
     <div className="fixed bottom-5 end-5 z-50 flex flex-col items-end gap-3 print:hidden">
@@ -19,7 +21,7 @@ export function FloatingContact() {
             className="flex flex-col gap-3"
           >
             <a
-              href={`https://wa.me/${contact.whatsapp}`}
+              href={`https://wa.me/${settings.whatsapp}`}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="تواصل عبر واتساب"
@@ -31,7 +33,7 @@ export function FloatingContact() {
               واتساب
             </a>
             <a
-              href={`mailto:${contact.email}`}
+              href={`mailto:${settings.email}`}
               aria-label="تواصل عبر البريد الإلكتروني"
               className="flex items-center gap-2 rounded-full bg-navy px-4 py-3 text-sm font-semibold text-primary-foreground shadow-lift transition-transform hover:-translate-y-0.5"
             >
@@ -43,11 +45,7 @@ export function FloatingContact() {
                 strokeWidth="1.8"
                 aria-hidden
               >
-                <path
-                  d="M3 6h18v12H3zM3 7l9 6 9-6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+                <path d="M3 6h18v12H3zM3 7l9 6 9-6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
               البريد
             </a>
@@ -60,12 +58,18 @@ export function FloatingContact() {
         aria-label="طلب خدمة"
         className="flex items-center gap-2 rounded-full bg-navy px-5 py-3 text-sm font-bold text-primary-foreground shadow-lift ring-2 ring-primary-foreground/40 transition-transform hover:-translate-y-0.5 hover:ring-primary-foreground/60"
       >
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+        <svg
+          viewBox="0 0 24 24"
+          className="h-5 w-5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          aria-hidden
+        >
           <path d="M12 5v14M5 12h14" strokeLinecap="round" />
         </svg>
         طلب خدمة
       </Link>
-
 
       <button
         type="button"
@@ -76,11 +80,23 @@ export function FloatingContact() {
       >
         <motion.span animate={{ rotate: open ? 45 : 0 }} transition={{ duration: 0.18 }}>
           {open ? (
-            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg
+              viewBox="0 0 24 24"
+              className="h-6 w-6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
               <path d="M12 5v14M5 12h14" strokeLinecap="round" />
             </svg>
           ) : (
-            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <svg
+              viewBox="0 0 24 24"
+              className="h-6 w-6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+            >
               <path
                 d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"
                 strokeLinecap="round"

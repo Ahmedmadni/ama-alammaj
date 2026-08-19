@@ -3,7 +3,15 @@ import { motion, useInView } from "motion/react";
 import { Link } from "@tanstack/react-router";
 import ctaImage from "@/assets/cta-professional.jpg";
 import { stats, legalNote } from "@/data/site";
+import { useSiteSettings, type SiteSettingsKey } from "@/lib/site-settings";
 import { Logo } from "./navigation";
+
+const footerSocials: { key: SiteSettingsKey; label: string }[] = [
+  { key: "linkedin", label: "in" },
+  { key: "twitter", label: "X" },
+  { key: "instagram", label: "ig" },
+  { key: "youtube", label: "yt" },
+];
 
 function Counter({ value }: { value: number }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -121,6 +129,8 @@ export function CTASection() {
 }
 
 export function Footer() {
+  const settings = useSiteSettings();
+  const activeSocials = footerSocials.filter((s) => settings[s.key]);
   return (
     <footer className="bg-navy pt-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -133,16 +143,22 @@ export function Footer() {
               AMA BUSINESS SOLUTIONS تساعد الشركات الناشئة والمنشآت الصغيرة على الانطلاق والتنظيم
               والنمو من خلال منظومة متكاملة.
             </p>
-            <div className="mt-5 flex gap-2">
-              {["in", "X", "ig", "yt"].map((s) => (
-                <span
-                  key={s}
-                  className="grid h-9 w-9 place-items-center rounded-xl bg-primary-foreground/10 text-xs font-bold text-primary-foreground/80"
-                >
-                  {s}
-                </span>
-              ))}
-            </div>
+            {activeSocials.length > 0 && (
+              <div className="mt-5 flex gap-2">
+                {activeSocials.map((s) => (
+                  <a
+                    key={s.key}
+                    href={settings[s.key]}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={s.key}
+                    className="grid h-9 w-9 place-items-center rounded-xl bg-primary-foreground/10 text-xs font-bold text-primary-foreground/80 transition-colors hover:bg-primary-foreground/20 hover:text-primary-foreground"
+                  >
+                    {s.label}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
           <div>

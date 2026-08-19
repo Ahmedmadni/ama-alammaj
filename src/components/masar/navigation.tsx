@@ -1,19 +1,30 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "motion/react";
-import { navAnchors, contact } from "@/data/site";
+import { navAnchors } from "@/data/site";
 import { supabase } from "@/integrations/supabase/client";
+import { useSiteSettings, type SiteSettingsKey } from "@/lib/site-settings";
 import { cn } from "@/lib/utils";
 
-const socials = ["in", "X", "ig", "yt"];
-const phoneTel = contact.phoneDisplay.replace(/[^\d+]/g, "");
+// روابط التواصل الاجتماعي المعروضة في الشريط العلوي، بترتيب ثابت. تُعرض فقط
+// إن كان لها رابط مضبوط في الإعدادات.
+const socialLinks: { key: SiteSettingsKey; label: string }[] = [
+  { key: "linkedin", label: "in" },
+  { key: "twitter", label: "X" },
+  { key: "instagram", label: "ig" },
+  { key: "youtube", label: "yt" },
+];
 
 /**
  * الشريط العلوي الرفيع — معلومات تواصل سريعة وروابط اجتماعية على خلفية
  * الهوية الزرقاء. ينطوي عند التمرير لأسفل فيبقى الشريط الرئيسي وحده ثابتًا،
- * حفاظًا على المساحة الرأسية دون فقدان المعلومة عند أعلى الصفحة.
+ * حفاظًا على المساحة الرأسية دون فقدان المعلومة عند أعلى الصفحة. القيم تُقرأ
+ * من إعدادات الموقع (site_settings) القابلة للتحرير من لوحة التحكم.
  */
 function TopBar({ collapsed }: { collapsed: boolean }) {
+  const settings = useSiteSettings();
+  const phoneTel = settings.phone.replace(/[^\d+]/g, "");
+  const activeSocials = socialLinks.filter((s) => settings[s.key]);
   return (
     <div
       className={cn(
@@ -42,10 +53,10 @@ function TopBar({ collapsed }: { collapsed: boolean }) {
                 strokeLinejoin="round"
               />
             </svg>
-            {contact.phoneDisplay}
+            {settings.phone}
           </a>
           <a
-            href={`mailto:${contact.email}`}
+            href={`mailto:${settings.email}`}
             dir="ltr"
             className="hidden items-center gap-1.5 transition-opacity hover:opacity-80 sm:inline-flex"
           >
@@ -59,19 +70,25 @@ function TopBar({ collapsed }: { collapsed: boolean }) {
             >
               <path d="M3 6h18v12H3zM3 7l9 6 9-6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            {contact.email}
+            {settings.email}
           </a>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          {socials.map((s) => (
-            <span
-              key={s}
-              className="grid h-6 w-6 place-items-center rounded-md bg-primary-foreground/15 text-[10px] font-bold uppercase"
-            >
-              {s}
-            </span>
-          ))}
-        </div>
+        {activeSocials.length > 0 && (
+          <div className="flex shrink-0 items-center gap-1.5">
+            {activeSocials.map((s) => (
+              <a
+                key={s.key}
+                href={settings[s.key]}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={s.key}
+                className="grid h-6 w-6 place-items-center rounded-md bg-primary-foreground/15 text-[10px] font-bold uppercase transition-opacity hover:opacity-80"
+              >
+                {s.label}
+              </a>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
