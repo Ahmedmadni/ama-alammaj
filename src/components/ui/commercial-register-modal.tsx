@@ -31,20 +31,13 @@ export function CommercialRegisterModal() {
         onClick={() => setOpen(true)}
         className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary"
       >
-        <svg
-          viewBox="0 0 24 24"
-          className="h-4 w-4"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
+        <img
+          src="/commercial-register-icon.jpg"
+          alt=""
+          loading="lazy"
           aria-hidden
-        >
-          <path
-            d="M7 3h7l5 5v13a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1zM13 3v6h6M9 13h6M9 17h6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+          className="h-5 w-5 shrink-0 rounded object-cover sm:h-6 sm:w-6"
+        />
         السجل التجاري
       </button>
 
@@ -83,7 +76,7 @@ export function CommercialRegisterModal() {
         <div className="max-h-[70vh] overflow-auto rounded-xl border border-hairline bg-mist">
           <img
             src="/commercial-register.jpg"
-            alt="شهادة السجل التجاري لشركة محمد عبدالرحمن العماج لحلول الأعمال — وزارة التجارة السعودية"
+            alt="السجل التجاري لشركة AMA BUSINESS SOLUTIONS"
             loading="lazy"
             style={{ transform: `scale(${zoom})`, transformOrigin: "top center" }}
             className={cn(
