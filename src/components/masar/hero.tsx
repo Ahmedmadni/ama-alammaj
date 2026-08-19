@@ -28,21 +28,11 @@ export function Hero() {
 
       <div className="relative mx-auto flex min-h-[92vh] max-w-7xl flex-col justify-center px-4 pt-32 pb-16 sm:px-6 lg:pt-40 lg:pb-24">
         <div className="max-w-2xl">
-          <motion.span
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold text-primary-foreground text-shadow-hero backdrop-blur"
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-growth" aria-hidden />
-            شريك نموّك من الفكرة إلى التوسّع
-          </motion.span>
-
           <motion.h1
             initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="font-display text-shadow-hero mt-6 text-4xl font-semibold leading-[1.2] tracking-tight text-primary-foreground sm:text-5xl lg:text-[3rem]"
+            transition={{ duration: 0.75, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            className="font-display text-shadow-hero text-4xl font-semibold leading-[1.2] tracking-tight text-primary-foreground sm:text-5xl lg:text-[3rem]"
           >
             كل ما يحتاجه مشروعك
             <br />

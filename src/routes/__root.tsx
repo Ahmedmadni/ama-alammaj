@@ -14,6 +14,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { FloatingContact } from "@/components/masar/floating-contact";
+import { SplashScreen } from "@/components/ui/splash-screen";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
@@ -127,10 +128,13 @@ function RootComponent() {
   // زر التواصل العائم خاص بزوّار الموقع، ولا يظهر داخل لوحة التحكم حيث
   // يتعارض مع الشريط الجانبي ويحجب زر تسجيل الخروج.
   const isAdminArea = pathname === "/admin" || pathname.startsWith("/admin/");
+  // شاشة التحميل خاصة بالصفحة الرئيسية فقط — أول دخول لها في الجلسة.
+  const isHome = pathname === "/";
 
   return (
     <QueryClientProvider client={queryClient}>
       <MotionConfig reducedMotion="user">
+        {isHome && <SplashScreen />}
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
         {!isAdminArea && <FloatingContact />}
