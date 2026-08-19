@@ -1,98 +1,13 @@
 import { useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "motion/react";
+import { Mail, Phone } from "lucide-react";
 import { navAnchors } from "@/data/site";
 import { supabase } from "@/integrations/supabase/client";
-import { useSiteSettings, type SiteSettingsKey } from "@/lib/site-settings";
+import { useSiteSettings } from "@/lib/site-settings";
+import { useLanguage } from "@/lib/i18n";
+import { LanguageSwitcher } from "@/components/ui/language-switcher";
 import { cn } from "@/lib/utils";
-
-// روابط التواصل الاجتماعي المعروضة في الشريط العلوي، بترتيب ثابت. تُعرض فقط
-// إن كان لها رابط مضبوط في الإعدادات.
-const socialLinks: { key: SiteSettingsKey; label: string }[] = [
-  { key: "linkedin", label: "in" },
-  { key: "twitter", label: "X" },
-  { key: "instagram", label: "ig" },
-  { key: "youtube", label: "yt" },
-];
-
-/**
- * الشريط العلوي الرفيع — معلومات تواصل سريعة وروابط اجتماعية على خلفية
- * الهوية الزرقاء. ينطوي عند التمرير لأسفل فيبقى الشريط الرئيسي وحده ثابتًا،
- * حفاظًا على المساحة الرأسية دون فقدان المعلومة عند أعلى الصفحة. القيم تُقرأ
- * من إعدادات الموقع (site_settings) القابلة للتحرير من لوحة التحكم.
- */
-function TopBar({ collapsed }: { collapsed: boolean }) {
-  const settings = useSiteSettings();
-  const phoneTel = settings.phone.replace(/[^\d+]/g, "");
-  const activeSocials = socialLinks.filter((s) => settings[s.key]);
-  return (
-    <div
-      className={cn(
-        "overflow-hidden bg-primary text-primary-foreground transition-all duration-300",
-        collapsed ? "max-h-0 opacity-0" : "max-h-12 opacity-100",
-      )}
-    >
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 text-xs sm:px-6">
-        <div className="flex min-w-0 items-center gap-4">
-          <a
-            href={`tel:${phoneTel}`}
-            dir="ltr"
-            className="inline-flex items-center gap-1.5 transition-opacity hover:opacity-80"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              className="h-3.5 w-3.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              aria-hidden
-            >
-              <path
-                d="M3 5c0 8.3 6.7 15 15 15v-3.5l-4-1.5-2 2a12 12 0 01-5-5l2-2L6.5 5H3z"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            {settings.phone}
-          </a>
-          <a
-            href={`mailto:${settings.email}`}
-            dir="ltr"
-            className="hidden items-center gap-1.5 transition-opacity hover:opacity-80 sm:inline-flex"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              className="h-3.5 w-3.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              aria-hidden
-            >
-              <path d="M3 6h18v12H3zM3 7l9 6 9-6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            {settings.email}
-          </a>
-        </div>
-        {activeSocials.length > 0 && (
-          <div className="flex shrink-0 items-center gap-1.5">
-            {activeSocials.map((s) => (
-              <a
-                key={s.key}
-                href={settings[s.key]}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={s.key}
-                className="grid h-6 w-6 place-items-center rounded-md bg-primary-foreground/15 text-[10px] font-bold uppercase transition-opacity hover:opacity-80"
-              >
-                {s.label}
-              </a>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
 
 export function Logo({ tone = "light" }: { tone?: "light" | "dark" }) {
   return (
@@ -135,12 +50,21 @@ export function Navigation() {
   const [progress, setProgress] = useState(0);
   const [open, setOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const settings = useSiteSettings();
+  const { language, t } = useLanguage();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  // الخلفية الشفافة تفترض صورة بطل داكنة خلف الهيدر — هذا صحيح فقط في
+  // الصفحة الرئيسية (Hero بصورة). كل الصفحات الأخرى تبدأ بخلفية فاتحة
+  // (mesh-blue)، فنص أبيض شفاف عليها يختفي؛ لذا تُستخدم دائمًا الخلفية
+  // الفاتحة/الفاتحة النص الداكن هناك بصرف النظر عن حالة التمرير.
+  const isHome = pathname === "/";
+  const solidHeader = !isHome || scrolled;
 
   useEffect(() => {
     const onScroll = () => {
       const top = window.scrollY;
       setScrolled(top > 24);
-      // نسبة التقدّم في تصفّح الصفحة: 0 عند الأعلى، 100 عند نهاية المحتوى.
       const doc = document.documentElement;
       const scrollable = doc.scrollHeight - doc.clientHeight;
       setProgress(scrollable > 0 ? Math.min(100, (top / scrollable) * 100) : 0);
@@ -179,87 +103,118 @@ export function Navigation() {
     };
   }, []);
 
+  const navLabel = (l: (typeof navAnchors)[number]) => (language === "en" ? l.labelEn : l.label);
+
   return (
     <header className="fixed inset-x-0 top-0 z-50">
-      <TopBar collapsed={scrolled} />
       <div
         className={cn(
           "transition-all duration-300",
-          scrolled
-            ? "border-b border-hairline bg-background/85 shadow-soft backdrop-blur-md"
+          solidHeader
+            ? "border-b border-hairline bg-background/90 shadow-soft backdrop-blur-md"
             : "bg-transparent",
         )}
       >
         <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 sm:px-6 lg:py-4">
           <div className="flex min-w-0 items-center gap-8">
             <Link to="/" className="shrink-0">
-              <Logo tone={scrolled ? "dark" : "light"} />
+              <Logo tone={solidHeader ? "dark" : "light"} />
             </Link>
             <nav className="hidden items-center gap-6 xl:flex">
               <Link
                 to="/"
                 className={cn(
                   "text-sm font-medium transition-colors",
-                  scrolled
+                  solidHeader
                     ? "text-muted-foreground hover:text-primary"
                     : "text-primary-foreground/90 hover:text-primary-foreground",
                 )}
               >
-                الرئيسية
+                {t("home")}
               </Link>
               {navAnchors.map((l) => (
                 <Link
                   key={l.to}
                   to={l.to}
                   activeProps={{
-                    className: cn(scrolled ? "text-primary" : "text-primary-foreground"),
+                    className: cn(solidHeader ? "text-primary" : "text-primary-foreground"),
                   }}
                   className={cn(
                     "text-sm font-medium transition-colors",
-                    scrolled
+                    solidHeader
                       ? "text-muted-foreground hover:text-primary"
                       : "text-primary-foreground/90 hover:text-primary-foreground",
                   )}
                 >
-                  {l.label}
+                  {navLabel(l)}
                 </Link>
               ))}
             </nav>
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
+            <div
+              className={cn(
+                "hidden items-center gap-3 border-e pe-3 text-xs lg:flex",
+                solidHeader
+                  ? "border-hairline text-muted-foreground"
+                  : "border-primary-foreground/25 text-primary-foreground/85",
+              )}
+            >
+              <a
+                href={`mailto:${settings.email}`}
+                dir="ltr"
+                aria-label={t("email")}
+                className="inline-flex items-center gap-1 transition-opacity hover:opacity-75"
+              >
+                <Mail className="h-3.5 w-3.5" aria-hidden />
+                <span className="hidden xl:inline">{settings.email}</span>
+              </a>
+              <a
+                href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`}
+                dir="ltr"
+                aria-label={t("phone")}
+                className="inline-flex items-center gap-1 transition-opacity hover:opacity-75"
+              >
+                <Phone className="h-3.5 w-3.5" aria-hidden />
+                <span className="hidden xl:inline">{settings.phone}</span>
+              </a>
+            </div>
+
+            <LanguageSwitcher tone={solidHeader ? "dark" : "light"} />
+
             {isAdmin && (
               <Link
                 to="/admin"
                 className={cn(
                   "hidden rounded-full border px-4 py-2 text-sm font-semibold transition-colors lg:inline-flex",
-                  scrolled
+                  solidHeader
                     ? "border-hairline text-navy hover:border-primary hover:text-primary"
                     : "border-primary-foreground/35 bg-primary-foreground/10 text-primary-foreground backdrop-blur hover:bg-primary-foreground/20",
                 )}
               >
-                لوحة التحكم
+                {t("dashboard")}
               </Link>
             )}
             <Link
               to="/request"
               className={cn(
                 "pulse-cta order-last hidden rounded-full px-5 py-2.5 text-sm font-semibold shadow-soft transition-all sm:inline-flex",
-                scrolled
+                solidHeader
                   ? "bg-primary text-primary-foreground hover:bg-secondary"
                   : "bg-primary text-primary-foreground ring-2 ring-primary-foreground/45 hover:bg-secondary hover:ring-primary-foreground/60",
               )}
             >
-              طلب خدمة
+              {t("requestService")}
             </Link>
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
-              aria-label="القائمة"
+              aria-label={t("menu")}
               aria-expanded={open}
               className={cn(
                 "grid h-10 w-10 place-items-center rounded-xl transition-colors",
-                scrolled
+                solidHeader
                   ? "border border-hairline bg-background text-navy"
                   : "border border-primary-foreground/25 bg-primary-foreground/10 text-primary-foreground",
               )}
@@ -306,7 +261,7 @@ export function Navigation() {
                 onClick={() => setOpen(false)}
                 className="rounded-xl px-3 py-2.5 text-sm font-medium text-navy hover:bg-mist"
               >
-                الرئيسية
+                {t("home")}
               </Link>
               {navAnchors.map((l) => (
                 <Link
@@ -315,16 +270,34 @@ export function Navigation() {
                   onClick={() => setOpen(false)}
                   className="rounded-xl px-3 py-2.5 text-sm font-medium text-navy hover:bg-mist"
                 >
-                  {l.label}
+                  {navLabel(l)}
                 </Link>
               ))}
+              <div className="mt-1 flex items-center gap-4 border-t border-hairline px-3 pt-3 text-sm text-muted-foreground">
+                <a
+                  href={`mailto:${settings.email}`}
+                  dir="ltr"
+                  className="inline-flex items-center gap-1.5"
+                >
+                  <Mail className="h-4 w-4" aria-hidden />
+                  {settings.email}
+                </a>
+                <a
+                  href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`}
+                  dir="ltr"
+                  className="inline-flex items-center gap-1.5"
+                >
+                  <Phone className="h-4 w-4" aria-hidden />
+                  {settings.phone}
+                </a>
+              </div>
               {isAdmin && (
                 <Link
                   to="/admin"
                   onClick={() => setOpen(false)}
                   className="rounded-xl px-3 py-2.5 text-sm font-bold text-primary hover:bg-mist"
                 >
-                  لوحة التحكم
+                  {t("dashboard")}
                 </Link>
               )}
 
@@ -333,7 +306,7 @@ export function Navigation() {
                 onClick={() => setOpen(false)}
                 className="mt-2 rounded-full bg-primary px-5 py-3 text-center text-sm font-semibold text-primary-foreground ring-2 ring-primary-foreground/30"
               >
-                طلب خدمة
+                {t("requestService")}
               </Link>
             </div>
           </motion.nav>
