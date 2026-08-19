@@ -71,6 +71,21 @@ export const Route = createFileRoute("/solutions/$slug")({
               name: "AMA BUSINESS SOLUTIONS",
               url: SITE_URL,
             },
+            // عناصر "ماذا نقدّم ضمن هذا الحل" كخدمات فرعية مُهيكلة — نفس
+            // المحتوى المعروض على الصفحة، بلا أي إضافة غير ظاهرة للزائر.
+            ...(loaderData.service.includes.length > 0
+              ? {
+                  hasOfferCatalog: {
+                    "@type": "OfferCatalog",
+                    name: `ما يشمله ${loaderData.service.title}`,
+                    itemListElement: loaderData.service.includes.map((item, i) => ({
+                      "@type": "Offer",
+                      position: i + 1,
+                      itemOffered: { "@type": "Service", name: item },
+                    })),
+                  },
+                }
+              : {}),
           }),
         },
         {
@@ -244,21 +259,41 @@ function SolutionPage() {
                   </h2>
                   <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                     يعمل فريق AMA BUSINESS SOLUTIONS معك عبر هذه العناصر ضمن منظومة الخدمات
-                    المتكاملة، بما يتناسب مع مرحلة مشروعك واحتياجه الفعلي.
+                    المتكاملة، بما يتناسب مع مرحلة مشروعك واحتياجه الفعلي في السوق السعودي.
                   </p>
-                  <ol className="mt-8 space-y-0">
+                  <ol itemScope itemType="https://schema.org/ItemList" className="mt-8 space-y-0">
                     {s.includes.map((x: string, i: number) => (
                       <li
                         key={x}
+                        itemProp="itemListElement"
+                        itemScope
+                        itemType="https://schema.org/ListItem"
                         className="flex items-baseline gap-4 border-b border-hairline py-4 first:pt-0 last:border-b-0"
                       >
+                        <meta itemProp="position" content={String(i + 1)} />
+                        <meta
+                          itemProp="description"
+                          content={`${x} — ضمن حل ${s.title} من AMA BUSINESS SOLUTIONS لرواد الأعمال والمنشآت الصغيرة في السعودية.`}
+                        />
                         <span className="font-display shrink-0 text-sm text-primary" aria-hidden>
                           {String(i + 1).padStart(2, "0")}
                         </span>
-                        <span className="text-base leading-relaxed text-navy/85">{x}</span>
+                        <h3
+                          itemProp="name"
+                          className="text-base font-normal leading-relaxed text-navy/85"
+                        >
+                          {x}
+                        </h3>
                       </li>
                     ))}
                   </ol>
+                  <p className="mt-6 text-sm text-muted-foreground">
+                    شاهد نماذج تنفيذ فعلية لهذه العناصر في{" "}
+                    <Link to="/portfolio" className="font-semibold text-primary hover:underline">
+                      أعمالنا
+                    </Link>
+                    .
+                  </p>
                 </Reveal>
               )}
               {s.outcomes.length > 0 && (
@@ -269,19 +304,39 @@ function SolutionPage() {
                   <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                     نتائج مرتبطة مباشرة بما يشمله الحل، تظهر تدريجيًا مع التنفيذ والمتابعة.
                   </p>
-                  <ol className="mt-8 space-y-0">
+                  <ol itemScope itemType="https://schema.org/ItemList" className="mt-8 space-y-0">
                     {s.outcomes.map((x: string, i: number) => (
                       <li
                         key={x}
+                        itemProp="itemListElement"
+                        itemScope
+                        itemType="https://schema.org/ListItem"
                         className="flex items-baseline gap-4 border-b border-hairline py-4 first:pt-0 last:border-b-0"
                       >
+                        <meta itemProp="position" content={String(i + 1)} />
+                        <meta
+                          itemProp="description"
+                          content={`${x} — نتيجة متوقعة من حل ${s.title} مع AMA BUSINESS SOLUTIONS.`}
+                        />
                         <span className="font-display shrink-0 text-sm text-primary" aria-hidden>
                           {String(i + 1).padStart(2, "0")}
                         </span>
-                        <span className="text-base leading-relaxed text-navy/85">{x}</span>
+                        <h4
+                          itemProp="name"
+                          className="text-base font-normal leading-relaxed text-navy/85"
+                        >
+                          {x}
+                        </h4>
                       </li>
                     ))}
                   </ol>
+                  <p className="mt-6 text-sm text-muted-foreground">
+                    اطّلع على{" "}
+                    <Link to="/solutions" className="font-semibold text-primary hover:underline">
+                      كل الحلول المتكاملة
+                    </Link>{" "}
+                    لتحديد ما يناسب مرحلة مشروعك.
+                  </p>
                 </Reveal>
               )}
             </div>
