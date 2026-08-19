@@ -28,7 +28,11 @@ function SettingsPage() {
     setLoading(true);
     const { data, error } = await supabase.rpc("get_site_settings");
     if (error) toast.error("تعذّر تحميل الإعدادات: " + error.message);
-    setValues(Object.fromEntries((data ?? []).map((r) => [r.key, r.value])));
+    setValues(
+      Object.fromEntries(
+        ((data ?? []) as { key: string; value: string }[]).map((r) => [r.key, r.value]),
+      ),
+    );
     setLoading(false);
   }, []);
 
