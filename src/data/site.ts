@@ -20,11 +20,15 @@ export const nav = [
 ];
 
 export const navAnchors = [
-  { label: "الحلول", to: "/solutions" as const },
-  { label: "أعمالنا", to: "/portfolio" as const },
-  { label: "لماذا AMA BUSINESS SOLUTIONS", to: "/why-us" as const },
-  { label: "البرامج والأنظمة", to: "/systems" as const },
-  { label: "طلب خدمة", to: "/request" as const },
+  { label: "الحلول", labelEn: "Solutions", to: "/solutions" as const },
+  { label: "أعمالنا", labelEn: "Our Work", to: "/portfolio" as const },
+  {
+    label: "لماذا AMA BUSINESS SOLUTIONS",
+    labelEn: "Why AMA BUSINESS SOLUTIONS",
+    to: "/why-us" as const,
+  },
+  { label: "البرامج والأنظمة", labelEn: "Systems & Software", to: "/systems" as const },
+  { label: "طلب خدمة", labelEn: "Request Service", to: "/request" as const },
 ];
 
 export const trustStrip = [

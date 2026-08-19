@@ -16,6 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { FloatingContact } from "@/components/masar/floating-contact";
 import { SplashScreen } from "@/components/ui/splash-screen";
 import { Toaster } from "@/components/ui/sonner";
+import { LanguageProvider } from "@/lib/i18n";
 
 function NotFoundComponent() {
   return (
@@ -133,13 +134,15 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <MotionConfig reducedMotion="user">
-        {isHome && <SplashScreen />}
-        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <Outlet />
-        {!isAdminArea && <FloatingContact />}
-        <Toaster position="top-center" richColors />
-      </MotionConfig>
+      <LanguageProvider>
+        <MotionConfig reducedMotion="user">
+          {isHome && <SplashScreen />}
+          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+          <Outlet />
+          {!isAdminArea && <FloatingContact />}
+          <Toaster position="top-center" richColors />
+        </MotionConfig>
+      </LanguageProvider>
     </QueryClientProvider>
   );
 }
