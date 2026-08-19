@@ -14,8 +14,6 @@ const MAX_ZOOM = 3;
 
 /**
  * زر + نافذة منبثقة تعرض صورة السجل التجاري بحجم كامل مع تكبير/تصغير.
- * الصورة نفسها (public/images/commercial-register.jpg) تُرفع لاحقًا من
- * صاحب الموقع؛ هذا المكوّن لا يفترض سوى مسارها.
  */
 export function CommercialRegisterModal() {
   const [open, setOpen] = useState(false);
@@ -31,7 +29,7 @@ export function CommercialRegisterModal() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-foreground/70 transition-colors hover:text-primary-foreground"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary"
       >
         <svg
           viewBox="0 0 24 24"
@@ -84,7 +82,7 @@ export function CommercialRegisterModal() {
 
         <div className="max-h-[70vh] overflow-auto rounded-xl border border-hairline bg-mist">
           <img
-            src="/images/commercial-register.jpg"
+            src="/commercial-register.jpg"
             alt="شهادة السجل التجاري لشركة محمد عبدالرحمن العماج لحلول الأعمال — وزارة التجارة السعودية"
             loading="lazy"
             style={{ transform: `scale(${zoom})`, transformOrigin: "top center" }}

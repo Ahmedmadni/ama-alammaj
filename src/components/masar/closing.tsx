@@ -133,180 +133,223 @@ export function Footer() {
   const settings = useSiteSettings();
   const activeSocials = footerSocials.filter((s) => settings[s.key]);
   return (
-    <footer className="bg-navy pt-16">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="grid gap-10 border-b border-primary-foreground/10 pb-12 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
-          <div>
-            {/* الفوتر خلفيته داكنة (bg-navy)؛ tone="dark" مخصّص للعكس (نص داكن
+    <>
+      <TrustBadgesBar />
+      <footer className="bg-navy pt-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="grid gap-10 border-b border-primary-foreground/10 pb-12 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
+            <div>
+              {/* الفوتر خلفيته داكنة (bg-navy)؛ tone="dark" مخصّص للعكس (نص داكن
                 على خلفية فاتحة) وكان يجعل اسم الشركة بلون قريب من الخلفية. */}
-            <Logo tone="light" />
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-primary-foreground/65">
-              AMA BUSINESS SOLUTIONS تساعد الشركات الناشئة والمنشآت الصغيرة على الانطلاق والتنظيم
-              والنمو من خلال منظومة متكاملة.
-            </p>
-            {activeSocials.length > 0 && (
-              <div className="mt-5 flex gap-2">
-                {activeSocials.map((s) => (
-                  <a
-                    key={s.key}
-                    href={settings[s.key]}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={s.key}
-                    className="grid h-9 w-9 place-items-center rounded-xl bg-primary-foreground/10 text-xs font-bold text-primary-foreground/80 transition-colors hover:bg-primary-foreground/20 hover:text-primary-foreground"
-                  >
-                    {s.label}
-                  </a>
-                ))}
-              </div>
-            )}
-          </div>
+              <Logo tone="light" />
+              <p className="mt-4 max-w-xs text-sm leading-relaxed text-primary-foreground/65">
+                AMA BUSINESS SOLUTIONS تساعد الشركات الناشئة والمنشآت الصغيرة على الانطلاق والتنظيم
+                والنمو من خلال منظومة متكاملة.
+              </p>
+              {activeSocials.length > 0 && (
+                <div className="mt-5 flex gap-2">
+                  {activeSocials.map((s) => (
+                    <a
+                      key={s.key}
+                      href={settings[s.key]}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={s.key}
+                      className="grid h-9 w-9 place-items-center rounded-xl bg-primary-foreground/10 text-xs font-bold text-primary-foreground/80 transition-colors hover:bg-primary-foreground/20 hover:text-primary-foreground"
+                    >
+                      {s.label}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
 
-          <div>
-            <h3 className="text-sm font-bold text-primary-foreground">الشركة</h3>
-            <ul className="mt-4 space-y-2.5">
-              <li>
-                <Link
-                  to="/why-us"
-                  className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
-                >
-                  لماذا AMA BUSINESS SOLUTIONS
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/portfolio"
-                  className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
-                >
-                  أعمالنا
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/blog"
-                  className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
-                >
-                  المدوّنة
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/request"
-                  className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
-                >
-                  طلب خدمة
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="text-sm font-bold text-primary-foreground">الحلول</h3>
-            <ul className="mt-4 space-y-2.5">
-              {(
-                [
-                  { label: "حلول الشركات الناشئة", slug: "startups" },
-                  { label: "الحلول الرقمية", slug: "digital" },
-                  { label: "حلول التسويق والنمو", slug: "marketing" },
-                  { label: "دعم التنظيم والتشغيل", slug: "ops" },
-                ] as const
-              ).map((l) => (
-                <li key={l.slug}>
+            <div>
+              <h3 className="text-sm font-bold text-primary-foreground">الشركة</h3>
+              <ul className="mt-4 space-y-2.5">
+                <li>
                   <Link
-                    to="/solutions/$slug"
-                    params={{ slug: l.slug }}
+                    to="/why-us"
                     className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
                   >
-                    {l.label}
+                    لماذا AMA BUSINESS SOLUTIONS
                   </Link>
                 </li>
-              ))}
-            </ul>
+                <li>
+                  <Link
+                    to="/portfolio"
+                    className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
+                  >
+                    أعمالنا
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/blog"
+                    className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
+                  >
+                    المدوّنة
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/request"
+                    className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
+                  >
+                    طلب خدمة
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="text-sm font-bold text-primary-foreground">الحلول</h3>
+              <ul className="mt-4 space-y-2.5">
+                {(
+                  [
+                    { label: "حلول الشركات الناشئة", slug: "startups" },
+                    { label: "الحلول الرقمية", slug: "digital" },
+                    { label: "حلول التسويق والنمو", slug: "marketing" },
+                    { label: "دعم التنظيم والتشغيل", slug: "ops" },
+                  ] as const
+                ).map((l) => (
+                  <li key={l.slug}>
+                    <Link
+                      to="/solutions/$slug"
+                      params={{ slug: l.slug }}
+                      className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
+                    >
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="text-sm font-bold text-primary-foreground">البرامج والأنظمة</h3>
+              <ul className="mt-4 space-y-2.5">
+                <li>
+                  <Link
+                    to="/systems"
+                    className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
+                  >
+                    البرامج والأنظمة
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/solutions"
+                    className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
+                  >
+                    كل الحلول
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="text-sm font-bold text-primary-foreground">قانوني</h3>
+              <ul className="mt-4 space-y-2.5">
+                <li>
+                  <Link
+                    to="/privacy"
+                    className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
+                  >
+                    سياسة الخصوصية
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/terms"
+                    className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
+                  >
+                    الشروط والأحكام
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/service-scope"
+                    className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
+                  >
+                    نطاق الخدمات
+                  </Link>
+                </li>
+              </ul>
+            </div>
           </div>
 
-          <div>
-            <h3 className="text-sm font-bold text-primary-foreground">البرامج والأنظمة</h3>
-            <ul className="mt-4 space-y-2.5">
-              <li>
-                <Link
-                  to="/systems"
-                  className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
-                >
-                  البرامج والأنظمة
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/solutions"
-                  className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
-                >
-                  كل الحلول
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="text-sm font-bold text-primary-foreground">قانوني</h3>
-            <ul className="mt-4 space-y-2.5">
-              <li>
-                <Link
-                  to="/privacy"
-                  className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
-                >
-                  سياسة الخصوصية
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/terms"
-                  className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
-                >
-                  الشروط والأحكام
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/service-scope"
-                  className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
-                >
-                  نطاق الخدمات
-                </Link>
-              </li>
-            </ul>
+          <div className="flex flex-col gap-6 py-8">
+            <p className="text-xs leading-relaxed text-primary-foreground/45">{legalNote}</p>
+            <p className="text-xs text-primary-foreground/55">
+              جميع الحقوق محفوظة © AMA BUSINESS SOLUTIONS
+            </p>
           </div>
         </div>
+      </footer>
+    </>
+  );
+}
 
-        <div className="flex flex-col gap-6 py-8">
-          <p className="text-xs leading-relaxed text-primary-foreground/45">{legalNote}</p>
-          <p className="text-xs text-primary-foreground/55">
-            جميع الحقوق محفوظة © AMA BUSINESS SOLUTIONS
-          </p>
-        </div>
+/**
+ * شريط شعارات الثقة (المركز السعودي للأعمال، رؤية 2030، زاتكا، السجل
+ * التجاري) — يُعرض في منطقة فاتحة مستقلة أعلى الفوتر مباشرة، لا داخله. صفّه
+ * الداخلي بـ dir="ltr" صراحةً للتحكم الموضعي الثابت (رؤية 2030 أقصى اليمين
+ * دائمًا)، بصرف النظر عن اتجاه الصفحة؛ النصوص العربية داخله تحافظ على
+ * اتجاهها الصحيح عبر dir="rtl" محلي.
+ */
+function TrustBadgesBar() {
+  return (
+    <section className="border-t border-hairline bg-background py-10">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div dir="ltr" className="flex flex-col items-center gap-8 sm:flex-row sm:justify-between">
+          <div className="flex flex-wrap items-center justify-center gap-6">
+            <a
+              href="https://www.saudi.gov.sa/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="المركز السعودي للأعمال"
+              itemScope
+              itemType="https://schema.org/GovernmentOrganization"
+              className="opacity-80 transition-opacity hover:opacity-100"
+            >
+              <img
+                src="/saudi-business-center.png"
+                alt="المركز السعودي للأعمال - Saudi Business Center"
+                loading="lazy"
+                width={120}
+                height={40}
+                itemProp="logo"
+                className="h-8 w-auto object-contain sm:h-10"
+              />
+              <meta itemProp="name" content="المركز السعودي للأعمال" />
+              <meta itemProp="url" content="https://www.saudi.gov.sa/" />
+            </a>
 
-        {/* شعارات الثقة: المركز السعودي للأعمال، رؤية 2030، والسجل التجاري. */}
-        <div className="flex flex-col flex-wrap items-center justify-center gap-6 border-t border-primary-foreground/10 py-8 text-center sm:flex-row">
-          <a
-            href="https://www.saudi.gov.sa/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="المركز السعودي للأعمال"
-            itemScope
-            itemType="https://schema.org/GovernmentOrganization"
-            className="opacity-80 transition-opacity hover:opacity-100"
-          >
-            <img
-              src="/saudi-business-center.png"
-              alt="المركز السعودي للأعمال - Saudi Business Center"
-              loading="lazy"
-              width={120}
-              height={40}
-              itemProp="logo"
-              className="h-8 w-auto object-contain sm:h-10"
-            />
-            <meta itemProp="name" content="المركز السعودي للأعمال" />
-            <meta itemProp="url" content="https://www.saudi.gov.sa/" />
-          </a>
+            <a
+              href="https://zatca.gov.sa/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="هيئة الزكاة والضريبة والجمارك"
+              itemScope
+              itemType="https://schema.org/GovernmentOrganization"
+              className="opacity-80 transition-opacity hover:opacity-100"
+            >
+              <img
+                src="/zatca.png"
+                alt="هيئة الزكاة والضريبة والجمارك - ZATCA"
+                loading="lazy"
+                width={120}
+                height={40}
+                itemProp="logo"
+                className="h-8 w-auto object-contain sm:h-10"
+              />
+              <meta itemProp="name" content="هيئة الزكاة والضريبة والجمارك" />
+              <meta itemProp="url" content="https://zatca.gov.sa/" />
+            </a>
+
+            <CommercialRegisterModal />
+          </div>
 
           <a
             href="https://www.vision2030.gov.sa/"
@@ -315,46 +358,29 @@ export function Footer() {
             aria-label="رؤية المملكة العربية السعودية 2030"
             itemScope
             itemType="https://schema.org/Organization"
-            className="opacity-80 transition-opacity hover:opacity-100"
+            className="flex items-center gap-3 opacity-90 transition-opacity hover:opacity-100"
           >
             <img
               src="/vision-2030-logo.svg"
               alt="رؤية المملكة العربية السعودية 2030 - Vision 2030"
               loading="lazy"
-              width={120}
-              height={40}
+              width={100}
+              height={36}
               itemProp="logo"
-              className="h-8 w-auto object-contain sm:h-10"
+              className="h-8 w-auto object-contain sm:h-9"
             />
+            <span
+              dir="rtl"
+              itemProp="description"
+              className="max-w-[220px] text-right text-xs leading-snug text-muted-foreground"
+            >
+              رؤية المملكة 2030 - شريك في تحقيق التنمية المستدامة
+            </span>
             <meta itemProp="name" content="رؤية السعودية 2030" />
             <meta itemProp="url" content="https://www.vision2030.gov.sa/" />
           </a>
-
-          <a
-            href="https://zatca.gov.sa/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="هيئة الزكاة والضريبة والجمارك"
-            itemScope
-            itemType="https://schema.org/GovernmentOrganization"
-            className="opacity-80 transition-opacity hover:opacity-100"
-          >
-            <img
-              src="/zatca.png"
-              alt="هيئة الزكاة والضريبة والجمارك - ZATCA"
-              loading="lazy"
-              width={120}
-              height={40}
-              itemProp="logo"
-              className="h-8 w-auto object-contain sm:h-10"
-            />
-            <meta itemProp="name" content="هيئة الزكاة والضريبة والجمارك" />
-            <meta itemProp="url" content="https://zatca.gov.sa/" />
-          </a>
-
-          <CommercialRegisterModal />
         </div>
       </div>
-    </footer>
+    </section>
   );
 }
