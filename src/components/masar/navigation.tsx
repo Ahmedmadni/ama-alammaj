@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "motion/react";
-import { Mail, Phone } from "lucide-react";
 import { navAnchors } from "@/data/site";
 import { supabase } from "@/integrations/supabase/client";
-import { useSiteSettings } from "@/lib/site-settings";
 import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/ui/language-switcher";
 import { cn } from "@/lib/utils";
@@ -50,7 +48,6 @@ export function Navigation() {
   const [progress, setProgress] = useState(0);
   const [open, setOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
-  const settings = useSiteSettings();
   const { language, t } = useLanguage();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
@@ -153,34 +150,6 @@ export function Navigation() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <div
-              className={cn(
-                "hidden items-center gap-3 border-e pe-3 text-xs lg:flex",
-                solidHeader
-                  ? "border-hairline text-muted-foreground"
-                  : "border-primary-foreground/25 text-primary-foreground/85",
-              )}
-            >
-              <a
-                href={`mailto:${settings.email}`}
-                dir="ltr"
-                aria-label={t("email")}
-                className="inline-flex items-center gap-1 transition-opacity hover:opacity-75"
-              >
-                <Mail className="h-3.5 w-3.5" aria-hidden />
-                <span className="hidden xl:inline">{settings.email}</span>
-              </a>
-              <a
-                href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`}
-                dir="ltr"
-                aria-label={t("phone")}
-                className="inline-flex items-center gap-1 transition-opacity hover:opacity-75"
-              >
-                <Phone className="h-3.5 w-3.5" aria-hidden />
-                <span className="hidden xl:inline">{settings.phone}</span>
-              </a>
-            </div>
-
             <LanguageSwitcher tone={solidHeader ? "dark" : "light"} />
 
             {isAdmin && (
@@ -273,24 +242,6 @@ export function Navigation() {
                   {navLabel(l)}
                 </Link>
               ))}
-              <div className="mt-1 flex items-center gap-4 border-t border-hairline px-3 pt-3 text-sm text-muted-foreground">
-                <a
-                  href={`mailto:${settings.email}`}
-                  dir="ltr"
-                  className="inline-flex items-center gap-1.5"
-                >
-                  <Mail className="h-4 w-4" aria-hidden />
-                  {settings.email}
-                </a>
-                <a
-                  href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`}
-                  dir="ltr"
-                  className="inline-flex items-center gap-1.5"
-                >
-                  <Phone className="h-4 w-4" aria-hidden />
-                  {settings.phone}
-                </a>
-              </div>
               {isAdmin && (
                 <Link
                   to="/admin"
