@@ -197,6 +197,9 @@ export type Database = {
       }
       service_requests: {
         Row: {
+          assigned_at: string | null
+          assigned_by: string | null
+          assigned_to: string | null
           budget: string | null
           company: string | null
           created_at: string
@@ -209,17 +212,25 @@ export type Database = {
           name: string
           notes: string | null
           phone: string
+          referred_at: string | null
+          referrer_user_id: string | null
           rejection_reason: string | null
           reviewed_at: string | null
           reviewed_by: string | null
           service: string
+          service_value: number | null
           situation: string | null
           source: string
           stage: string | null
           status: string
           updated_at: string
+          value_confirmed_at: string | null
+          value_confirmed_by: string | null
         }
         Insert: {
+          assigned_at?: string | null
+          assigned_by?: string | null
+          assigned_to?: string | null
           budget?: string | null
           company?: string | null
           created_at?: string
@@ -232,17 +243,25 @@ export type Database = {
           name: string
           notes?: string | null
           phone: string
+          referred_at?: string | null
+          referrer_user_id?: string | null
           rejection_reason?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           service: string
+          service_value?: number | null
           situation?: string | null
           source?: string
           stage?: string | null
           status?: string
           updated_at?: string
+          value_confirmed_at?: string | null
+          value_confirmed_by?: string | null
         }
         Update: {
+          assigned_at?: string | null
+          assigned_by?: string | null
+          assigned_to?: string | null
           budget?: string | null
           company?: string | null
           created_at?: string
@@ -255,15 +274,20 @@ export type Database = {
           name?: string
           notes?: string | null
           phone?: string
+          referred_at?: string | null
+          referrer_user_id?: string | null
           rejection_reason?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           service?: string
+          service_value?: number | null
           situation?: string | null
           source?: string
           stage?: string | null
           status?: string
           updated_at?: string
+          value_confirmed_at?: string | null
+          value_confirmed_by?: string | null
         }
         Relationships: []
       }
@@ -324,6 +348,30 @@ export type Database = {
           sort_order?: number
           title?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      staff_profiles: {
+        Row: {
+          created_at: string
+          referral_code: string | null
+          referral_enabled: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          referral_code?: string | null
+          referral_enabled?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          referral_code?: string | null
+          referral_enabled?: boolean
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -396,6 +444,14 @@ export type Database = {
         Args: { _id: string }
         Returns: undefined
       }
+      admin_assign_request: {
+        Args: { _assignee: string; _id: string }
+        Returns: undefined
+      }
+      admin_confirm_service_value: {
+        Args: { _id: string; _value: number }
+        Returns: undefined
+      }
       admin_delete_service_request: {
         Args: { _id: string; _reason?: string }
         Returns: undefined
@@ -415,6 +471,15 @@ export type Database = {
         Args: { _id: string; _reason: string }
         Returns: undefined
       }
+      admin_set_referral_enabled: {
+        Args: { _enabled: boolean; _user_id: string }
+        Returns: string
+      }
+      attach_referral_to_draft: {
+        Args: { _code: string; _token: string }
+        Returns: boolean
+      }
+      generate_referral_code: { Args: never; Returns: string }
       has_permission: {
         Args: { _key: string; _user_id: string }
         Returns: boolean
@@ -433,6 +498,7 @@ export type Database = {
           permission_key: string
         }[]
       }
+      referral_code_is_active: { Args: { _code: string }; Returns: boolean }
       save_lead_draft: {
         Args: {
           _company: string
