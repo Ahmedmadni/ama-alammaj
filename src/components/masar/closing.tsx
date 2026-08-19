@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import ctaImage from "@/assets/cta-professional.jpg";
 import { stats, legalNote } from "@/data/site";
 import { useSiteSettings, type SiteSettingsKey } from "@/lib/site-settings";
+import { CommercialRegisterModal } from "@/components/ui/commercial-register-modal";
 import { Logo } from "./navigation";
 
 const footerSocials: { key: SiteSettingsKey; label: string }[] = [
@@ -281,6 +282,77 @@ export function Footer() {
           <p className="text-xs text-primary-foreground/55">
             جميع الحقوق محفوظة © AMA BUSINESS SOLUTIONS
           </p>
+        </div>
+
+        {/* شعارات الثقة: المركز السعودي للأعمال، رؤية 2030، والسجل التجاري. */}
+        <div className="flex flex-col flex-wrap items-center justify-center gap-6 border-t border-primary-foreground/10 py-8 text-center sm:flex-row">
+          <a
+            href="https://www.saudi.gov.sa/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="المركز السعودي للأعمال"
+            itemScope
+            itemType="https://schema.org/GovernmentOrganization"
+            className="opacity-80 transition-opacity hover:opacity-100"
+          >
+            <img
+              src="/saudi-business-center.png"
+              alt="المركز السعودي للأعمال - Saudi Business Center"
+              loading="lazy"
+              width={120}
+              height={40}
+              itemProp="logo"
+              className="h-8 w-auto object-contain sm:h-10"
+            />
+            <meta itemProp="name" content="المركز السعودي للأعمال" />
+            <meta itemProp="url" content="https://www.saudi.gov.sa/" />
+          </a>
+
+          <a
+            href="https://www.vision2030.gov.sa/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="رؤية المملكة العربية السعودية 2030"
+            itemScope
+            itemType="https://schema.org/Organization"
+            className="opacity-80 transition-opacity hover:opacity-100"
+          >
+            <img
+              src="/vision-2030-logo.svg"
+              alt="رؤية المملكة العربية السعودية 2030 - Vision 2030"
+              loading="lazy"
+              width={120}
+              height={40}
+              itemProp="logo"
+              className="h-8 w-auto object-contain sm:h-10"
+            />
+            <meta itemProp="name" content="رؤية السعودية 2030" />
+            <meta itemProp="url" content="https://www.vision2030.gov.sa/" />
+          </a>
+
+          <a
+            href="https://zatca.gov.sa/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="هيئة الزكاة والضريبة والجمارك"
+            itemScope
+            itemType="https://schema.org/GovernmentOrganization"
+            className="opacity-80 transition-opacity hover:opacity-100"
+          >
+            <img
+              src="/zatca.png"
+              alt="هيئة الزكاة والضريبة والجمارك - ZATCA"
+              loading="lazy"
+              width={120}
+              height={40}
+              itemProp="logo"
+              className="h-8 w-auto object-contain sm:h-10"
+            />
+            <meta itemProp="name" content="هيئة الزكاة والضريبة والجمارك" />
+            <meta itemProp="url" content="https://zatca.gov.sa/" />
+          </a>
+
+          <CommercialRegisterModal />
         </div>
       </div>
     </footer>
