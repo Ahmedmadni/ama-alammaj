@@ -96,6 +96,7 @@ export type Database = {
           request_id: string | null
           reverses_id: string | null
           rule_key: string | null
+          superseded: boolean
           user_id: string
         }
         Insert: {
@@ -107,6 +108,7 @@ export type Database = {
           request_id?: string | null
           reverses_id?: string | null
           rule_key?: string | null
+          superseded?: boolean
           user_id: string
         }
         Update: {
@@ -118,6 +120,7 @@ export type Database = {
           request_id?: string | null
           reverses_id?: string | null
           rule_key?: string | null
+          superseded?: boolean
           user_id?: string
         }
         Relationships: [
