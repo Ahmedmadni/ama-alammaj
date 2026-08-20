@@ -86,6 +86,94 @@ export type Database = {
         }
         Relationships: []
       }
+      points_ledger: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          points: number
+          reason: string
+          request_id: string | null
+          reverses_id: string | null
+          rule_key: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          points: number
+          reason: string
+          request_id?: string | null
+          reverses_id?: string | null
+          rule_key?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          points?: number
+          reason?: string
+          request_id?: string | null
+          reverses_id?: string | null
+          rule_key?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "points_ledger_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "service_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "points_ledger_reverses_id_fkey"
+            columns: ["reverses_id"]
+            isOneToOne: false
+            referencedRelation: "points_ledger"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "points_ledger_rule_key_fkey"
+            columns: ["rule_key"]
+            isOneToOne: false
+            referencedRelation: "points_rules"
+            referencedColumns: ["key"]
+          },
+        ]
+      }
+      points_rules: {
+        Row: {
+          description: string | null
+          is_active: boolean
+          key: string
+          label: string
+          points_value: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          description?: string | null
+          is_active?: boolean
+          key: string
+          label: string
+          points_value?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          description?: string | null
+          is_active?: boolean
+          key?: string
+          label?: string
+          points_value?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       projects: {
         Row: {
           category: string
@@ -448,6 +536,10 @@ export type Database = {
         Args: { _assignee: string; _id: string }
         Returns: undefined
       }
+      admin_award_referral_points: {
+        Args: { _request_id: string }
+        Returns: number
+      }
       admin_confirm_service_value: {
         Args: { _id: string; _value: number }
         Returns: undefined
@@ -469,6 +561,10 @@ export type Database = {
       }
       admin_reject_service_request: {
         Args: { _id: string; _reason: string }
+        Returns: undefined
+      }
+      admin_reverse_points: {
+        Args: { _entry_id: string; _reason: string }
         Returns: undefined
       }
       admin_set_referral_enabled: {
@@ -498,6 +594,7 @@ export type Database = {
           permission_key: string
         }[]
       }
+      points_balance: { Args: { _user_id: string }; Returns: number }
       referral_code_is_active: { Args: { _code: string }; Returns: boolean }
       save_lead_draft: {
         Args: {
