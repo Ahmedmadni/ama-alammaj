@@ -556,6 +556,9 @@ export type Database = {
           email: string
           is_admin: boolean
           last_sign_in_at: string
+          referral_code: string
+          referral_enabled: boolean
+          roles: string[]
           user_id: string
         }[]
       }
