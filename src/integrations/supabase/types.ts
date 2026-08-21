@@ -442,6 +442,33 @@ export type Database = {
         }
         Relationships: []
       }
+      site_settings: {
+        Row: {
+          id: string
+          key: string
+          label: string
+          updated_at: string
+          updated_by: string | null
+          value: string
+        }
+        Insert: {
+          id?: string
+          key: string
+          label?: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: string
+        }
+        Update: {
+          id?: string
+          key?: string
+          label?: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: string
+        }
+        Relationships: []
+      }
       staff_profiles: {
         Row: {
           created_at: string
@@ -468,9 +495,11 @@ export type Database = {
       }
       testimonials: {
         Row: {
+          avatar_url: string | null
           client_name: string
           client_role: string
           created_at: string
+          gender: string | null
           id: string
           is_active: boolean
           is_temporary: boolean
@@ -480,9 +509,11 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          avatar_url?: string | null
           client_name: string
           client_role?: string
           created_at?: string
+          gender?: string | null
           id?: string
           is_active?: boolean
           is_temporary?: boolean
@@ -492,9 +523,11 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          avatar_url?: string | null
           client_name?: string
           client_role?: string
           created_at?: string
+          gender?: string | null
           id?: string
           is_active?: boolean
           is_temporary?: boolean
@@ -582,6 +615,14 @@ export type Database = {
         Returns: boolean
       }
       generate_referral_code: { Args: never; Returns: string }
+      get_site_settings: {
+        Args: never
+        Returns: {
+          key: string
+          label: string
+          value: string
+        }[]
+      }
       has_permission: {
         Args: { _key: string; _user_id: string }
         Returns: boolean
@@ -632,6 +673,10 @@ export type Database = {
           _token: string
         }
         Returns: string
+      }
+      update_site_setting: {
+        Args: { _key: string; _value: string }
+        Returns: undefined
       }
     }
     Enums: {

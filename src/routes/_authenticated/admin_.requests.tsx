@@ -191,7 +191,7 @@ function RequestsPage() {
   async function assignRequest(id: string, assignee: string) {
     const { error } = await supabase.rpc("admin_assign_request", {
       _id: id,
-      _assignee: assignee || null,
+      _assignee: assignee as unknown as string,
     });
     if (error) {
       toast.error("تعذّر الإسناد: " + error.message);
