@@ -468,9 +468,11 @@ export type Database = {
       }
       testimonials: {
         Row: {
+          avatar_url: string | null
           client_name: string
           client_role: string
           created_at: string
+          gender: string | null
           id: string
           is_active: boolean
           is_temporary: boolean
@@ -480,9 +482,11 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          avatar_url?: string | null
           client_name: string
           client_role?: string
           created_at?: string
+          gender?: string | null
           id?: string
           is_active?: boolean
           is_temporary?: boolean
@@ -492,9 +496,11 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          avatar_url?: string | null
           client_name?: string
           client_role?: string
           created_at?: string
+          gender?: string | null
           id?: string
           is_active?: boolean
           is_temporary?: boolean
