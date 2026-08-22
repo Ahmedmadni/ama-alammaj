@@ -8,6 +8,7 @@ import { Testimonials } from "@/components/masar/testimonials";
 import { SmartJourney } from "@/components/masar/smart-journey";
 import { ProjectCard } from "@/components/masar/portfolio";
 import { SectionHeader, Reveal } from "@/components/masar/section";
+import { SectionDivider } from "@/components/ui/vectors";
 import { solutions, whyUs, SITE_URL } from "@/data/site";
 import { sortProjects, type Project } from "@/data/projects";
 import { listPublicProjects } from "@/lib/projects.functions";
@@ -112,6 +113,7 @@ function Index() {
         <HomeServices services={homeServices} />
         <SmartJourney services={services} />
         <IntegratedApproach />
+        <SectionDivider />
         <WhyUsGrid items={homeWhyUs} />
         <Testimonials items={testimonials} />
 
