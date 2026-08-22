@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/ui/language-switcher";
 import { cn } from "@/lib/utils";
+import lockupHorizontal from "@/assets/brand/ama-lockup-horizontal.png.asset.json";
+import wordmarkWhite from "@/assets/brand/ama-wordmark-white.svg.asset.json";
 
 /** شعار AMA الرسمي: النسخة الملوّنة على الخلفيات الفاتحة، والنسخة البيضاء
  *  على الخلفيات الداكنة. */
