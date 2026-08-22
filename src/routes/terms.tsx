@@ -5,7 +5,7 @@ import { SITE_URL } from "@/data/site";
 
 const title = "الشروط والأحكام | AMA BUSINESS SOLUTIONS";
 const description =
-  "الشروط والأحكام الخاصة باستخدام موقع وخدمات شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA).";
+  "الشروط والأحكام الخاصة باستخدام موقع وخدمات AMA BUSINESS SOLUTIONS.";
 const canonical = `${SITE_URL}/terms`;
 
 export const Route = createFileRoute("/terms")({
@@ -43,7 +43,7 @@ const sections = [
   },
   {
     title: "٥. الملكية الفكرية",
-    body: "جميع المحتويات المعروضة على هذا الموقع، بما في ذلك الشعار والنصوص والتصاميم، مملوكة لشركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA) ما لم يُذكر خلاف ذلك.",
+    body: "جميع المحتويات المعروضة على هذا الموقع، بما في ذلك الشعار والنصوص والتصاميم، مملوكة لAMA BUSINESS SOLUTIONS ما لم يُذكر خلاف ذلك.",
   },
   {
     title: "٦. القانون الواجب التطبيق",
@@ -69,7 +69,7 @@ function TermsPage() {
               الشروط والأحكام
             </h1>
             <p className="mt-5 text-base leading-relaxed text-muted-foreground">
-              تنظّم هذه الشروط استخدامك لموقع شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA)
+              تنظّم هذه الشروط استخدامك لموقع AMA BUSINESS SOLUTIONS
               وتعاملك مع طلبات الخدمة المقدَّمة من خلاله.
             </p>
             <p className="mt-3 text-sm text-muted-foreground/70">

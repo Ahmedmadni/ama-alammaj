@@ -5,7 +5,7 @@ import { SITE_URL } from "@/data/site";
 
 const title = "سياسة الخصوصية | AMA BUSINESS SOLUTIONS";
 const description =
-  "سياسة الخصوصية الخاصة بشركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA) وكيفية جمع بياناتك واستخدامها وحمايتها.";
+  "سياسة الخصوصية الخاصة بAMA BUSINESS SOLUTIONS وكيفية جمع بياناتك واستخدامها وحمايتها.";
 const canonical = `${SITE_URL}/privacy`;
 
 export const Route = createFileRoute("/privacy")({
@@ -65,7 +65,7 @@ function PrivacyPage() {
               سياسة الخصوصية
             </h1>
             <p className="mt-5 text-base leading-relaxed text-muted-foreground">
-              توضّح هذه السياسة كيف تجمع شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA) بياناتك
+              توضّح هذه السياسة كيف تجمع AMA BUSINESS SOLUTIONS بياناتك
               وتستخدمها وتحميها عند تعاملك مع موقعنا وخدماتنا.
             </p>
             <p className="mt-3 text-sm text-muted-foreground/70">

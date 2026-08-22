@@ -341,7 +341,7 @@ export const systems = [
  */
 export const contact = {
   whatsapp: "966500000000", // TODO: رقم واتساب حقيقي
-  email: "info@alammaj.com.sa",
+  email: "info@amaalammaj.com",
   phoneDisplay: "+966 50 000 0000", // TODO: رقم هاتف حقيقي
 };
 
