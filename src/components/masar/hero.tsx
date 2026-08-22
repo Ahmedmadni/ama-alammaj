@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 import heroWide from "@/assets/hero-wide.jpg";
 import { trustStrip } from "@/data/site";
+import { HeroBackground } from "@/components/ui/vectors";
 
 const chips = ["فكرة", "هوية", "موقع", "نظام", "تسويق", "نمو"];
 
@@ -17,6 +18,8 @@ export function Hero() {
         transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
         className="img-editorial absolute inset-0 -z-20 h-full w-full object-cover object-[30%_center]"
       />
+      {/* فيكتور خلفية الهيرو أسفل التدرّج مباشرة، فيخفت تحته حيث يقع النص. */}
+      <HeroBackground className="-z-[15]" />
       <div
         className="absolute inset-0 -z-10 bg-[linear-gradient(270deg,oklch(0.303_0.087_255.9/0.94)_0%,oklch(0.303_0.087_255.9/0.8)_38%,oklch(0.303_0.087_255.9/0.3)_68%,transparent_100%)]"
         aria-hidden

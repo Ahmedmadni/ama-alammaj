@@ -1,6 +1,7 @@
 import { testimonials as fallbackTestimonials, type Testimonial } from "@/data/testimonials";
 import { PersonAvatar } from "./person-avatar";
 import { SectionHeader } from "./section";
+import { TestimonialsDecorations } from "@/components/ui/vectors";
 
 /**
  * أقل عدد بطاقات في المجموعة الواحدة. الشرط الأساسي للشريط اللانهائي أن تكون
@@ -30,26 +31,10 @@ export function Testimonials({ items: source }: { items?: Testimonial[] }) {
       aria-labelledby="testimonials-title"
       className="relative isolate overflow-hidden bg-gradient-to-b from-mist to-background py-20 lg:py-28"
     >
-      {/* فيكتورات هندسية خلفية — دوائر متحدة المركز بحواف زرقاء خفيفة */}
-      <svg
-        className="pointer-events-none absolute -left-24 -top-24 -z-10 h-[28rem] w-[28rem] opacity-[0.07]"
-        viewBox="0 0 400 400"
-        fill="none"
-        aria-hidden
-      >
-        <circle cx="200" cy="200" r="180" stroke="var(--primary)" strokeWidth="2" />
-        <circle cx="200" cy="200" r="130" stroke="var(--secondary)" strokeWidth="2" />
-        <circle cx="200" cy="200" r="80" stroke="var(--primary)" strokeWidth="2" />
-      </svg>
+      {/* زخارف القسم المتّجهة: دوائر متحدة المركز + علامة اقتباس كبيرة */}
+      <TestimonialsDecorations />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
-        {/* علامة اقتباس كبيرة كعنصر زخرفي خلف العنوان */}
-        <span
-          className="pointer-events-none absolute -top-10 right-0 -z-10 select-none font-display text-[9rem] leading-none text-primary/10 sm:text-[12rem]"
-          aria-hidden
-        >
-          &rdquo;
-        </span>
         <SectionHeader
           eyebrow="آراء العملاء"
           title="ثقة نبنيها في كل مرحلة من رحلة النمو"

@@ -5,6 +5,7 @@ import ctaImage from "@/assets/cta-professional.jpg";
 import { stats, legalNote } from "@/data/site";
 import { useSiteSettings, type SiteSettingsKey } from "@/lib/site-settings";
 import { CommercialRegisterModal } from "@/components/ui/commercial-register-modal";
+import { CallToActionBackground } from "@/components/ui/vectors";
 import { Logo } from "./navigation";
 
 const footerSocials: { key: SiteSettingsKey; label: string }[] = [
@@ -84,7 +85,9 @@ export function CTASection() {
   return (
     <section id="cta" className="py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="relative overflow-hidden rounded-[2.5rem] bg-navy shadow-lift">
+        <div className="relative isolate overflow-hidden rounded-[2.5rem] bg-navy shadow-lift">
+          {/* شبكة عقد مترابطة تعبّر عن تكامل الحلول خلف محتوى الدعوة للتواصل */}
+          <CallToActionBackground />
           <svg
             viewBox="0 0 1200 200"
             className="pointer-events-none absolute inset-x-0 bottom-0 h-32 w-full text-primary-foreground/5"

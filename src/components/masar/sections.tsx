@@ -7,6 +7,13 @@ import type { Service } from "@/data/services";
 import { SectionHeader, CarouselArrows, Reveal } from "./section";
 import { SmartLeadForm } from "./smart-lead-form";
 import { ServiceDetailWithForm } from "./service-detail-with-form";
+import {
+  GridBackground,
+  GeometricShapes,
+  ApproachConnectors,
+  WhyUsIcon,
+  whyUsIconOrder,
+} from "@/components/ui/vectors";
 import { cn } from "@/lib/utils";
 
 const icons: Record<string, string> = {
@@ -173,10 +180,6 @@ const whyUsItemVariants: Variants = {
   visible: { y: 0, opacity: 1, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } },
 };
 
-// أيقونة مميّزة لكل بند من "لماذا AMA" (بترتيب عناصر whyUs الستة) — تعيد
-// استخدام مجموعة الأيقونات الخطية نفسها المستخدمة في الموقع، فلا تبعية جديدة.
-const whyUsIconNames = ["trending", "layers", "users", "rocket", "monitor", "settings"];
-
 /**
  * لماذا AMA — تركيبة تحريرية غير متماثلة (نص + خط زمني مرقّم) بدل شبكة
  * بطاقات: تشرح كيف تربط AMA احتياجات المشروع المختلفة ضمن منظومة واحدة،
@@ -189,8 +192,14 @@ const whyUsIconNames = ["trending", "layers", "users", "rocket", "monitor", "set
 export function WhyUsGrid({ items = whyUs }: { items?: typeof whyUs }) {
   const [openItem, setOpenItem] = useState<string | null>(null);
   return (
-    <section id="why-us" aria-labelledby="why-us-title" className="py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+    <section
+      id="why-us"
+      aria-labelledby="why-us-title"
+      className="relative isolate overflow-hidden py-20 lg:py-28"
+    >
+      {/* شبكة نقاط خفيفة خلف المحتوى النصّي */}
+      <GridBackground variant="dots" className="opacity-60" />
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
         <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
           <Reveal>
             <div className="lg:sticky lg:top-28">
@@ -258,7 +267,7 @@ export function WhyUsGrid({ items = whyUs }: { items?: typeof whyUs }) {
                       )}
                       aria-hidden
                     >
-                      <Icon name={whyUsIconNames[i % whyUsIconNames.length] ?? "layers"} />
+                      <WhyUsIcon name={whyUsIconOrder[i % whyUsIconOrder.length] ?? "layers"} />
                       {/* رقم التسلسل كشارة صغيرة أعلى الأيقونة */}
                       <span className="font-display absolute -top-1.5 -left-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-navy px-1 text-[9px] font-bold tabular-nums text-primary-foreground">
                         {String(i + 1).padStart(2, "0")}
@@ -498,15 +507,7 @@ export function IntegratedApproach() {
   return (
     <section className="relative isolate overflow-hidden border-y border-hairline bg-gradient-to-b from-[#0b0b1f] via-navy to-[#0b0b1f] py-20 text-primary-foreground lg:py-28">
       {/* فيكتور خلفية هندسي خفيف */}
-      <svg
-        className="pointer-events-none absolute -right-32 top-10 -z-10 h-[32rem] w-[32rem] opacity-[0.06]"
-        viewBox="0 0 400 400"
-        fill="none"
-        aria-hidden
-      >
-        <circle cx="200" cy="200" r="180" stroke="var(--secondary)" strokeWidth="2" />
-        <circle cx="200" cy="200" r="120" stroke="var(--primary-foreground)" strokeWidth="2" />
-      </svg>
+      <GeometricShapes tone="dark" className="-right-32 top-10 h-[32rem] w-[32rem]" />
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SectionHeader
@@ -518,11 +519,8 @@ export function IntegratedApproach() {
         />
 
         <div className="relative mt-12">
-          {/* خط زمني أفقي يربط نقاط المراحل على سطح المكتب */}
-          <span
-            className="absolute inset-x-0 top-6 hidden h-px bg-gradient-to-l from-transparent via-primary-foreground/25 to-transparent lg:block"
-            aria-hidden
-          />
+          {/* خط زمني أفقي متحرّك يربط نقاط المراحل على سطح المكتب */}
+          <ApproachConnectors nodes={approachSteps.length} className="hidden lg:block" />
           <motion.div
             initial="hidden"
             whileInView="visible"
