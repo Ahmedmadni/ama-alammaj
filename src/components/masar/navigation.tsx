@@ -7,39 +7,18 @@ import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/ui/language-switcher";
 import { cn } from "@/lib/utils";
 
+/** شعار AMA الرسمي: النسخة الملوّنة على الخلفيات الفاتحة، والنسخة البيضاء
+ *  على الخلفيات الداكنة. */
 export function Logo({ tone = "light" }: { tone?: "light" | "dark" }) {
+  const src = tone === "dark" ? lockupHorizontal.url : wordmarkWhite.url;
   return (
-    <span className="flex items-center gap-2">
-      <span
-        className={cn(
-          "grid h-9 w-12 shrink-0 place-items-center rounded-xl text-base font-black",
-          tone === "dark"
-            ? "bg-primary-foreground text-primary"
-            : "bg-primary text-primary-foreground",
-        )}
-        aria-hidden
-      >
-        AMA
-      </span>
-      <span className="leading-tight">
-        <span
-          className={cn(
-            "block text-lg font-extrabold tracking-tight",
-            tone === "dark" ? "text-navy" : "text-primary-foreground",
-          )}
-        >
-          AMA BUSINESS SOLUTIONS
-        </span>
-        <span
-          className={cn(
-            "block text-[10px]",
-            tone === "dark" ? "text-muted-foreground" : "text-primary-foreground/70",
-          )}
-        >
-          شركة محمد عبدالرحمن العماج لحلول الأعمال
-        </span>
-      </span>
-    </span>
+    <img
+      src={src}
+      alt="AMA BUSINESS SOLUTIONS"
+      className={cn("w-auto shrink-0 object-contain", tone === "dark" ? "h-10" : "h-7")}
+      loading="eager"
+      decoding="async"
+    />
   );
 }
 
