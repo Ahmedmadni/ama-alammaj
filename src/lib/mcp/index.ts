@@ -14,7 +14,7 @@ export default defineMcp({
   title: "AMA",
   version: "0.1.0",
   instructions:
-    "Tools for the AMA (شركة العماج) business-solutions site. Read and update service requests (leads), browse portfolio projects, and list or draft blog articles. All tools act as the signed-in AMA user.",
+    "Tools for the AMA BUSINESS SOLUTIONS business-solutions site. Read and update service requests (leads), browse portfolio projects, and list or draft blog articles. All tools act as the signed-in AMA user.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",
