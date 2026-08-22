@@ -5,7 +5,7 @@ import { SITE_URL } from "@/data/site";
 
 const title = "نطاق الخدمات | AMA BUSINESS SOLUTIONS";
 const description =
-  "نطاق الخدمات المتكاملة التي تقدّمها شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA): الاستشارات الإدارية، الحلول الرقمية، التسويق، ودعم الأعمال والتشغيل.";
+  "نطاق الخدمات المتكاملة التي تقدّمها AMA BUSINESS SOLUTIONS: الاستشارات الإدارية، الحلول الرقمية، التسويق، ودعم الأعمال والتشغيل.";
 const canonical = `${SITE_URL}/service-scope`;
 
 export const Route = createFileRoute("/service-scope")({
@@ -61,8 +61,8 @@ function ServiceScopePage() {
               نطاق الخدمات
             </h1>
             <p className="mt-5 text-base leading-relaxed text-muted-foreground">
-              تقدّم شركة العماج محمد عبدالرحمن للخدمات المتكاملة (AMA) حلول أعمال متكاملة تجمع بين
-              الاستشارة والتنفيذ ضمن أربعة مجالات رئيسية.
+              تقدّم AMA BUSINESS SOLUTIONS حلول أعمال متكاملة تجمع بين الاستشارة والتنفيذ ضمن أربعة
+              مجالات رئيسية.
             </p>
             <p className="mt-3 text-sm text-muted-foreground/70">
               الخدمات ذات الطابع الإداري والمالي تُقدَّم كدعم تنظيمي وتشغيلي، ولا تُمثّل ممارسة

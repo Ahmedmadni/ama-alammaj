@@ -21,23 +21,13 @@ export function Logo({ tone = "light" }: { tone?: "light" | "dark" }) {
       >
         AMA
       </span>
-      <span className="leading-tight">
-        <span
-          className={cn(
-            "block text-lg font-extrabold tracking-tight",
-            tone === "dark" ? "text-navy" : "text-primary-foreground",
-          )}
-        >
-          AMA BUSINESS SOLUTIONS
-        </span>
-        <span
-          className={cn(
-            "block text-[10px]",
-            tone === "dark" ? "text-muted-foreground" : "text-primary-foreground/70",
-          )}
-        >
-          شركة محمد عبدالرحمن العماج لحلول الأعمال
-        </span>
+      <span
+        className={cn(
+          "block text-lg font-extrabold tracking-tight",
+          tone === "dark" ? "text-navy" : "text-primary-foreground",
+        )}
+      >
+        AMA BUSINESS SOLUTIONS
       </span>
     </span>
   );
