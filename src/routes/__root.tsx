@@ -101,6 +101,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
+    scripts: [
+      // أداة الترجمة الخارجية Elfsight — تُحمَّل مرة واحدة على مستوى الموقع
+      // وتُركِّب نفسها في أي عنصر يحمل الـ class المطابق (انظر
+      // ElfsightTranslator في navigation.tsx).
+      { src: "https://elfsightcdn.com/platform.js", async: true },
+    ],
   }),
   shellComponent: RootShell,
   component: RootComponent,

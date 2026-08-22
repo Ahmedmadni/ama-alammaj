@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { navAnchors } from "@/data/site";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/lib/i18n";
-import { LanguageSwitcher } from "@/components/ui/language-switcher";
+import { ElfsightTranslator } from "@/components/ui/elfsight-translator";
 import { cn } from "@/lib/utils";
 import lockupHorizontal from "@/assets/brand/ama-lockup-horizontal.png.asset.json";
 import wordmarkWhite from "@/assets/brand/ama-wordmark-white.svg.asset.json";
@@ -131,7 +131,7 @@ export function Navigation() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <LanguageSwitcher tone={solidHeader ? "dark" : "light"} />
+            <ElfsightTranslator />
 
             {isAdmin && (
               <Link
