@@ -45,7 +45,7 @@ export function CommercialRegisterModal() {
         <DialogHeader>
           <DialogTitle>السجل التجاري</DialogTitle>
           <DialogDescription>
-            شهادة السجل التجاري الرسمية لشركة AMA BUSINESS SOLUTIONS — وزارة التجارة.
+            شهادة السجل التجاري الرسمية لـ AMA BUSINESS SOLUTIONS — وزارة التجارة.
           </DialogDescription>
         </DialogHeader>
 
