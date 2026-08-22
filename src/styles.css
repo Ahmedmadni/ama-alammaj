@@ -7,6 +7,24 @@
  * Blue-first Saudi identity, strong and saturated. Light only (no dark mode).
  */
 
+/*
+ * <html dir="rtl"> ثابت في __root.tsx بصرف النظر عن لغة الودجت الخارجية —
+ * أداة الترجمة (Elfsight، المبنية على محرك ترجمة جوجل) لا تُعدّل هذا
+ * الخاصية، فيبقى النص الإنجليزي المُترجَم يُعرض من اليمين لليسار افتراضيًا.
+ * محرك جوجل يضيف class="translated-ltr"/"translated-rtl" على <html> حسب
+ * اتجاه اللغة الهدف؛ نعتمد عليه هنا لعكس الاتجاه فعليًا عبر CSS (يتجاوز
+ * سمة dir الافتراضية). لم يُتحقّق من هذا بصريًا في بيئة بلا متصفح — إن لم
+ * يعمل، افحص عنصر <html> بعد الترجمة لمعرفة الـ class/attribute الفعلي
+ * الذي تضيفه الأداة وحدّث المحدِّدات أدناه بناءً عليه.
+ */
+html.translated-ltr {
+  direction: ltr;
+}
+
+html.translated-rtl {
+  direction: rtl;
+}
+
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
