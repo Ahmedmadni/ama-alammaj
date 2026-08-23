@@ -13,8 +13,31 @@ import {
   ApproachConnectors,
   WhyUsIcon,
   whyUsIconOrder,
+  type WhyUsIconName,
 } from "@/components/ui/vectors";
 import { cn } from "@/lib/utils";
+
+// أسماء أيقونات مكتبة WhyUsIcons المتّجهة. أي خدمة يحمل حقل icon فيها أحد
+// هذه الأسماء يُرسَم من المكتبة الأحدث؛ وإلا يعود للأيقونات القديمة أدناه
+// (فتبقى الخدمات الأصلية بأيقوناتها كما هي).
+const WHY_US_ICON_NAMES = [
+  "strategy",
+  "layers",
+  "team",
+  "rocket",
+  "screen",
+  "gear",
+  "grid",
+  "star",
+  "network",
+] as const satisfies readonly WhyUsIconName[];
+
+function ServiceGlyph({ name }: { name: string }) {
+  if ((WHY_US_ICON_NAMES as readonly string[]).includes(name)) {
+    return <WhyUsIcon name={name as WhyUsIconName} />;
+  }
+  return <Icon name={name} />;
+}
 
 const icons: Record<string, string> = {
   rocket: "M5 19l3-1 8-8a3 3 0 10-4-4l-8 8-1 3 2 2z",
@@ -50,7 +73,7 @@ export function SolutionCard({ s, index = 0 }: { s: (typeof solutions)[number]; 
           className="group flex h-full flex-col rounded-3xl border border-hairline bg-background p-6 shadow-soft transition-shadow hover:shadow-lift"
         >
           <span className="grid h-11 w-11 place-items-center rounded-2xl bg-sky text-primary">
-            <Icon name={s.icon} />
+            <ServiceGlyph name={s.icon} />
           </span>
           <h3 className="mt-4 text-lg font-bold text-navy">{s.title}</h3>
           <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>

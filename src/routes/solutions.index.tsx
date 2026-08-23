@@ -8,7 +8,7 @@ import type { Service } from "@/data/services";
 
 const title = "الحلول | AMA BUSINESS SOLUTIONS — حلول أعمال ونمو متكاملة";
 const description =
-  "حلول AMA BUSINESS SOLUTIONS: الشركات الناشئة، الحلول الرقمية، التسويق والنمو، التنظيم والتشغيل، البرامج والأنظمة، والكفاءات والفرق.";
+  "خدمات AMA BUSINESS SOLUTIONS الرئيسية: الدعم الإداري والتشغيلي، التسويق وأبحاث السوق، والذكاء الاصطناعي والحلول الرقمية.";
 const canonical = `${SITE_URL}/solutions`;
 
 export const Route = createFileRoute("/solutions/")({
@@ -74,8 +74,21 @@ export const Route = createFileRoute("/solutions/")({
   ),
 });
 
+/** يجمّع الخدمات حسب الفئة مع الحفاظ على ترتيب ظهور كل فئة أول مرة. */
+function groupByCategory(services: Service[]): [string, Service[]][] {
+  const groups = new Map<string, Service[]>();
+  for (const s of services) {
+    const key = s.category || "خدمات أخرى";
+    const bucket = groups.get(key);
+    if (bucket) bucket.push(s);
+    else groups.set(key, [s]);
+  }
+  return [...groups.entries()];
+}
+
 function SolutionsPage() {
   const services = Route.useLoaderData() as Service[];
+  const grouped = groupByCategory(services);
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
@@ -95,13 +108,20 @@ function SolutionsPage() {
         </section>
 
         <section className="py-14 lg:py-20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <h2 className="mb-6 text-2xl font-semibold text-navy sm:text-3xl">قائمة الحلول</h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {services.map((s, i) => (
-                <SolutionCard key={s.id} s={s} index={i} />
-              ))}
-            </div>
+          <div className="mx-auto max-w-7xl space-y-14 px-4 sm:px-6">
+            {grouped.map(([category, items]) => (
+              <div key={category}>
+                <div className="mb-6 flex items-center gap-3">
+                  <span className="h-px w-6 bg-primary" aria-hidden />
+                  <h2 className="text-2xl font-semibold text-navy sm:text-3xl">{category}</h2>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {items.map((s, i) => (
+                    <SolutionCard key={s.id} s={s} index={i} />
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         </section>
 
