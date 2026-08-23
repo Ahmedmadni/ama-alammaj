@@ -55,11 +55,23 @@ export function Hero() {
             transition={{ duration: 0.75, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
             className="font-display text-shadow-hero text-4xl font-semibold leading-[1.2] tracking-tight text-primary-foreground sm:text-5xl lg:text-[3rem]"
           >
-            كل ما يحتاجه مشروعك
-            <br />
-            <span className="text-sky">للانطلاق والنمو…</span>
-            <br />
-            في مكان واحد
+            {isEn ? (
+              <>
+                Everything your business needs
+                <br />
+                <span className="text-sky">to launch and grow…</span>
+                <br />
+                in one place
+              </>
+            ) : (
+              <>
+                كل ما يحتاجه مشروعك
+                <br />
+                <span className="text-sky">للانطلاق والنمو…</span>
+                <br />
+                في مكان واحد
+              </>
+            )}
           </motion.h1>
 
           <motion.p
