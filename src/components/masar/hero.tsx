@@ -1,27 +1,45 @@
 import { motion } from "motion/react";
 import heroWide from "@/assets/hero-wide.jpg";
+import heroWideEn from "@/assets/hero-wide-en.jpg";
 import { trustStrip } from "@/data/site";
 import { HeroBackground } from "@/components/ui/vectors";
+import { useLanguage } from "@/lib/i18n";
 
 const chips = ["فكرة", "هوية", "موقع", "نظام", "تسويق", "نمو"];
+const chipsEn = ["Idea", "Identity", "Website", "System", "Marketing", "Growth"];
 
 export function Hero() {
+  const { language } = useLanguage();
+  const isEn = language === "en";
+
   return (
     <section className="relative isolate min-h-[92vh] w-full overflow-hidden">
       <motion.img
-        src={heroWide}
-        alt="رجال أعمال سعوديون يعملون معًا على حاسب محمول في مكتب حديث بالرياض"
+        key={isEn ? "en" : "ar"}
+        src={isEn ? heroWideEn : heroWide}
+        alt={
+          isEn
+            ? "Saudi businessmen collaborating on a laptop in a modern Riyadh office"
+            : "رجال أعمال سعوديون يعملون معًا على حاسب محمول في مكتب حديث بالرياض"
+        }
         width={1920}
         height={1088}
         initial={{ scale: 1.08, opacity: 0.85 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
-        className="img-editorial absolute inset-0 -z-20 h-full w-full object-cover object-[30%_center]"
+        className={`img-editorial absolute inset-0 -z-20 h-full w-full object-cover ${
+          isEn ? "object-[70%_center]" : "object-[30%_center]"
+        }`}
       />
       {/* فيكتور خلفية الهيرو أسفل التدرّج مباشرة، فيخفت تحته حيث يقع النص. */}
       <HeroBackground className="-z-[15]" />
+      {/* التدرّج يبدأ من جهة النص: يمينًا في العربية ويسارًا في الإنجليزية. */}
       <div
-        className="absolute inset-0 -z-10 bg-[linear-gradient(270deg,oklch(0.303_0.087_255.9/0.94)_0%,oklch(0.303_0.087_255.9/0.8)_38%,oklch(0.303_0.087_255.9/0.3)_68%,transparent_100%)]"
+        className={
+          isEn
+            ? "absolute inset-0 -z-10 bg-[linear-gradient(90deg,oklch(0.303_0.087_255.9/0.94)_0%,oklch(0.303_0.087_255.9/0.8)_38%,oklch(0.303_0.087_255.9/0.3)_68%,transparent_100%)]"
+            : "absolute inset-0 -z-10 bg-[linear-gradient(270deg,oklch(0.303_0.087_255.9/0.94)_0%,oklch(0.303_0.087_255.9/0.8)_38%,oklch(0.303_0.087_255.9/0.3)_68%,transparent_100%)]"
+        }
         aria-hidden
       />
       <div
