@@ -1,27 +1,45 @@
 import { motion } from "motion/react";
 import heroWide from "@/assets/hero-wide.jpg";
+import heroWideEn from "@/assets/hero-wide-en.jpg";
 import { trustStrip } from "@/data/site";
 import { HeroBackground } from "@/components/ui/vectors";
+import { useLanguage } from "@/lib/i18n";
 
 const chips = ["فكرة", "هوية", "موقع", "نظام", "تسويق", "نمو"];
+const chipsEn = ["Idea", "Identity", "Website", "System", "Marketing", "Growth"];
 
 export function Hero() {
+  const { language } = useLanguage();
+  const isEn = language === "en";
+
   return (
     <section className="relative isolate min-h-[92vh] w-full overflow-hidden">
       <motion.img
-        src={heroWide}
-        alt="رجال أعمال سعوديون يعملون معًا على حاسب محمول في مكتب حديث بالرياض"
+        key={isEn ? "en" : "ar"}
+        src={isEn ? heroWideEn : heroWide}
+        alt={
+          isEn
+            ? "Saudi businessmen collaborating on a laptop in a modern Riyadh office"
+            : "رجال أعمال سعوديون يعملون معًا على حاسب محمول في مكتب حديث بالرياض"
+        }
         width={1920}
         height={1088}
         initial={{ scale: 1.08, opacity: 0.85 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
-        className="img-editorial absolute inset-0 -z-20 h-full w-full object-cover object-[30%_center]"
+        className={`img-editorial absolute inset-0 -z-20 h-full w-full object-cover ${
+          isEn ? "object-[70%_center]" : "object-[30%_center]"
+        }`}
       />
       {/* فيكتور خلفية الهيرو أسفل التدرّج مباشرة، فيخفت تحته حيث يقع النص. */}
       <HeroBackground className="-z-[15]" />
+      {/* التدرّج يبدأ من جهة النص: يمينًا في العربية ويسارًا في الإنجليزية. */}
       <div
-        className="absolute inset-0 -z-10 bg-[linear-gradient(270deg,oklch(0.303_0.087_255.9/0.94)_0%,oklch(0.303_0.087_255.9/0.8)_38%,oklch(0.303_0.087_255.9/0.3)_68%,transparent_100%)]"
+        className={
+          isEn
+            ? "absolute inset-0 -z-10 bg-[linear-gradient(90deg,oklch(0.303_0.087_255.9/0.94)_0%,oklch(0.303_0.087_255.9/0.8)_38%,oklch(0.303_0.087_255.9/0.3)_68%,transparent_100%)]"
+            : "absolute inset-0 -z-10 bg-[linear-gradient(270deg,oklch(0.303_0.087_255.9/0.94)_0%,oklch(0.303_0.087_255.9/0.8)_38%,oklch(0.303_0.087_255.9/0.3)_68%,transparent_100%)]"
+        }
         aria-hidden
       />
       <div
@@ -37,11 +55,23 @@ export function Hero() {
             transition={{ duration: 0.75, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
             className="font-display text-shadow-hero text-4xl font-semibold leading-[1.2] tracking-tight text-primary-foreground sm:text-5xl lg:text-[3rem]"
           >
-            كل ما يحتاجه مشروعك
-            <br />
-            <span className="text-sky">للانطلاق والنمو…</span>
-            <br />
-            في مكان واحد
+            {isEn ? (
+              <>
+                Everything your business needs
+                <br />
+                <span className="text-sky">to launch and grow…</span>
+                <br />
+                in one place
+              </>
+            ) : (
+              <>
+                كل ما يحتاجه مشروعك
+                <br />
+                <span className="text-sky">للانطلاق والنمو…</span>
+                <br />
+                في مكان واحد
+              </>
+            )}
           </motion.h1>
 
           <motion.p
@@ -50,9 +80,9 @@ export function Hero() {
             transition={{ duration: 0.6, delay: 0.36, ease: [0.22, 1, 0.36, 1] }}
             className="text-shadow-hero mt-6 max-w-xl text-base leading-loose text-primary-foreground/90 sm:text-lg"
           >
-            نساعد الشركات الناشئة والمنشآت الصغيرة على بناء أساس منظم، وصناعة حضور احترافي، واختيار
-            الحلول المناسبة، وتطوير أعمالها من خلال منظومة متكاملة تجمع بين التنظيم والتقنية
-            والتصميم والتسويق ودعم التشغيل.
+            {isEn
+              ? "We help startups and small businesses build an organized foundation, craft a professional presence, choose the right solutions, and grow through an integrated system combining structure, technology, design, marketing, and operational support."
+              : "نساعد الشركات الناشئة والمنشآت الصغيرة على بناء أساس منظم، وصناعة حضور احترافي، واختيار الحلول المناسبة، وتطوير أعمالها من خلال منظومة متكاملة تجمع بين التنظيم والتقنية والتصميم والتسويق ودعم التشغيل."}
           </motion.p>
 
           <motion.div
@@ -68,7 +98,7 @@ export function Hero() {
               transition={{ duration: 0.25 }}
               className="rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-primary-foreground ring-2 ring-primary-foreground/45 shadow-lift transition-colors hover:bg-secondary hover:ring-primary-foreground/60"
             >
-              ابدأ رحلة مشروعك
+              {isEn ? "Start your journey" : "ابدأ رحلة مشروعك"}
             </motion.a>
             <motion.a
               href="#solutions"
@@ -77,12 +107,12 @@ export function Hero() {
               transition={{ duration: 0.25 }}
               className="rounded-full border border-white/35 bg-white/10 px-7 py-3.5 text-sm font-semibold text-primary-foreground text-shadow-hero backdrop-blur transition-colors hover:bg-white/20"
             >
-              استكشف الحلول
+              {isEn ? "Explore solutions" : "استكشف الحلول"}
             </motion.a>
           </motion.div>
 
           <div className="mt-10 flex flex-wrap gap-2">
-            {chips.map((c, i) => (
+            {(isEn ? chipsEn : chips).map((c, i) => (
               <motion.span
                 key={c}
                 initial={{ opacity: 0, y: 10 }}

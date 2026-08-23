@@ -48,18 +48,46 @@ function readStoredLanguage(): Language {
   return stored === "en" ? "en" : "ar";
 }
 
+/**
+ * أداة الترجمة الخارجية (Elfsight/Google) لا تعدّل سمة dir، بل تضيف
+ * class="translated-ltr" أو "translated-rtl" على <html> وتغيّر lang. نقرأ
+ * هذه العلامات لنعرف اللغة المعروضة فعليًا ونقلب الاتجاه بأنفسنا.
+ */
+function detectTranslatedLanguage(): Language | null {
+  const el = document.documentElement;
+  if (el.classList.contains("translated-ltr")) return "en";
+  if (el.classList.contains("translated-rtl")) return "ar";
+  const lang = el.lang?.toLowerCase() ?? "";
+  if (lang.startsWith("ar")) return "ar";
+  if (lang) return "en";
+  return null;
+}
+
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>("ar");
 
   // القيمة المخزَّنة تُقرأ بعد mount فقط، لتطابق الشحنة الأولى من SSR
   // (عربية دائمًا) وتفادي أي تعارض hydration.
   useEffect(() => {
-    setLanguageState(readStoredLanguage());
+    setLanguageState(detectTranslatedLanguage() ?? readStoredLanguage());
+
+    const el = document.documentElement;
+    const observer = new MutationObserver(() => {
+      const detected = detectTranslatedLanguage();
+      if (detected) setLanguageState((prev) => (prev === detected ? prev : detected));
+    });
+    observer.observe(el, { attributes: true, attributeFilter: ["class", "lang"] });
+    return () => observer.disconnect();
   }, []);
 
+  // الاتجاه دائمًا تابع للغة المعروضة. لا نلمس سمة lang حين تكون أداة
+  // الترجمة هي من ضبطتها، حتى لا ندخل في حلقة مع محرّك الترجمة.
   useEffect(() => {
-    document.documentElement.lang = language;
-    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+    const el = document.documentElement;
+    el.dir = language === "ar" ? "rtl" : "ltr";
+    const translatorActive =
+      el.classList.contains("translated-ltr") || el.classList.contains("translated-rtl");
+    if (!translatorActive) el.lang = language;
   }, [language]);
 
   function setLanguage(lang: Language) {

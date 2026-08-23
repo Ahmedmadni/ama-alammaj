@@ -25,6 +25,19 @@ html.translated-rtl {
   direction: rtl;
 }
 
+/*
+ * مبدّل اللغة الداخلي (LanguageProvider) يضبط سمة dir على <html>. هذه
+ * القواعد تأتي بعد قواعد أداة الترجمة الخارجية حتى يفوز اختيار المستخدم
+ * ويُقلب الاتجاه فعليًا إلى LTR في الوضع الإنجليزي.
+ */
+html[dir="ltr"] {
+  direction: ltr;
+}
+
+html[dir="rtl"] {
+  direction: rtl;
+}
+
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
