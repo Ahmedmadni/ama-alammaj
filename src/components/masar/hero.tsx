@@ -80,9 +80,9 @@ export function Hero() {
             transition={{ duration: 0.6, delay: 0.36, ease: [0.22, 1, 0.36, 1] }}
             className="text-shadow-hero mt-6 max-w-xl text-base leading-loose text-primary-foreground/90 sm:text-lg"
           >
-            نساعد الشركات الناشئة والمنشآت الصغيرة على بناء أساس منظم، وصناعة حضور احترافي، واختيار
-            الحلول المناسبة، وتطوير أعمالها من خلال منظومة متكاملة تجمع بين التنظيم والتقنية
-            والتصميم والتسويق ودعم التشغيل.
+            {isEn
+              ? "We help startups and small businesses build an organized foundation, craft a professional presence, choose the right solutions, and grow through an integrated system combining structure, technology, design, marketing, and operational support."
+              : "نساعد الشركات الناشئة والمنشآت الصغيرة على بناء أساس منظم، وصناعة حضور احترافي، واختيار الحلول المناسبة، وتطوير أعمالها من خلال منظومة متكاملة تجمع بين التنظيم والتقنية والتصميم والتسويق ودعم التشغيل."}
           </motion.p>
 
           <motion.div
