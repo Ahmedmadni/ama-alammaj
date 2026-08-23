@@ -112,7 +112,7 @@ export function Hero() {
           </motion.div>
 
           <div className="mt-10 flex flex-wrap gap-2">
-            {chips.map((c, i) => (
+            {(isEn ? chipsEn : chips).map((c, i) => (
               <motion.span
                 key={c}
                 initial={{ opacity: 0, y: 10 }}
