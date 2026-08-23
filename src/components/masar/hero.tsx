@@ -98,7 +98,7 @@ export function Hero() {
               transition={{ duration: 0.25 }}
               className="rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-primary-foreground ring-2 ring-primary-foreground/45 shadow-lift transition-colors hover:bg-secondary hover:ring-primary-foreground/60"
             >
-              ابدأ رحلة مشروعك
+              {isEn ? "Start your journey" : "ابدأ رحلة مشروعك"}
             </motion.a>
             <motion.a
               href="#solutions"
