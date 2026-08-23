@@ -100,12 +100,18 @@ function ActionTimeline({ actions }: { actions: RequestAction[] }) {
 type Assignee = { user_id: string; display_name: string };
 
 function RequestsPage() {
-  const { permissions } = useRouteContext({ from: "/_authenticated" });
+  const { user, permissions } = useRouteContext({ from: "/_authenticated" });
   const canAssign = permissions.has(PERMISSIONS.requestsAssign);
   const canApprove = permissions.has(PERMISSIONS.requestsApprove);
   const canDelete = permissions.has(PERMISSIONS.requestsDelete);
   const canConfirmValue = permissions.has(PERMISSIONS.requestsConfirmValue);
   const canSeeAllPoints = permissions.has(PERMISSIONS.pointsReadAll);
+  // من يرى كل الطلبات مقابل المُسنَد إليه فقط: صلاحية الإسناد (requests.assign)
+  // يملكها الإدمن دون الموظف، فتصلح بوابةً لـ«يرى الكل». الموظف (يملك
+  // read_all دون assign) يُقصر عرضه على الطلبات المُسنَدة إليه.
+  const canSeeAllRequests = permissions.has(PERMISSIONS.requestsAssign);
+  // قيمة المبيعات تظهر لطاقم الطلبات (read_all) لا للمسوّق (read_own فقط).
+  const canViewSalesValue = permissions.has(PERMISSIONS.requestsReadAll);
   // القائمة التي يراها هذا المستخدم فعليًا: تُخفى الحالات التي سترفضها قاعدة
   // البيانات لعدم امتلاكه صلاحية الاعتماد، بدل تركه يواجه خطأً بعد الاختيار.
   const visibleStatuses = useMemo(
@@ -308,6 +314,8 @@ function RequestsPage() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return items.filter((r) => {
+      // الموظف يرى الطلبات المُسنَدة إليه فقط؛ الإدمن (canSeeAllRequests) يرى الكل.
+      const matchesScope = canSeeAllRequests || r.assigned_to === user.id;
       const matchesStatus = statusFilter === "all" || r.status === statusFilter;
       const matchesSearch =
         !q ||
@@ -315,9 +323,19 @@ function RequestsPage() {
         r.phone.toLowerCase().includes(q) ||
         (r.email ?? "").toLowerCase().includes(q) ||
         (r.company ?? "").toLowerCase().includes(q);
-      return matchesStatus && matchesSearch;
+      return matchesScope && matchesStatus && matchesSearch;
     });
-  }, [items, search, statusFilter]);
+  }, [items, search, statusFilter, canSeeAllRequests, user.id]);
+
+  // إجمالي قيمة المبيعات المعتمدة عبر ما يراه هذا المستخدم فعليًا (بعد الفلترة).
+  const confirmedSalesTotal = useMemo(
+    () =>
+      filtered.reduce(
+        (sum, r) => (r.value_confirmed_at ? sum + Number(r.service_value ?? 0) : sum),
+        0,
+      ),
+    [filtered],
+  );
 
   return (
     <AdminShell
@@ -354,6 +372,11 @@ function RequestsPage() {
       <p className="mt-6 text-sm font-semibold text-muted-foreground">
         {filtered.length} من {items.length} طلب
       </p>
+      {canViewSalesValue && (
+        <p className="mt-1 text-sm font-semibold text-navy">
+          إجمالي قيمة المبيعات المعتمدة: {confirmedSalesTotal.toLocaleString("ar-SA")} ر.س
+        </p>
+      )}
 
       {loading ? (
         <p className="mt-4 text-sm text-muted-foreground">جارٍ التحميل…</p>
@@ -495,8 +518,9 @@ function RequestsPage() {
                     </p>
 
                     {/* اعتماد قيمة الخدمة — للمدير فقط؛ هذه القيمة تُحتسب عليها
-                        نقاط الإحالة، فلا تظهر لمن لا يملك صلاحية الاعتماد. */}
-                    {(canConfirmValue || r.value_confirmed_at) && (
+                        نقاط الإحالة. عرض القيمة المعتمدة مقصور على من يملك
+                        رؤية المبيعات (read_all)، فلا تتسرّب للمسوّق. */}
+                    {(canConfirmValue || (canViewSalesValue && r.value_confirmed_at)) && (
                       <div className="mt-2 rounded-xl border border-hairline bg-mist p-3">
                         <p className="text-xs font-bold text-navy">قيمة الخدمة</p>
                         {r.value_confirmed_at ? (
