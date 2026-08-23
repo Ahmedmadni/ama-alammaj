@@ -107,7 +107,7 @@ export function Hero() {
               transition={{ duration: 0.25 }}
               className="rounded-full border border-white/35 bg-white/10 px-7 py-3.5 text-sm font-semibold text-primary-foreground text-shadow-hero backdrop-blur transition-colors hover:bg-white/20"
             >
-              استكشف الحلول
+              {isEn ? "Explore solutions" : "استكشف الحلول"}
             </motion.a>
           </motion.div>
 
