@@ -101,7 +101,7 @@ export function CTASection() {
 
           <div className="relative grid items-center gap-10 p-8 sm:p-12 lg:grid-cols-[1.1fr_0.9fr] lg:p-16">
             <div>
-              <h2 className="text-2xl font-semibold leading-snug text-primary-foreground sm:text-3xl lg:text-4xl">
+              <h2 className="text-2xl font-semibold leading-[1.15] text-primary-foreground sm:text-3xl lg:text-4xl">
                 هل مشروعك مستعد للمرحلة التالية؟
               </h2>
               <p className="mt-4 max-w-xl text-sm leading-loose text-primary-foreground/75 sm:text-base">
