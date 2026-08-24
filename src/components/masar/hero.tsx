@@ -5,7 +5,7 @@ import heroWideEn from "@/assets/hero-wide-en.jpg";
 import { trustStrip } from "@/data/site";
 import { HeroBackground } from "@/components/ui/vectors";
 import { useLanguage } from "@/lib/i18n";
-import { useScrollStoryEnabled } from "./scroll-story";
+import { useScrollStoryEnabled } from "./stacked-sections";
 
 const chips = ["فكرة", "هوية", "موقع", "نظام", "تسويق", "نمو"];
 const chipsEn = ["Idea", "Identity", "Website", "System", "Marketing", "Growth"];

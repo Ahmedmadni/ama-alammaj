@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, type Variants } from "motion/react";
 import { Link } from "@tanstack/react-router";
 import { useHorizontalCarousel } from "@/hooks/use-horizontal-carousel";
@@ -7,7 +7,7 @@ import type { Service } from "@/data/services";
 import { SectionHeader, CarouselArrows, Reveal } from "./section";
 import { SmartLeadForm } from "./smart-lead-form";
 import { ServiceDetailWithForm } from "./service-detail-with-form";
-import { useScrollStoryEnabled, useScrollStoryIndex } from "./scroll-story";
+import { BOTTOM_GAP_PX, STICKY_TOP_PX, useIsStackedActive } from "./stacked-sections";
 import {
   GridBackground,
   GeometricShapes,
@@ -194,14 +194,39 @@ export function GrowthJourney() {
   );
 }
 
+/**
+ * "لماذا نحن" — ظهور متدرّج ناعم للبنود: تبدأ خافتة قليلًا ومنخفضة ثم تستقر
+ * في مكانها. نمط مستقل عن "نهجنا" حتى لا تتكرّر الحركة نفسها بين بطاقتين
+ * متتاليتين في المكدّس.
+ */
 const whyUsContainerVariants: Variants = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.12, delayChildren: 0.1 } },
+  visible: { transition: { staggerChildren: 0.1, delayChildren: 0.1 } },
 };
 
 const whyUsItemVariants: Variants = {
-  hidden: { y: 24, opacity: 0 },
-  visible: { y: 0, opacity: 1, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } },
+  hidden: { y: 20, opacity: 0.65, scale: 0.98 },
+  visible: {
+    y: 0,
+    opacity: 1,
+    scale: 1,
+    transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+  },
+};
+
+/**
+ * "نهجنا" — كشف تتابعي للمراحل على طول الخط الزمني: كل مرحلة تظهر بعد
+ * سابقتها بفارق أوضح (0.16) بحيث يُقرأ التسلسل 01 → 02 → 03 كتقدّم على
+ * المسار الذي يرسمه ApproachConnectors، لا كشبكة تظهر دفعة واحدة.
+ */
+const approachContainerVariants: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.16, delayChildren: 0.25 } },
+};
+
+const approachItemVariants: Variants = {
+  hidden: { y: 14, opacity: 0 },
+  visible: { y: 0, opacity: 1, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } },
 };
 
 /**
@@ -213,20 +238,36 @@ const whyUsItemVariants: Variants = {
  * مصغّر مرتبط بسياق هذا البند تحديدًا + محتوى تفصيلي غني بالكلمات
  * المفتاحية عنه، بدل نموذج عام منفصل عن السياق.
  */
-export function WhyUsGrid({ items = whyUs }: { items?: typeof whyUs }) {
+export function WhyUsGrid({
+  items = whyUs,
+  compact = false,
+}: {
+  items?: typeof whyUs;
+  compact?: boolean;
+}) {
   const [openItem, setOpenItem] = useState<string | null>(null);
   return (
     <section
       id="why-us"
       aria-labelledby="why-us-title"
-      className="relative isolate overflow-hidden py-20 lg:py-28"
+      className={cn(
+        "relative isolate overflow-hidden",
+        compact ? "py-10 lg:py-12" : "py-20 lg:py-28",
+      )}
     >
       {/* شبكة نقاط خفيفة خلف المحتوى النصّي */}
       <GridBackground variant="dots" className="opacity-60" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+        <div
+          className={cn(
+            "grid lg:grid-cols-[0.85fr_1.15fr]",
+            compact ? "gap-8 lg:gap-12" : "gap-12 lg:gap-16",
+          )}
+        >
           <Reveal>
-            <div className="lg:sticky lg:top-28">
+            {/* داخل بطاقة المكدّس القسم كلّه لاصق أصلًا، فالتثبيت الداخلي هنا
+                يصبح تثبيتًا داخل تثبيت — يُلغى في الوضع المضغوط. */}
+            <div className={cn(!compact && "lg:sticky lg:top-28")}>
               <span className="mb-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">
                 <span className="h-px w-6 bg-primary" aria-hidden />
                 لماذا AMA BUSINESS SOLUTIONS
@@ -323,57 +364,44 @@ export function WhyUsGrid({ items = whyUs }: { items?: typeof whyUs }) {
   );
 }
 
-/**
- * صورة الخدمة البارزة — يتحكم في ظهورها حدث onLoad الفعلي للصورة (حالة
- * أحادية الاتجاه لا تُعاد أبدًا)، لا شرط دخول الشاشة. هذا يفصل ظهور الصورة
- * عن أي سباق مع IntersectionObserver أو إعادة رسم React، فلا تختفي الصورة
- * بعد ظهورها. خلفية احتياطية تمنع أي وميض أبيض قبل اكتمال التحميل.
- */
-function FeaturedServiceImage({ src, alt }: { src: string; alt: string }) {
-  const [loaded, setLoaded] = useState(false);
-  const imgRef = useRef<HTMLImageElement>(null);
+/** تدرّج ظهور بطاقات الخدمات — نمط خاص بهذه البطاقة لا يتكرّر في غيرها. */
+const servicesContainerVariants: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.09, delayChildren: 0.08 } },
+};
 
-  // الصور المخزّنة مسبقًا في ذاكرة المتصفح تُطلق حدث onLoad فورًا عند
-  // ضبط src، أحيانًا قبل أن يُعلّق React المستمع — فيُفقَد الحدث وتبقى
-  // الصورة مخفية للأبد. هذا الفحص عند التركيب يلتقط تلك الحالة.
-  useEffect(() => {
-    if (imgRef.current?.complete) setLoaded(true);
-  }, []);
-
-  return (
-    <div className="absolute inset-0 -z-10 bg-mist">
-      <img
-        ref={imgRef}
-        src={src}
-        alt={alt}
-        loading="lazy"
-        onLoad={() => setLoaded(true)}
-        className={cn(
-          "img-editorial h-full w-full object-cover transition-[opacity,transform] duration-700 ease-out",
-          loaded ? "opacity-100" : "opacity-0",
-          "group-hover:scale-105",
-        )}
-      />
-    </div>
-  );
-}
+const servicesItemVariants: Variants = {
+  hidden: { y: 18, opacity: 0 },
+  visible: { y: 0, opacity: 1, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } },
+};
 
 /**
- * خدمات الرئيسية — تركيبة تحريرية غير متماثلة: خدمة رئيسية بارزة + خدمات
- * مساندة، بدل شبكة بطاقات متكررة. تُقرأ من قاعدة البيانات (الخدمات النشطة
- * والمخصصة للرئيسية) عبر src/lib/services.functions.ts.
+ * خدماتنا الرئيسية — البطاقة الأولى في مكدّس الرئيسية.
+ *
+ * ترويسة القسم ومحتواه يعيشان داخل نفس العنصر اللاصق (البطاقة) في
+ * StackedSection، فلا ينفصل العنوان عن الخدمات أبدًا أثناء التمرير. الخدمات
+ * الثلاث الرئيسية تُعرض دفعةً واحدة في صفّ واحد ليرى الزائر أنها تنتمي
+ * لقسم واحد، بلا تمرير داخلي إضافي.
+ *
+ * تُقرأ من قاعدة البيانات (الخدمات النشطة والمخصصة للرئيسية) عبر
+ * src/lib/services.functions.ts — بطاقات أيقونية لا صُورية: الخدمات الثلاث
+ * الحالية لا تحمل صورًا خاصة بها، فاستخدام الصور كان سيكرّر صورة واحدة.
  */
-export function HomeServices({ services }: { services: Service[] }) {
-  const storyEnabled = useScrollStoryEnabled();
-  const [featured, ...rest] = services;
-  if (!featured) return null;
-  const supporting = rest.slice(0, 3);
+export function HomeServices({
+  services,
+  compact = false,
+}: {
+  services: Service[];
+  compact?: boolean;
+}) {
+  const items = services.slice(0, 3);
+  if (items.length === 0) return null;
 
   return (
-    <section id="solutions" className="py-20 lg:py-28">
+    <section id="solutions" className={compact ? "py-10 lg:py-12" : "py-20 lg:py-28"}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SectionHeader
-          eyebrow="خدماتنا"
+          eyebrow="خدماتنا الرئيسية"
           title="نربط الاستشارة بالتنفيذ ضمن حلول متكاملة"
           subtitle="نساعدك على تنظيم الفكرة وبناء الحضور الرقمي وتشغيل الأعمال، عبر خدمات مترابطة تُبنى حول مرحلة مشروعك."
           align="start"
@@ -388,192 +416,41 @@ export function HomeServices({ services }: { services: Service[] }) {
           }
         />
 
-        {storyEnabled ? (
-          <ServicesScrollStory featured={featured} supporting={supporting} />
-        ) : (
-          <ServicesStaticGrid featured={featured} supporting={supporting} />
-        )}
-      </div>
-    </section>
-  );
-}
-
-function ServicesStaticGrid({
-  featured,
-  supporting,
-}: {
-  featured: Service;
-  supporting: Service[];
-}) {
-  return (
-    <div className="mt-10 grid gap-5 lg:grid-cols-[1.3fr_1fr]">
-      <Link
-        to="/solutions/$slug"
-        params={{ slug: featured.id }}
-        className="group relative isolate flex h-full min-h-[24rem] flex-col justify-end overflow-hidden rounded-3xl border border-hairline shadow-lift"
-      >
-        <FeaturedServiceImage src={featured.image} alt={featured.title} />
-        <div
-          className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,oklch(0.303_0.087_255.9/0.92)_0%,oklch(0.303_0.087_255.9/0.35)_55%,transparent_100%)]"
-          aria-hidden
-        />
-        <div className="p-7 transition-transform duration-500 ease-out group-hover:-translate-y-1 sm:p-9">
-          {featured.category && (
-            <span className="text-xs font-bold uppercase tracking-[0.18em] text-primary-foreground/70">
-              {featured.category}
-            </span>
-          )}
-          <h3 className="font-display mt-3 max-w-md text-2xl font-semibold leading-[1.2] text-primary-foreground sm:text-3xl">
-            {featured.title}
-          </h3>
-          <p className="mt-4 max-w-md text-base leading-relaxed text-primary-foreground/85">
-            {featured.desc}
-          </p>
-          <span className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-primary-foreground">
-            اكتشف الخدمة
-            <span
-              className="h-px w-8 bg-primary-foreground/70 transition-all duration-300 group-hover:w-14"
-              aria-hidden
-            />
-          </span>
-        </div>
-      </Link>
-
-      <div className="flex flex-col gap-5">
-        {supporting.map((s, i) => (
-          <Reveal key={s.id} delay={0.06 + i * 0.05} className="flex-1">
-            <Link
-              to="/solutions/$slug"
-              params={{ slug: s.id }}
-              className="group flex h-full items-center gap-4 rounded-2xl border border-hairline bg-background p-4 shadow-soft transition-colors hover:border-primary"
-            >
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-sky text-primary transition-transform duration-300 group-hover:scale-105">
-                <Icon name={s.icon} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-bold text-navy">{s.title}</span>
-                <span className="mt-1 line-clamp-1 block text-xs leading-relaxed text-muted-foreground">
-                  {s.desc}
-                </span>
-              </span>
-              <span
-                className="shrink-0 text-primary opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                aria-hidden
-              >
-                ←
-              </span>
-            </Link>
-          </Reveal>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/**
- * عرض "sticky scroll storytelling" لخدماتنا الرئيسية الثلاث على سطح
- * المكتب فقط (راجع useScrollStoryEnabled): تبقى اللوحة اليسرى مثبّتة أثناء
- * تمرير مسار طويل بارتفاع services.length * 70vh، وتتقدّم بطاقة الخدمة
- * النشطة تباعًا حسب موضع التمرير — بلا تثبيت/pin على الجوال، وبلا حالة
- * React تتحدّث إلا عند عبور حدّ فهرس جديد فعليًا (useScrollStoryIndex).
- */
-function ServicesScrollStory({
-  featured,
-  supporting,
-}: {
-  featured: Service;
-  supporting: Service[];
-}) {
-  const all = [featured, ...supporting];
-  const trackRef = useRef<HTMLDivElement>(null);
-  const { activeIndex } = useScrollStoryIndex(trackRef, all.length);
-  const active = all[activeIndex] ?? featured;
-
-  return (
-    <div
-      ref={trackRef}
-      className="relative mt-10 hidden lg:block"
-      style={{ height: `${all.length * 70}vh` }}
-    >
-      <div className="sticky top-28 grid gap-10 lg:grid-cols-[1fr_1.3fr]">
-        <div className="flex flex-col justify-center">
-          <span className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
-            {String(activeIndex + 1).padStart(2, "0")} / {String(all.length).padStart(2, "0")}
-          </span>
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={active.id}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            >
-              {active.category && (
-                <span className="mt-3 block text-xs font-bold uppercase tracking-[0.18em] text-primary/70">
-                  {active.category}
-                </span>
-              )}
-              <h3 className="font-display mt-3 text-2xl font-semibold leading-[1.15] text-navy sm:text-3xl">
-                {active.title}
-              </h3>
-              <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
-                {active.desc}
-              </p>
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-60px" }}
+          variants={servicesContainerVariants}
+          className="mt-8 grid gap-5 md:grid-cols-3"
+        >
+          {items.map((s) => (
+            <motion.div key={s.id} variants={servicesItemVariants} className="h-full">
               <Link
                 to="/solutions/$slug"
-                params={{ slug: active.id }}
-                className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary"
+                params={{ slug: s.id }}
+                className="group flex h-full flex-col rounded-2xl border border-hairline bg-background p-6 shadow-soft transition-all duration-300 hover:border-primary hover:shadow-lift"
               >
-                اكتشف الخدمة
-                <span aria-hidden>←</span>
-              </Link>
-            </motion.div>
-          </AnimatePresence>
-
-          <div className="mt-8 flex gap-2" aria-hidden>
-            {all.map((s, i) => (
-              <span
-                key={s.id}
-                className={cn(
-                  "h-1.5 rounded-full transition-all duration-300",
-                  i === activeIndex ? "w-8 bg-primary" : "w-1.5 bg-hairline",
-                )}
-              />
-            ))}
-          </div>
-        </div>
-
-        <div className="flex flex-col justify-center gap-4">
-          {all.map((s, i) => (
-            <Link key={s.id} to="/solutions/$slug" params={{ slug: s.id }} className="block">
-              <motion.div
-                animate={{
-                  opacity: i === activeIndex ? 1 : 0.45,
-                  scale: i === activeIndex ? 1 : 0.97,
-                }}
-                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                className={cn(
-                  "flex items-center gap-4 rounded-2xl border p-5 transition-colors",
-                  i === activeIndex
-                    ? "border-primary bg-background shadow-lift"
-                    : "border-hairline bg-background hover:border-primary/40",
-                )}
-              >
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-sky text-primary">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-sky text-primary transition-transform duration-300 group-hover:scale-105">
                   <ServiceGlyph name={s.icon} />
                 </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-bold text-navy">{s.title}</span>
-                  <span className="mt-1 line-clamp-1 block text-xs leading-relaxed text-muted-foreground">
-                    {s.desc}
+                <h3 className="font-display mt-5 text-lg font-semibold leading-[1.2] text-navy">
+                  {s.title}
+                </h3>
+                <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">
+                  {s.desc}
+                </p>
+                <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">
+                  اكتشف الخدمة
+                  <span className="transition-transform group-hover:-translate-x-1" aria-hidden>
+                    ←
                   </span>
                 </span>
-              </motion.div>
-            </Link>
+              </Link>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -649,11 +526,52 @@ const approachSteps = [
   },
 ];
 
-export function IntegratedApproach() {
+export function IntegratedApproach({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState<string | null>(null);
   const selected = approachSteps.find((s) => s.no === open);
+  const stacked = useIsStackedActive();
+  const sectionRef = useRef<HTMLElement>(null);
+  const baselineHeightRef = useRef(0);
+  const [detailMaxHeight, setDetailMaxHeight] = useState<number | undefined>(undefined);
+
+  // ارتفاع البطاقة بلا لوحة التفاصيل — يُلتقط كلما أُغلقت اللوحة (وعند
+  // التركيب، إذ open تبدأ null)، فيبقى ثابتًا صحيحًا بصرف النظر عن أي مرحلة
+  // فُتحت لاحقًا. useLayoutEffect لا useEffect: يُنفَّذ قبل الرسم فلا تظهر
+  // اللوحة بارتفاعها الطبيعي للحظة قبل تقييدها.
+  useLayoutEffect(() => {
+    if (!open && sectionRef.current) baselineHeightRef.current = sectionRef.current.scrollHeight;
+  }, [open]);
+
+  // عند فتح مرحلة داخل بطاقة مكدّسة، تُحدّ لوحة التفاصيل بارتفاع البطاقة
+  // المتبقّي (تمرير داخلي عند الحاجة) بدل تركها تكبر بلا حدود — نموّها كان
+  // يُخرج البطاقة عن حدود الشاشة فيُطفئ ResizeObserver في StackedSectionGroup
+  // وضع التكديس للمجموعة كلها، محدثًا قفزة بصرية. لا قيد على الجوال/اللوحي
+  // أو عند تعطيل التكديس: اللوحة تتمدّد بحرّية في التدفّق الطبيعي كسابقًا.
+  useLayoutEffect(() => {
+    if (!stacked || !open) {
+      setDetailMaxHeight(undefined);
+      return;
+    }
+    const compute = () => {
+      const available = window.innerHeight - STICKY_TOP_PX - BOTTOM_GAP_PX;
+      const DETAIL_MARGIN_TOP = 40; // mt-10
+      const SAFETY_BUFFER = 20;
+      const budget = available - baselineHeightRef.current - DETAIL_MARGIN_TOP - SAFETY_BUFFER;
+      setDetailMaxHeight(Math.max(160, budget));
+    };
+    compute();
+    window.addEventListener("resize", compute);
+    return () => window.removeEventListener("resize", compute);
+  }, [stacked, open]);
+
   return (
-    <section className="relative isolate overflow-hidden border-y border-hairline bg-gradient-to-b from-[#0b0b1f] via-navy to-[#0b0b1f] py-20 text-primary-foreground lg:py-28">
+    <section
+      ref={sectionRef}
+      className={cn(
+        "relative isolate overflow-hidden border-y border-hairline bg-gradient-to-b from-[#0b0b1f] via-navy to-[#0b0b1f] text-primary-foreground",
+        compact ? "py-10 lg:py-12" : "py-20 lg:py-28",
+      )}
+    >
       {/* فيكتور خلفية هندسي خفيف */}
       <GeometricShapes tone="dark" className="-right-32 top-10 h-[32rem] w-[32rem]" />
 
@@ -673,7 +591,7 @@ export function IntegratedApproach() {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: "-60px" }}
-            variants={whyUsContainerVariants}
+            variants={approachContainerVariants}
             className="grid gap-8 lg:grid-cols-5 lg:gap-6"
           >
             {approachSteps.map((s, i) => {
@@ -681,7 +599,7 @@ export function IntegratedApproach() {
               return (
                 <motion.button
                   key={s.no}
-                  variants={whyUsItemVariants}
+                  variants={approachItemVariants}
                   whileHover={{ y: -4 }}
                   type="button"
                   onClick={() => setOpen(active ? null : s.no)}
@@ -727,6 +645,7 @@ export function IntegratedApproach() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              style={detailMaxHeight ? { maxHeight: detailMaxHeight, overflowY: "auto" } : {}}
               className="mt-10"
             >
               <ApproachLead step={selected} />
