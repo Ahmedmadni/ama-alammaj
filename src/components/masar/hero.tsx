@@ -1,9 +1,11 @@
-import { motion } from "motion/react";
+import { useRef } from "react";
+import { motion, useScroll, useTransform } from "motion/react";
 import heroWide from "@/assets/hero-wide.jpg";
 import heroWideEn from "@/assets/hero-wide-en.jpg";
 import { trustStrip } from "@/data/site";
 import { HeroBackground } from "@/components/ui/vectors";
 import { useLanguage } from "@/lib/i18n";
+import { useScrollStoryEnabled } from "./scroll-story";
 
 const chips = ["فكرة", "هوية", "موقع", "نظام", "تسويق", "نمو"];
 const chipsEn = ["Idea", "Identity", "Website", "System", "Marketing", "Growth"];
@@ -11,9 +13,23 @@ const chipsEn = ["Idea", "Identity", "Website", "System", "Marketing", "Growth"]
 export function Hero() {
   const { language } = useLanguage();
   const isEn = language === "en";
+  const sectionRef = useRef<HTMLElement>(null);
+  const storyEnabled = useScrollStoryEnabled(768);
+
+  // انتقال تسليم خفيف بين الهيرو والقسم التالي: أثناء تمرير ارتفاع الهيرو
+  // نفسه فقط (لا تثبيت/pin)، يخفت المحتوى ويرتفع قليلًا فيشعر الانتقال
+  // بالنية دون تأخير وصول الزائر إلى المحتوى أو حجب الأزرار. يُعطَّل على
+  // الجوال وعند تفعيل تقليل الحركة (راجع useScrollStoryEnabled).
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+  const contentOpacity = useTransform(scrollYProgress, [0, 1], [1, 0.55]);
+  const contentY = useTransform(scrollYProgress, [0, 1], [0, -36]);
+  const contentScale = useTransform(scrollYProgress, [0, 1], [1, 0.98]);
 
   return (
-    <section className="relative isolate min-h-[92vh] w-full overflow-hidden">
+    <section ref={sectionRef} className="relative isolate min-h-[92vh] w-full overflow-hidden">
       <motion.img
         key={isEn ? "en" : "ar"}
         src={isEn ? heroWideEn : heroWide}
@@ -48,7 +64,10 @@ export function Hero() {
       />
 
       <div className="relative mx-auto flex min-h-[92vh] max-w-7xl flex-col justify-center px-4 pt-32 pb-16 sm:px-6 lg:pt-40 lg:pb-24">
-        <div className="max-w-2xl">
+        <motion.div
+          style={storyEnabled ? { opacity: contentOpacity, y: contentY, scale: contentScale } : {}}
+          className="max-w-2xl"
+        >
           <motion.h1
             initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
@@ -124,7 +143,7 @@ export function Hero() {
               </motion.span>
             ))}
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
