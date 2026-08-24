@@ -8,7 +8,7 @@ import { Testimonials } from "@/components/masar/testimonials";
 import { SmartJourney } from "@/components/masar/smart-journey";
 import { ProjectCard } from "@/components/masar/portfolio";
 import { SectionHeader, Reveal } from "@/components/masar/section";
-import { SectionDivider } from "@/components/ui/vectors";
+import { StackedSectionGroup, StackedSection } from "@/components/masar/stacked-sections";
 import { solutions, whyUs, SITE_URL } from "@/data/site";
 import { sortProjects, type Project } from "@/data/projects";
 import { listPublicProjects } from "@/lib/projects.functions";
@@ -110,11 +110,30 @@ function Index() {
       <main>
         <Hero />
         <ChallengesTicker />
-        <HomeServices services={homeServices} />
+
+        {/*
+         * مكدّس بطاقات الرئيسية: أربعة أقسام كاملة تتراكم فوق بعضها أثناء
+         * التمرير (خدماتنا ← نهجنا ← لماذا نحن ← الدعوة للتواصل). التراكم
+         * يتطلّب أن تكون البطاقات أشقّاء مباشرين، لذا انتقلت الأقسام التي
+         * كانت تتخلّلها (اختر احتياجك، آراء العملاء، الأعمال، المؤشرات) إلى
+         * ما بعد المكدّس مع الحفاظ على ترتيب الأربعة نفسه.
+         */}
+        <StackedSectionGroup className="py-8 lg:py-14">
+          <StackedSection index={0}>
+            <HomeServices services={homeServices} compact />
+          </StackedSection>
+          <StackedSection index={1}>
+            <IntegratedApproach compact />
+          </StackedSection>
+          <StackedSection index={2}>
+            <WhyUsGrid items={homeWhyUs} compact />
+          </StackedSection>
+          <StackedSection index={3}>
+            <CTASection compact />
+          </StackedSection>
+        </StackedSectionGroup>
+
         <SmartJourney services={services} />
-        <IntegratedApproach />
-        <SectionDivider />
-        <WhyUsGrid items={homeWhyUs} />
         <Testimonials items={testimonials} />
 
         {selected.length > 0 && (
@@ -146,7 +165,6 @@ function Index() {
         )}
 
         <StatsBar />
-        <CTASection />
       </main>
       <Footer />
     </div>

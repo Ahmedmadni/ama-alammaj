@@ -6,6 +6,7 @@ import { stats, legalNote } from "@/data/site";
 import { useSiteSettings, type SiteSettingsKey } from "@/lib/site-settings";
 import { CommercialRegisterModal } from "@/components/ui/commercial-register-modal";
 import { CallToActionBackground } from "@/components/ui/vectors";
+import { cn } from "@/lib/utils";
 import { Logo } from "./navigation";
 
 const footerSocials: { key: SiteSettingsKey; label: string }[] = [
@@ -81,11 +82,19 @@ export function PartnerMarquee() {
   );
 }
 
-export function CTASection() {
+export function CTASection({ compact = false }: { compact?: boolean }) {
   return (
-    <section id="cta" className="py-20 lg:py-28">
+    <section id="cta" className={compact ? "py-10 lg:py-12" : "py-20 lg:py-28"}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="relative isolate overflow-hidden rounded-[2.5rem] bg-navy shadow-lift">
+        {/* ذروة المكدّس: اللوحة ترتفع وتستقر بثبات. الحركة على الغلاف فقط —
+            الأزرار والروابط بداخلها قابلة للنقر منذ اللحظة الأولى. */}
+        <motion.div
+          initial={{ opacity: 0, y: 26, scale: 0.985 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className="relative isolate overflow-hidden rounded-[2.5rem] bg-navy shadow-lift"
+        >
           {/* شبكة عقد مترابطة تعبّر عن تكامل الحلول خلف محتوى الدعوة للتواصل */}
           <CallToActionBackground />
           <svg
@@ -122,11 +131,14 @@ export function CTASection() {
                 loading="lazy"
                 width={1200}
                 height={912}
-                className="img-editorial h-64 w-full object-cover lg:h-80"
+                className={cn(
+                  "img-editorial w-full object-cover",
+                  compact ? "h-48 lg:h-60" : "h-64 lg:h-80",
+                )}
               />
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
