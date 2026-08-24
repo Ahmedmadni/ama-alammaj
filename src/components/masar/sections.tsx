@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, type Variants } from "motion/react";
 import { Link } from "@tanstack/react-router";
 import { useHorizontalCarousel } from "@/hooks/use-horizontal-carousel";
@@ -7,6 +7,7 @@ import type { Service } from "@/data/services";
 import { SectionHeader, CarouselArrows, Reveal } from "./section";
 import { SmartLeadForm } from "./smart-lead-form";
 import { ServiceDetailWithForm } from "./service-detail-with-form";
+import { BOTTOM_GAP_PX, STICKY_TOP_PX, useIsStackedActive } from "./stacked-sections";
 import {
   GridBackground,
   GeometricShapes,
@@ -528,8 +529,44 @@ const approachSteps = [
 export function IntegratedApproach({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState<string | null>(null);
   const selected = approachSteps.find((s) => s.no === open);
+  const stacked = useIsStackedActive();
+  const sectionRef = useRef<HTMLElement>(null);
+  const baselineHeightRef = useRef(0);
+  const [detailMaxHeight, setDetailMaxHeight] = useState<number | undefined>(undefined);
+
+  // ارتفاع البطاقة بلا لوحة التفاصيل — يُلتقط كلما أُغلقت اللوحة (وعند
+  // التركيب، إذ open تبدأ null)، فيبقى ثابتًا صحيحًا بصرف النظر عن أي مرحلة
+  // فُتحت لاحقًا. useLayoutEffect لا useEffect: يُنفَّذ قبل الرسم فلا تظهر
+  // اللوحة بارتفاعها الطبيعي للحظة قبل تقييدها.
+  useLayoutEffect(() => {
+    if (!open && sectionRef.current) baselineHeightRef.current = sectionRef.current.scrollHeight;
+  }, [open]);
+
+  // عند فتح مرحلة داخل بطاقة مكدّسة، تُحدّ لوحة التفاصيل بارتفاع البطاقة
+  // المتبقّي (تمرير داخلي عند الحاجة) بدل تركها تكبر بلا حدود — نموّها كان
+  // يُخرج البطاقة عن حدود الشاشة فيُطفئ ResizeObserver في StackedSectionGroup
+  // وضع التكديس للمجموعة كلها، محدثًا قفزة بصرية. لا قيد على الجوال/اللوحي
+  // أو عند تعطيل التكديس: اللوحة تتمدّد بحرّية في التدفّق الطبيعي كسابقًا.
+  useLayoutEffect(() => {
+    if (!stacked || !open) {
+      setDetailMaxHeight(undefined);
+      return;
+    }
+    const compute = () => {
+      const available = window.innerHeight - STICKY_TOP_PX - BOTTOM_GAP_PX;
+      const DETAIL_MARGIN_TOP = 40; // mt-10
+      const SAFETY_BUFFER = 20;
+      const budget = available - baselineHeightRef.current - DETAIL_MARGIN_TOP - SAFETY_BUFFER;
+      setDetailMaxHeight(Math.max(160, budget));
+    };
+    compute();
+    window.addEventListener("resize", compute);
+    return () => window.removeEventListener("resize", compute);
+  }, [stacked, open]);
+
   return (
     <section
+      ref={sectionRef}
       className={cn(
         "relative isolate overflow-hidden border-y border-hairline bg-gradient-to-b from-[#0b0b1f] via-navy to-[#0b0b1f] text-primary-foreground",
         compact ? "py-10 lg:py-12" : "py-20 lg:py-28",
@@ -608,6 +645,7 @@ export function IntegratedApproach({ compact = false }: { compact?: boolean }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              style={detailMaxHeight ? { maxHeight: detailMaxHeight, overflowY: "auto" } : {}}
               className="mt-10"
             >
               <ApproachLead step={selected} />

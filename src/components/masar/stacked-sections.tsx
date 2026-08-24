@@ -34,8 +34,8 @@ import { cn } from "@/lib/utils";
  */
 
 /** إزاحة الهيدر الآمنة (الهيدر ~72px بأقصى حالاته) + هامش سفلي للبطاقة. */
-const STICKY_TOP_PX = 96;
-const BOTTOM_GAP_PX = 28;
+export const STICKY_TOP_PX = 96;
+export const BOTTOM_GAP_PX = 28;
 
 /**
  * سطح مكتب فعلي — عبر matchMedia لا مستمع تمرير، فالتكلفة لمرة واحدة.
@@ -74,6 +74,15 @@ function sameNumbers(a: number[], b: number[]) {
 }
 
 const StackContext = createContext<StackContextValue | null>(null);
+
+/**
+ * هل البطاقة الحاوية حاليًا في وضع التكديس اللاصق فعليًا؟ يستخدمها محتوى
+ * داخل بطاقة يحتاج تكييف سلوكه (مثل تحديد ارتفاع لوحة تتمدّد) بدل تعطيل
+ * المجموعة كلها عند نموّه — راجع IntegratedApproach.
+ */
+export function useIsStackedActive() {
+  return useContext(StackContext)?.enabled ?? false;
+}
 
 export function StackedSectionGroup({
   children,
