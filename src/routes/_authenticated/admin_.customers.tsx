@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useRouteContext } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminShell } from "@/components/masar/admin-shell";
 import { ReasonDialog } from "@/components/masar/reason-dialog";
 import { leadStatuses, leadStatusLabel } from "@/data/lead-status";
 import { isCurrentUserAdmin, notifyPendingChanged, PENDING_STATUS } from "@/lib/admin-review";
+import { PERMISSIONS } from "@/lib/permissions";
 import {
   buildTemplateCsv,
   importColumns,
@@ -41,10 +42,13 @@ type Customer = {
   source: string;
   status: string;
   created_at: string;
+  assigned_to: string | null;
+  service_value: number | null;
+  value_confirmed_at: string | null;
 };
 
 const SELECT =
-  "id, name, phone, email, company, service, message, notes, source, status, created_at";
+  "id, name, phone, email, company, service, message, notes, source, status, created_at, assigned_to, service_value, value_confirmed_at";
 
 const field =
   "w-full rounded-xl border border-hairline bg-background px-4 py-2.5 text-sm outline-none focus:border-primary";
@@ -63,6 +67,11 @@ const emptyDraft = {
 };
 
 function CustomersPage() {
+  const { user, permissions } = useRouteContext({ from: "/_authenticated" });
+  // الموظف (read_all دون requests.assign) يرى العملاء المُسنَدين إليه فقط؛
+  // الإدمن (يملك assign) يرى الجميع. قيمة المبيعات تظهر لطاقم الطلبات (read_all).
+  const canSeeAllCustomers = permissions.has(PERMISSIONS.requestsAssign);
+  const canViewSalesValue = permissions.has(PERMISSIONS.requestsReadAll);
   const [items, setItems] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -218,6 +227,8 @@ function CustomersPage() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return items.filter((r) => {
+      // الموظف يرى العملاء المُسنَدين إليه فقط؛ الإدمن يرى الجميع.
+      const matchesScope = canSeeAllCustomers || r.assigned_to === user.id;
       const matchesStatus = statusFilter === "all" || r.status === statusFilter;
       const matchesSearch =
         !q ||
@@ -225,9 +236,19 @@ function CustomersPage() {
         r.phone.toLowerCase().includes(q) ||
         (r.email ?? "").toLowerCase().includes(q) ||
         (r.company ?? "").toLowerCase().includes(q);
-      return matchesStatus && matchesSearch;
+      return matchesScope && matchesStatus && matchesSearch;
     });
-  }, [items, search, statusFilter]);
+  }, [items, search, statusFilter, canSeeAllCustomers, user.id]);
+
+  // إجمالي قيمة المبيعات المعتمدة عبر ما يراه هذا المستخدم فعليًا (بعد الفلترة).
+  const confirmedSalesTotal = useMemo(
+    () =>
+      filtered.reduce(
+        (sum, r) => (r.value_confirmed_at ? sum + Number(r.service_value ?? 0) : sum),
+        0,
+      ),
+    [filtered],
+  );
 
   const validCount = preview?.filter((r) => r.errors.length === 0 && !r.duplicate).length ?? 0;
   const errorCount = preview?.filter((r) => r.errors.length > 0).length ?? 0;
@@ -534,6 +555,11 @@ function CustomersPage() {
       <p className="mt-6 text-sm font-semibold text-muted-foreground">
         {filtered.length} من {items.length} عميل
       </p>
+      {canViewSalesValue && (
+        <p className="mt-1 text-sm font-semibold text-navy">
+          إجمالي قيمة المبيعات المعتمدة: {confirmedSalesTotal.toLocaleString("ar-SA")} ر.س
+        </p>
+      )}
 
       {loading ? (
         <p className="mt-4 text-sm text-muted-foreground">جارٍ التحميل…</p>

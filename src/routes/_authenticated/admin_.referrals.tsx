@@ -60,6 +60,9 @@ function ReferralsPage() {
   const [loading, setLoading] = useState(true);
 
   const canSeePoints = permissions.has(PERMISSIONS.pointsReadOwn);
+  // قيمة المبيعات تُخفى تمامًا عن المسوّق (لا يملك requests.read_all)، ويراها
+  // الموظف الذي يستخدم هذه الصفحة نفسها لعرض إحالاته.
+  const canViewSalesValue = permissions.has(PERMISSIONS.requestsReadAll);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -160,12 +163,14 @@ function ReferralsPage() {
       {/* مؤشرات */}
       <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="عملاء محالون" value={String(totals.count)} />
-        <Stat label="طلبات مؤكدة القيمة" value={String(totals.confirmed)} />
-        <Stat
-          label="إجمالي قيمة الخدمات"
-          value={`${money(totals.value)} ر.س`}
-          hint="للطلبات المؤكدة فقط"
-        />
+        <Stat label="طلبات مكتملة" value={String(totals.confirmed)} />
+        {canViewSalesValue && (
+          <Stat
+            label="إجمالي قيمة الخدمات"
+            value={`${money(totals.value)} ر.س`}
+            hint="للطلبات المؤكدة فقط"
+          />
+        )}
         {canSeePoints && (
           <Stat label="رصيد النقاط" value={money(balance)} hint="محسوب من سجل النقاط" />
         )}
@@ -200,7 +205,7 @@ function ReferralsPage() {
               <span className="rounded-full bg-mist px-3 py-1 text-xs font-semibold text-navy/75">
                 {leadStatusLabel(r.status)}
               </span>
-              {r.value_confirmed_at && r.service_value !== null && (
+              {canViewSalesValue && r.value_confirmed_at && r.service_value !== null && (
                 <span className="rounded-full bg-growth/10 px-3 py-1 text-xs font-semibold text-growth">
                   {money(Number(r.service_value))} ر.س
                 </span>
