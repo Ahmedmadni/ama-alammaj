@@ -7,6 +7,7 @@ import type { Service } from "@/data/services";
 import { SectionHeader, CarouselArrows, Reveal } from "./section";
 import { SmartLeadForm } from "./smart-lead-form";
 import { ServiceDetailWithForm } from "./service-detail-with-form";
+import { useScrollStoryEnabled, useScrollStoryIndex } from "./scroll-story";
 import {
   GridBackground,
   GeometricShapes,
@@ -363,6 +364,7 @@ function FeaturedServiceImage({ src, alt }: { src: string; alt: string }) {
  * والمخصصة للرئيسية) عبر src/lib/services.functions.ts.
  */
 export function HomeServices({ services }: { services: Service[] }) {
+  const storyEnabled = useScrollStoryEnabled();
   const [featured, ...rest] = services;
   if (!featured) return null;
   const supporting = rest.slice(0, 3);
@@ -386,69 +388,192 @@ export function HomeServices({ services }: { services: Service[] }) {
           }
         />
 
-        <div className="mt-10 grid gap-5 lg:grid-cols-[1.3fr_1fr]">
-          <Link
-            to="/solutions/$slug"
-            params={{ slug: featured.id }}
-            className="group relative isolate flex h-full min-h-[24rem] flex-col justify-end overflow-hidden rounded-3xl border border-hairline shadow-lift"
-          >
-            <FeaturedServiceImage src={featured.image} alt={featured.title} />
-            <div
-              className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,oklch(0.303_0.087_255.9/0.92)_0%,oklch(0.303_0.087_255.9/0.35)_55%,transparent_100%)]"
+        {storyEnabled ? (
+          <ServicesScrollStory featured={featured} supporting={supporting} />
+        ) : (
+          <ServicesStaticGrid featured={featured} supporting={supporting} />
+        )}
+      </div>
+    </section>
+  );
+}
+
+function ServicesStaticGrid({
+  featured,
+  supporting,
+}: {
+  featured: Service;
+  supporting: Service[];
+}) {
+  return (
+    <div className="mt-10 grid gap-5 lg:grid-cols-[1.3fr_1fr]">
+      <Link
+        to="/solutions/$slug"
+        params={{ slug: featured.id }}
+        className="group relative isolate flex h-full min-h-[24rem] flex-col justify-end overflow-hidden rounded-3xl border border-hairline shadow-lift"
+      >
+        <FeaturedServiceImage src={featured.image} alt={featured.title} />
+        <div
+          className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,oklch(0.303_0.087_255.9/0.92)_0%,oklch(0.303_0.087_255.9/0.35)_55%,transparent_100%)]"
+          aria-hidden
+        />
+        <div className="p-7 transition-transform duration-500 ease-out group-hover:-translate-y-1 sm:p-9">
+          {featured.category && (
+            <span className="text-xs font-bold uppercase tracking-[0.18em] text-primary-foreground/70">
+              {featured.category}
+            </span>
+          )}
+          <h3 className="font-display mt-3 max-w-md text-2xl font-semibold leading-[1.2] text-primary-foreground sm:text-3xl">
+            {featured.title}
+          </h3>
+          <p className="mt-4 max-w-md text-base leading-relaxed text-primary-foreground/85">
+            {featured.desc}
+          </p>
+          <span className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-primary-foreground">
+            اكتشف الخدمة
+            <span
+              className="h-px w-8 bg-primary-foreground/70 transition-all duration-300 group-hover:w-14"
               aria-hidden
             />
-            <div className="p-7 transition-transform duration-500 ease-out group-hover:-translate-y-1 sm:p-9">
-              {featured.category && (
-                <span className="text-xs font-bold uppercase tracking-[0.18em] text-primary-foreground/70">
-                  {featured.category}
+          </span>
+        </div>
+      </Link>
+
+      <div className="flex flex-col gap-5">
+        {supporting.map((s, i) => (
+          <Reveal key={s.id} delay={0.06 + i * 0.05} className="flex-1">
+            <Link
+              to="/solutions/$slug"
+              params={{ slug: s.id }}
+              className="group flex h-full items-center gap-4 rounded-2xl border border-hairline bg-background p-4 shadow-soft transition-colors hover:border-primary"
+            >
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-sky text-primary transition-transform duration-300 group-hover:scale-105">
+                <Icon name={s.icon} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-bold text-navy">{s.title}</span>
+                <span className="mt-1 line-clamp-1 block text-xs leading-relaxed text-muted-foreground">
+                  {s.desc}
+                </span>
+              </span>
+              <span
+                className="shrink-0 text-primary opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                aria-hidden
+              >
+                ←
+              </span>
+            </Link>
+          </Reveal>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * عرض "sticky scroll storytelling" لخدماتنا الرئيسية الثلاث على سطح
+ * المكتب فقط (راجع useScrollStoryEnabled): تبقى اللوحة اليسرى مثبّتة أثناء
+ * تمرير مسار طويل بارتفاع services.length * 70vh، وتتقدّم بطاقة الخدمة
+ * النشطة تباعًا حسب موضع التمرير — بلا تثبيت/pin على الجوال، وبلا حالة
+ * React تتحدّث إلا عند عبور حدّ فهرس جديد فعليًا (useScrollStoryIndex).
+ */
+function ServicesScrollStory({
+  featured,
+  supporting,
+}: {
+  featured: Service;
+  supporting: Service[];
+}) {
+  const all = [featured, ...supporting];
+  const trackRef = useRef<HTMLDivElement>(null);
+  const { activeIndex } = useScrollStoryIndex(trackRef, all.length);
+  const active = all[activeIndex] ?? featured;
+
+  return (
+    <div
+      ref={trackRef}
+      className="relative mt-10 hidden lg:block"
+      style={{ height: `${all.length * 70}vh` }}
+    >
+      <div className="sticky top-28 grid gap-10 lg:grid-cols-[1fr_1.3fr]">
+        <div className="flex flex-col justify-center">
+          <span className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
+            {String(activeIndex + 1).padStart(2, "0")} / {String(all.length).padStart(2, "0")}
+          </span>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={active.id}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {active.category && (
+                <span className="mt-3 block text-xs font-bold uppercase tracking-[0.18em] text-primary/70">
+                  {active.category}
                 </span>
               )}
-              <h3 className="font-display mt-3 max-w-md text-2xl font-semibold leading-[1.2] text-primary-foreground sm:text-3xl">
-                {featured.title}
+              <h3 className="font-display mt-3 text-2xl font-semibold leading-[1.15] text-navy sm:text-3xl">
+                {active.title}
               </h3>
-              <p className="mt-4 max-w-md text-base leading-relaxed text-primary-foreground/85">
-                {featured.desc}
+              <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
+                {active.desc}
               </p>
-              <span className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-primary-foreground">
+              <Link
+                to="/solutions/$slug"
+                params={{ slug: active.id }}
+                className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary"
+              >
                 اكتشف الخدمة
-                <span
-                  className="h-px w-8 bg-primary-foreground/70 transition-all duration-300 group-hover:w-14"
-                  aria-hidden
-                />
-              </span>
-            </div>
-          </Link>
+                <span aria-hidden>←</span>
+              </Link>
+            </motion.div>
+          </AnimatePresence>
 
-          <div className="flex flex-col gap-5">
-            {supporting.map((s, i) => (
-              <Reveal key={s.id} delay={0.06 + i * 0.05} className="flex-1">
-                <Link
-                  to="/solutions/$slug"
-                  params={{ slug: s.id }}
-                  className="group flex h-full items-center gap-4 rounded-2xl border border-hairline bg-background p-4 shadow-soft transition-colors hover:border-primary"
-                >
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-sky text-primary transition-transform duration-300 group-hover:scale-105">
-                    <Icon name={s.icon} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-bold text-navy">{s.title}</span>
-                    <span className="mt-1 line-clamp-1 block text-xs leading-relaxed text-muted-foreground">
-                      {s.desc}
-                    </span>
-                  </span>
-                  <span
-                    className="shrink-0 text-primary opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                    aria-hidden
-                  >
-                    ←
-                  </span>
-                </Link>
-              </Reveal>
+          <div className="mt-8 flex gap-2" aria-hidden>
+            {all.map((s, i) => (
+              <span
+                key={s.id}
+                className={cn(
+                  "h-1.5 rounded-full transition-all duration-300",
+                  i === activeIndex ? "w-8 bg-primary" : "w-1.5 bg-hairline",
+                )}
+              />
             ))}
           </div>
         </div>
+
+        <div className="flex flex-col justify-center gap-4">
+          {all.map((s, i) => (
+            <Link key={s.id} to="/solutions/$slug" params={{ slug: s.id }} className="block">
+              <motion.div
+                animate={{
+                  opacity: i === activeIndex ? 1 : 0.45,
+                  scale: i === activeIndex ? 1 : 0.97,
+                }}
+                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                className={cn(
+                  "flex items-center gap-4 rounded-2xl border p-5 transition-colors",
+                  i === activeIndex
+                    ? "border-primary bg-background shadow-lift"
+                    : "border-hairline bg-background hover:border-primary/40",
+                )}
+              >
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-sky text-primary">
+                  <ServiceGlyph name={s.icon} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-bold text-navy">{s.title}</span>
+                  <span className="mt-1 line-clamp-1 block text-xs leading-relaxed text-muted-foreground">
+                    {s.desc}
+                  </span>
+                </span>
+              </motion.div>
+            </Link>
+          ))}
+        </div>
       </div>
-    </section>
+    </div>
   );
 }
 
