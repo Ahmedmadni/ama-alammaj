@@ -232,7 +232,7 @@ export function WhyUsGrid({ items = whyUs }: { items?: typeof whyUs }) {
               </span>
               <h2
                 id="why-us-title"
-                className="font-display text-2xl font-semibold leading-[1.3] tracking-tight text-navy sm:text-3xl lg:text-[2rem]"
+                className="font-display text-2xl font-semibold leading-[1.15] tracking-tight text-navy sm:text-3xl lg:text-[2rem]"
               >
                 حلول مترابطة صُممت حول احتياجات مشروعك
               </h2>
@@ -403,7 +403,7 @@ export function HomeServices({ services }: { services: Service[] }) {
                   {featured.category}
                 </span>
               )}
-              <h3 className="font-display mt-3 max-w-md text-2xl font-semibold leading-snug text-primary-foreground sm:text-3xl">
+              <h3 className="font-display mt-3 max-w-md text-2xl font-semibold leading-[1.2] text-primary-foreground sm:text-3xl">
                 {featured.title}
               </h3>
               <p className="mt-4 max-w-md text-base leading-relaxed text-primary-foreground/85">

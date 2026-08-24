@@ -50,6 +50,13 @@ html[dir="rtl"] {
   --font-sans: "Alexandria", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Alexandria", ui-sans-serif, system-ui, sans-serif;
 
+  /*
+   * إحكام إيقاع العناوين: leading-tight تستخدمها كل عناوين H1 الرئيسية
+   * (صفحات/أقسام هيرو) عبر الموقع، فتعديل الرمز هنا مركزيًا يشدّها كلها
+   * دون لمس كل مكوّن على حدة. لا يمسّ نصوص الفقرات (تستخدم leading-relaxed).
+   */
+  --leading-tight: 1.1;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

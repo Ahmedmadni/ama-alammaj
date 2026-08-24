@@ -50,7 +50,7 @@ export function SectionHeader({
         )}
         <h2
           className={cn(
-            "font-display text-2xl font-semibold leading-[1.3] tracking-tight sm:text-3xl lg:text-[2rem]",
+            "font-display text-2xl font-semibold leading-[1.15] tracking-tight sm:text-3xl lg:text-[2rem]",
             tone === "dark" ? "text-primary-foreground" : "text-navy",
           )}
         >
