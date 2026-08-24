@@ -83,9 +83,9 @@ export function PartnerMarquee() {
   );
 }
 
-export function CTASection({ compact = false }: { compact?: boolean }) {
+export function CTASection({ stickyCard = false }: { stickyCard?: boolean }) {
   const state = useStickySectionCard();
-  const enabled = compact && state.enabled;
+  const enabled = stickyCard && state.enabled;
 
   const inner = (
     <>
@@ -124,10 +124,7 @@ export function CTASection({ compact = false }: { compact?: boolean }) {
             loading="lazy"
             width={1200}
             height={912}
-            className={cn(
-              "img-editorial w-full object-cover",
-              compact ? "h-48 lg:h-60" : "h-64 lg:h-80",
-            )}
+            className="img-editorial h-64 w-full object-cover lg:h-80"
           />
         </div>
       </div>
@@ -135,9 +132,9 @@ export function CTASection({ compact = false }: { compact?: boolean }) {
   );
 
   return (
-    <section id="cta" className={compact ? "py-10 lg:py-12" : "py-20 lg:py-28"}>
+    <section id="cta" className="py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        {compact ? (
+        {stickyCard ? (
           // بطاقة الرئيسية الختامية: تبقى ثابتة قليلًا ثم يعلوها الفوتر
           // طبيعيًا. تحافظ على عرضها المحدود بـmax-w-7xl (لا تمتد شبه ملء
           // الشاشة كبقية البطاقات) لأن هذا هو التصميم المعتمد لهذا القسم.

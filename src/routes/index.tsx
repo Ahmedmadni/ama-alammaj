@@ -153,7 +153,7 @@ function Index() {
         )}
 
         <StatsBar />
-        <CTASection compact />
+        <CTASection stickyCard />
       </main>
       <Footer />
     </div>
