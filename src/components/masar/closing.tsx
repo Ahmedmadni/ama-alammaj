@@ -210,10 +210,9 @@ export function Footer() {
               <ul className="mt-4 space-y-2.5">
                 {(
                   [
-                    { label: "حلول الشركات الناشئة", slug: "startups" },
-                    { label: "الحلول الرقمية", slug: "digital" },
-                    { label: "حلول التسويق والنمو", slug: "marketing" },
-                    { label: "دعم التنظيم والتشغيل", slug: "ops" },
+                    { label: "الدعم الإداري والتشغيلي", slug: "admin-operations-support" },
+                    { label: "التسويق وأبحاث السوق", slug: "marketing-market-research" },
+                    { label: "الذكاء الاصطناعي والحلول الرقمية", slug: "ai-digital-solutions" },
                   ] as const
                 ).map((l) => (
                   <li key={l.slug}>

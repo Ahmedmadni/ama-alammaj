@@ -9,7 +9,7 @@ import { RelatedArticles } from "@/components/masar/related-articles";
 import { LEAD_SOURCES } from "@/data/journey";
 import { listPublicServices } from "@/lib/services.functions";
 import { listPublicArticlesPage } from "@/lib/articles.functions";
-import { categoryForService, labelsForCategory } from "@/data/article-categories";
+import { categoryForService, labelsForService } from "@/data/article-categories";
 import { SITE_URL } from "@/data/site";
 
 export const Route = createFileRoute("/solutions/$slug")({
@@ -19,13 +19,17 @@ export const Route = createFileRoute("/solutions/$slug")({
     if (!service) throw notFound();
     const others = services.filter((x) => x.id !== service.id).slice(0, 3);
 
-    // مقالات ذات صلة بهذه الخدمة تحديدًا، عبر تصنيف المقالات المقابل لها
-    // في المصدر الموحّد (article-categories.ts) — أحدث 3 مقالات منشورة فقط.
+    // مقالات ذات صلة بهذه الخدمة تحديدًا، عبر كل تصنيفات المقالات المرتبطة
+    // بها في المصدر الموحّد (article-categories.ts) — قد يقود أكثر من تصنيف
+    // تحريري لنفس الخدمة الرئيسية (علاقة N:1)، فتُجمع كل صياغاتها معًا عند
+    // الاستعلام. category يبقى تصنيفًا واحدًا تمثيليًا لعنوان القسم ورابط
+    // الأرشيف. أحدث 3 مقالات منشورة فقط.
     const category = categoryForService(service.id);
-    const relatedArticles = category
+    const relatedLabels = labelsForService(service.id);
+    const relatedArticles = relatedLabels.length
       ? (
           await listPublicArticlesPage({
-            data: { page: 1, pageSize: 3, categories: labelsForCategory(category) },
+            data: { page: 1, pageSize: 3, categories: relatedLabels },
           })
         ).items
       : [];
