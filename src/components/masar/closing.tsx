@@ -8,6 +8,7 @@ import { CommercialRegisterModal } from "@/components/ui/commercial-register-mod
 import { CallToActionBackground } from "@/components/ui/vectors";
 import { cn } from "@/lib/utils";
 import { Logo } from "./navigation";
+import { useStickySectionCard } from "./stacked-sections";
 
 const footerSocials: { key: SiteSettingsKey; label: string }[] = [
   { key: "linkedin", label: "in" },
@@ -82,63 +83,93 @@ export function PartnerMarquee() {
   );
 }
 
-export function CTASection({ compact = false }: { compact?: boolean }) {
-  return (
-    <section id="cta" className={compact ? "py-10 lg:py-12" : "py-20 lg:py-28"}>
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        {/* ذروة المكدّس: اللوحة ترتفع وتستقر بثبات. الحركة على الغلاف فقط —
-            الأزرار والروابط بداخلها قابلة للنقر منذ اللحظة الأولى. */}
-        <motion.div
-          initial={{ opacity: 0, y: 26, scale: 0.985 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="relative isolate overflow-hidden rounded-[2.5rem] bg-navy shadow-lift"
-        >
-          {/* شبكة عقد مترابطة تعبّر عن تكامل الحلول خلف محتوى الدعوة للتواصل */}
-          <CallToActionBackground />
-          <svg
-            viewBox="0 0 1200 200"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-32 w-full text-primary-foreground/5"
-            aria-hidden
-          >
-            <path
-              fill="currentColor"
-              d="M0 200V120h60V90h40v30h50V60h30v60h60V40h40v80h70V70h50v50h60V20h30v100h70V80h40v40h60V50h35v70h60v-40h45v40h60V95h40v25h60V60h45v140z"
-            />
-          </svg>
+export function CTASection({ stickyCard = false }: { stickyCard?: boolean }) {
+  const state = useStickySectionCard();
+  const enabled = stickyCard && state.enabled;
 
-          <div className="relative grid items-center gap-10 p-8 sm:p-12 lg:grid-cols-[1.1fr_0.9fr] lg:p-16">
-            <div>
-              <h2 className="text-2xl font-semibold leading-[1.15] text-primary-foreground sm:text-3xl lg:text-4xl">
-                هل مشروعك مستعد للمرحلة التالية؟
-              </h2>
-              <p className="mt-4 max-w-xl text-sm leading-loose text-primary-foreground/75 sm:text-base">
-                ابدأ بتقييم احتياجات مشروعك، ودعنا نساعدك على ترتيب الأولويات واختيار الخطوة
-                المناسبة.
-              </p>
-              <a
-                href="/request"
-                className="mt-8 inline-flex rounded-full bg-primary-foreground px-7 py-3.5 text-sm font-bold text-navy transition-transform hover:-translate-y-0.5"
+  const inner = (
+    <>
+      {/* شبكة عقد مترابطة تعبّر عن تكامل الحلول خلف محتوى الدعوة للتواصل */}
+      <CallToActionBackground />
+      <svg
+        viewBox="0 0 1200 200"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-32 w-full text-primary-foreground/5"
+        aria-hidden
+      >
+        <path
+          fill="currentColor"
+          d="M0 200V120h60V90h40v30h50V60h30v60h60V40h40v80h70V70h50v50h60V20h30v100h70V80h40v40h60V50h35v70h60v-40h45v40h60V95h40v25h60V60h45v140z"
+        />
+      </svg>
+
+      <div className="relative grid items-center gap-10 p-8 sm:p-12 lg:grid-cols-[1.1fr_0.9fr] lg:p-16">
+        <div>
+          <h2 className="text-2xl font-semibold leading-[1.15] text-primary-foreground sm:text-3xl lg:text-4xl">
+            هل مشروعك مستعد للمرحلة التالية؟
+          </h2>
+          <p className="mt-4 max-w-xl text-sm leading-loose text-primary-foreground/75 sm:text-base">
+            ابدأ بتقييم احتياجات مشروعك، ودعنا نساعدك على ترتيب الأولويات واختيار الخطوة المناسبة.
+          </p>
+          <a
+            href="/request"
+            className="mt-8 inline-flex rounded-full bg-primary-foreground px-7 py-3.5 text-sm font-bold text-navy transition-transform hover:-translate-y-0.5"
+          >
+            احجز جلسة تعريفية
+          </a>
+        </div>
+        <div className="overflow-hidden rounded-3xl border border-primary-foreground/10">
+          <img
+            src={ctaImage}
+            alt="رجل أعمال سعودي يعمل على حاسب محمول في مكتب حديث بالرياض"
+            loading="lazy"
+            width={1200}
+            height={912}
+            className="img-editorial h-64 w-full object-cover lg:h-80"
+          />
+        </div>
+      </div>
+    </>
+  );
+
+  return (
+    <section id="cta" className="py-20 lg:py-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        {stickyCard ? (
+          // بطاقة الرئيسية الختامية: تبقى ثابتة قليلًا ثم يعلوها الفوتر
+          // طبيعيًا. تحافظ على عرضها المحدود بـmax-w-7xl (لا تمتد شبه ملء
+          // الشاشة كبقية البطاقات) لأن هذا هو التصميم المعتمد لهذا القسم.
+          <div ref={state.wrapperRef} style={state.wrapperStyle}>
+            <div className={cn(enabled && "sticky")} style={state.stickyStyle}>
+              <motion.div
+                ref={state.contentRef}
+                style={{
+                  transformOrigin: "center top",
+                  ...(enabled ? { scale: state.scale, y: state.y } : {}),
+                }}
+                className="relative isolate overflow-hidden rounded-[2.5rem] bg-navy shadow-lift"
               >
-                احجز جلسة تعريفية
-              </a>
-            </div>
-            <div className="overflow-hidden rounded-3xl border border-primary-foreground/10">
-              <img
-                src={ctaImage}
-                alt="رجل أعمال سعودي يعمل على حاسب محمول في مكتب حديث بالرياض"
-                loading="lazy"
-                width={1200}
-                height={912}
-                className={cn(
-                  "img-editorial w-full object-cover",
-                  compact ? "h-48 lg:h-60" : "h-64 lg:h-80",
+                {inner}
+                {enabled && (
+                  <motion.span
+                    aria-hidden
+                    style={{ opacity: state.veilOpacity }}
+                    className="pointer-events-none absolute inset-0 z-10 bg-navy"
+                  />
                 )}
-              />
+              </motion.div>
             </div>
           </div>
-        </motion.div>
+        ) : (
+          <motion.div
+            initial={{ opacity: 0, y: 26, scale: 0.985 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="relative isolate overflow-hidden rounded-[2.5rem] bg-navy shadow-lift"
+          >
+            {inner}
+          </motion.div>
+        )}
       </div>
     </section>
   );

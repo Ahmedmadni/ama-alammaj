@@ -7,7 +7,13 @@ import type { Service } from "@/data/services";
 import { SectionHeader, CarouselArrows, Reveal } from "./section";
 import { SmartLeadForm } from "./smart-lead-form";
 import { ServiceDetailWithForm } from "./service-detail-with-form";
-import { BOTTOM_GAP_PX, STICKY_TOP_PX, useIsStackedActive } from "./stacked-sections";
+import {
+  BOTTOM_GAP_PX,
+  StickySectionCardShell,
+  STICKY_TOP_PX,
+  useIsCompactDesktop,
+  useStickySectionCard,
+} from "./stacked-sections";
 import {
   GridBackground,
   GeometricShapes,
@@ -246,13 +252,44 @@ export function WhyUsGrid({
   compact?: boolean;
 }) {
   const [openItem, setOpenItem] = useState<string | null>(null);
-  return (
+  const state = useStickySectionCard();
+  const enabled = compact && state.enabled;
+  // ارتفاعات مضغوطة إضافيًا (حشو أقل) عند سطح مكتب قصير (لابتوبات 768/720px
+  // ارتفاعًا) — بلا حذف بنود أو تصغير خط، فقط حشو أقل حول المحتوى نفسه.
+  const shortDesktop = useIsCompactDesktop();
+  const sectionRef = useRef<HTMLElement>(null);
+  const baselineHeightRef = useRef(0);
+  const [detailMaxHeight, setDetailMaxHeight] = useState<number | undefined>(undefined);
+
+  useLayoutEffect(() => {
+    if (!openItem && sectionRef.current)
+      baselineHeightRef.current = sectionRef.current.scrollHeight;
+  }, [openItem]);
+
+  useLayoutEffect(() => {
+    if (!enabled || !openItem) {
+      setDetailMaxHeight(undefined);
+      return;
+    }
+    const compute = () => {
+      const available = window.innerHeight - STICKY_TOP_PX - BOTTOM_GAP_PX;
+      const SAFETY_BUFFER = 20;
+      const budget = available - baselineHeightRef.current - SAFETY_BUFFER;
+      setDetailMaxHeight(Math.max(160, budget));
+    };
+    compute();
+    window.addEventListener("resize", compute);
+    return () => window.removeEventListener("resize", compute);
+  }, [enabled, openItem]);
+
+  const section = (
     <section
+      ref={sectionRef}
       id="why-us"
       aria-labelledby="why-us-title"
       className={cn(
         "relative isolate overflow-hidden",
-        compact ? "py-10 lg:py-12" : "py-20 lg:py-28",
+        compact && shortDesktop ? "py-6 lg:py-7" : compact ? "py-10 lg:py-12" : "py-20 lg:py-28",
       )}
     >
       {/* شبكة نقاط خفيفة خلف المحتوى النصّي */}
@@ -321,7 +358,10 @@ export function WhyUsGrid({
                     type="button"
                     onClick={() => setOpenItem(active ? null : f.title)}
                     aria-expanded={active}
-                    className="group flex w-full items-start gap-4 py-6 text-start sm:gap-5"
+                    className={cn(
+                      "group flex w-full items-start gap-4 text-start sm:gap-5",
+                      compact && shortDesktop ? "py-3" : "py-6",
+                    )}
                   >
                     <span
                       className={cn(
@@ -347,13 +387,21 @@ export function WhyUsGrid({
                       </span>
                     </span>
                   </button>
-                  <ServiceDetailWithForm
-                    open={active}
-                    item={f}
-                    situation={`why-${i + 1}`}
-                    source="why-us"
-                    step="why-us"
-                  />
+                  <div
+                    style={
+                      active && detailMaxHeight
+                        ? { maxHeight: detailMaxHeight, overflowY: "auto" }
+                        : {}
+                    }
+                  >
+                    <ServiceDetailWithForm
+                      open={active}
+                      item={f}
+                      situation={`why-${i + 1}`}
+                      source="why-us"
+                      step="why-us"
+                    />
+                  </div>
                 </motion.div>
               );
             })}
@@ -362,6 +410,9 @@ export function WhyUsGrid({
       </div>
     </section>
   );
+
+  if (!compact) return section;
+  return <StickySectionCardShell state={state}>{section}</StickySectionCardShell>;
 }
 
 /** تدرّج ظهور بطاقات الخدمات — نمط خاص بهذه البطاقة لا يتكرّر في غيرها. */
@@ -394,10 +445,11 @@ export function HomeServices({
   services: Service[];
   compact?: boolean;
 }) {
+  const state = useStickySectionCard();
   const items = services.slice(0, 3);
   if (items.length === 0) return null;
 
-  return (
+  const section = (
     <section id="solutions" className={compact ? "py-10 lg:py-12" : "py-20 lg:py-28"}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SectionHeader
@@ -452,6 +504,9 @@ export function HomeServices({
       </div>
     </section>
   );
+
+  if (!compact) return section;
+  return <StickySectionCardShell state={state}>{section}</StickySectionCardShell>;
 }
 
 /**
@@ -529,26 +584,30 @@ const approachSteps = [
 export function IntegratedApproach({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState<string | null>(null);
   const selected = approachSteps.find((s) => s.no === open);
-  const stacked = useIsStackedActive();
-  const sectionRef = useRef<HTMLElement>(null);
+  const state = useStickySectionCard();
+  const enabled = compact && state.enabled;
   const baselineHeightRef = useRef(0);
   const [detailMaxHeight, setDetailMaxHeight] = useState<number | undefined>(undefined);
 
   // ارتفاع البطاقة بلا لوحة التفاصيل — يُلتقط كلما أُغلقت اللوحة (وعند
   // التركيب، إذ open تبدأ null)، فيبقى ثابتًا صحيحًا بصرف النظر عن أي مرحلة
   // فُتحت لاحقًا. useLayoutEffect لا useEffect: يُنفَّذ قبل الرسم فلا تظهر
-  // اللوحة بارتفاعها الطبيعي للحظة قبل تقييدها.
+  // اللوحة بارتفاعها الطبيعي للحظة قبل تقييدها. contentRef نفسه المستخدَم في
+  // قياس/تفعيل البطاقة داخل useStickySectionCard — لا حاجة لمرجع منفصل.
   useLayoutEffect(() => {
-    if (!open && sectionRef.current) baselineHeightRef.current = sectionRef.current.scrollHeight;
-  }, [open]);
+    if (!open && state.contentRef.current) {
+      baselineHeightRef.current = state.contentRef.current.scrollHeight;
+    }
+  }, [open, state.contentRef]);
 
-  // عند فتح مرحلة داخل بطاقة مكدّسة، تُحدّ لوحة التفاصيل بارتفاع البطاقة
+  // عند فتح مرحلة داخل بطاقة لاصقة، تُحدّ لوحة التفاصيل بارتفاع البطاقة
   // المتبقّي (تمرير داخلي عند الحاجة) بدل تركها تكبر بلا حدود — نموّها كان
-  // يُخرج البطاقة عن حدود الشاشة فيُطفئ ResizeObserver في StackedSectionGroup
-  // وضع التكديس للمجموعة كلها، محدثًا قفزة بصرية. لا قيد على الجوال/اللوحي
-  // أو عند تعطيل التكديس: اللوحة تتمدّد بحرّية في التدفّق الطبيعي كسابقًا.
+  // يُخرج البطاقة عن حدود الشاشة فيُعطّل ثباتها (ResizeObserver في
+  // useStickySectionCard يعيد القياس ويكتشف عدم الاتساع)، محدثًا قفزة
+  // بصرية. لا قيد على الجوال/اللوحي أو عند تعطيل الثبات: اللوحة تتمدّد
+  // بحرّية في التدفّق الطبيعي كسابقًا.
   useLayoutEffect(() => {
-    if (!stacked || !open) {
+    if (!enabled || !open) {
       setDetailMaxHeight(undefined);
       return;
     }
@@ -562,11 +621,10 @@ export function IntegratedApproach({ compact = false }: { compact?: boolean }) {
     compute();
     window.addEventListener("resize", compute);
     return () => window.removeEventListener("resize", compute);
-  }, [stacked, open]);
+  }, [enabled, open]);
 
-  return (
+  const section = (
     <section
-      ref={sectionRef}
       className={cn(
         "relative isolate overflow-hidden border-y border-hairline bg-gradient-to-b from-[#0b0b1f] via-navy to-[#0b0b1f] text-primary-foreground",
         compact ? "py-10 lg:py-12" : "py-20 lg:py-28",
@@ -655,6 +713,9 @@ export function IntegratedApproach({ compact = false }: { compact?: boolean }) {
       </div>
     </section>
   );
+
+  if (!compact) return section;
+  return <StickySectionCardShell state={state}>{section}</StickySectionCardShell>;
 }
 
 /**

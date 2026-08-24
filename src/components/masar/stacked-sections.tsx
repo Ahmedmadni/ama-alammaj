@@ -1,41 +1,41 @@
 import {
-  Children,
-  createContext,
-  useContext,
   useEffect,
   useRef,
   useState,
+  type CSSProperties,
   type ReactNode,
+  type RefObject,
 } from "react";
-import {
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-  type MotionValue,
-} from "motion/react";
+import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { cn } from "@/lib/utils";
 
 /**
- * أقسام الرئيسية كبطاقات متراكمة (stacked sticky cards).
+ * قسم رئيسي واحد كبطاقة لاصقة مستقلة (sticky section card).
  *
- * الفكرة: كل قسم بطاقة كاملة — عنوانها ومحتواها معًا داخل نفس العنصر
- * اللاصق، فلا يمكن أن ينفصل العنوان عن جسم القسم (وهي المشكلة التي ظهرت في
- * التنفيذ السابق حيث كان المحتوى الداخلي وحده لاصقًا). البطاقات أشقّاء
- * مباشرون، كلٌّ منها `position: sticky` عند نفس الإزاحة أسفل الهيدر مع
- * z-index تصاعدي، فترتفع كل بطاقة فوق سابقتها طبيعيًا أثناء التمرير بلا
- * مسارات تمرير صناعية: مسافة التمرير = مجموع ارتفاعات البطاقات نفسها.
+ * على عكس التصميم السابق (مجموعة بطاقات متجاورة إجباريًا)، كل قسم هنا
+ * مستقل تمامًا: لا يحتاج القسم التالي أن يكون بطاقة من النوع نفسه — أي
+ * محتوى طبيعي يليه في DOM يرتفع فوقه بصريًا تلقائيًا لأنه يُرسَم بعده
+ * (لا حاجة لـ z-index بين البطاقات، فكل بطاقة تتعامل فقط مع جارتها التالية
+ * في التدفّق، لا مع بقية بطاقات الصفحة).
  *
- * التفعيل مشروط: سطح مكتب (>=1024px) + عدم تفضيل تقليل الحركة + أن يتّسع
- * *كل* محتوى بطاقة داخل المساحة المتاحة تحت الهيدر. الشرط الأخير جوهري:
- * البطاقة اللاصقة الأطول من الشاشة يُقتطع أسفلها ولا يمكن الوصول إليه، لذا
- * نقيس فعليًا (ResizeObserver) وننزل إلى التدفّق الطبيعي بدل قصّ المحتوى.
+ * الآلية: حاوية خارجية (wrapperRef) بارتفاع = ارتفاع المحتوى الفعلي
+ * المُقاس + مسافة تثبيت PIN_PX (تبقى فيها البطاقة ثابتة بلا تغيير) + مسافة
+ * تراجع/كشف OVERLAP_PX (تتراجع فيها البطاقة بينما يرتفع فوقها ما يليها)،
+ * مع margin-bottom سالب بمقدار OVERLAP_PX يسحب العنصر التالي (أيًّا كان)
+ * ليتراكب فعليًا فوق نهاية هذه البطاقة أثناء مرحلة التراجع تحديدًا.
+ *
+ * القياس والتفعيل بطاقة بمفردها: ResizeObserver يراقب ارتفاع محتواها
+ * الفعلي (بما في ذلك نموّه لاحقًا، كفتح لوحة تفاصيل)، وتُعطَّل هذه البطاقة
+ * فقط إن لم يتّسع تحت الهيدر — لا تُعطَّل بقية البطاقات المختارة في الصفحة
+ * أبدًا، فكل بطاقة تستخدم نسخة مستقلة من الخطّاف.
  */
 
-/** إزاحة الهيدر الآمنة (الهيدر ~72px بأقصى حالاته) + هامش سفلي للبطاقة. */
 export const STICKY_TOP_PX = 96;
 export const BOTTOM_GAP_PX = 28;
+
+const PIN_PX = 100;
+const OVERLAP_PX = 200;
+const PIN_FRACTION = PIN_PX / (PIN_PX + OVERLAP_PX);
 
 /**
  * سطح مكتب فعلي — عبر matchMedia لا مستمع تمرير، فالتكلفة لمرة واحدة.
@@ -60,83 +60,74 @@ export function useScrollStoryEnabled(minWidth = 1024) {
   return isDesktop && !prefersReducedMotion;
 }
 
-type StackContextValue = {
+/**
+ * سطح مكتب بارتفاع نافذة قصير (لابتوبات شائعة بدقة 1366×768 أو 1280×720) —
+ * تستخدمه أقسام قد يزيد محتواها الأساسي عن المساحة المتاحة تحت الهيدر عند
+ * هذه الأطوال، لتقليل الحشو الرأسي فقط (لا حذف محتوى ولا تصغير خط).
+ */
+export function useIsCompactDesktop() {
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const mql = window.matchMedia("(min-width: 1024px) and (max-height: 820px)");
+    const update = () => setCompact(mql.matches);
+    update();
+    mql.addEventListener("change", update);
+    return () => mql.removeEventListener("change", update);
+  }, []);
+  return compact;
+}
+
+export type StickyCardState = {
+  contentRef: RefObject<HTMLDivElement | null>;
+  wrapperRef: RefObject<HTMLDivElement | null>;
   enabled: boolean;
-  count: number;
-  progress: MotionValue<number>;
-  /** نسبة تقدّم المجموعة التي تلتصق عندها كل بطاقة — تُقاس فعليًا لا تُقدَّر. */
-  stickPoints: number[];
+  wrapperStyle: CSSProperties;
+  stickyStyle: CSSProperties;
+  scale: MotionValue<number>;
+  y: MotionValue<number>;
+  veilOpacity: MotionValue<number>;
 };
 
-/** مقارنة سطحية تمنع إعادة التصيير عند إعادة قياس تعطي النتيجة نفسها. */
-function sameNumbers(a: number[], b: number[]) {
-  return a.length === b.length && a.every((v, i) => Math.abs(v - (b[i] ?? 0)) < 0.0005);
-}
-
-const StackContext = createContext<StackContextValue | null>(null);
-
 /**
- * هل البطاقة الحاوية حاليًا في وضع التكديس اللاصق فعليًا؟ يستخدمها محتوى
- * داخل بطاقة يحتاج تكييف سلوكه (مثل تحديد ارتفاع لوحة تتمدّد) بدل تعطيل
- * المجموعة كلها عند نموّه — راجع IntegratedApproach.
+ * خطّاف بطاقة لاصقة واحدة. يُستدعى دون شرط (قواعد الخطّافات) حتى من مكوّنات
+ * تُستخدم أحيانًا خارج سياق الرئيسية بلا تأثير حقيقي — طالما لم تُستخدم
+ * قيمه في الرسم فلا تُلحَق أي مستمعات فعلية بعقدة DOM حقيقية.
  */
-export function useIsStackedActive() {
-  return useContext(StackContext)?.enabled ?? false;
-}
-
-export function StackedSectionGroup({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  const groupRef = useRef<HTMLDivElement>(null);
-  const count = Children.count(children);
+export function useStickySectionCard(): StickyCardState {
+  const contentRef = useRef<HTMLDivElement>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const [enabled, setEnabled] = useState(false);
+  const [wrapperHeight, setWrapperHeight] = useState<number | null>(null);
+  // موضع بداية التثبيت على مقياس التمرير الفعلي (scrollY المطلق للمستند)،
+  // لا نسبة "بداية/نهاية الهدف مقابل حدود الشاشة": تلك النسبة (عبر
+  // target+offset) تحسب مدى التمرير كـ(ارتفاع الهدف - ارتفاع الشاشة)، فيصبح
+  // سالبًا إن كانت البطاقة أقصر من الشاشة (شائع هنا) وتنكسر الحركة كليًا.
+  // بدلًا من ذلك: تقدّم ثابت طوله PIN_PX+OVERLAP_PX بالبكسل تمامًا، بصرف
+  // النظر عن ارتفاع الشاشة أو المحتوى.
+  const pinStartRef = useRef(0);
   const isDesktop = useIsDesktop(1024);
   const prefersReducedMotion = useReducedMotion();
-  const [fits, setFits] = useState(false);
-  const [stickPoints, setStickPoints] = useState<number[]>([]);
-
-  // تقدّم التمرير عبر المجموعة كاملة: 0 عند وصول أعلاها لأعلى الشاشة و1 عند
-  // خروج أسفلها. قيمة حركة خام — لا تُسبّب أي إعادة تصيير في React.
-  const { scrollYProgress } = useScroll({
-    target: groupRef,
-    offset: ["start start", "end end"],
-  });
-
   const candidate = isDesktop && !prefersReducedMotion;
 
   useEffect(() => {
     if (!candidate) {
-      setFits(false);
+      setEnabled(false);
+      setWrapperHeight(null);
       return;
     }
-    const el = groupRef.current;
+    const el = contentRef.current;
     if (!el) return;
 
     let frame = 0;
     const measure = () => {
       const available = window.innerHeight - STICKY_TOP_PX - BOTTOM_GAP_PX;
-      const cards = Array.from(el.children) as HTMLElement[];
-      setFits(
-        cards.length > 1 &&
-          cards.every((card) => {
-            const surface = (card.firstElementChild as HTMLElement | null) ?? card;
-            return surface.scrollHeight <= available;
-          }),
-      );
-
-      // نقطة التصاق كل بطاقة على مقياس تقدّم المجموعة. تُشتق من الموضع
-      // التخطيطي الفعلي (offsetTop داخل المجموعة `relative`) لا من قسمة
-      // متساوية: القسمة المتساوية تجعل البطاقة القادمة تبدأ التراجع قبل أن
-      // تصل مكانها فتبدو شفافة وتظهر البطاقة التي تحتها من خلالها.
-      const span = el.offsetHeight - window.innerHeight;
-      if (span > 0) {
-        const points = cards.map((card) =>
-          Math.min(1, Math.max(0, (card.offsetTop - STICKY_TOP_PX) / span)),
-        );
-        setStickPoints((prev) => (sameNumbers(prev, points) ? prev : points));
+      const h = el.scrollHeight;
+      const fits = h <= available;
+      setEnabled(fits);
+      setWrapperHeight(fits ? h + PIN_PX + OVERLAP_PX : null);
+      if (wrapperRef.current) {
+        const docTop = wrapperRef.current.getBoundingClientRect().top + window.scrollY;
+        pinStartRef.current = docTop - STICKY_TOP_PX;
       }
     };
     const schedule = () => {
@@ -145,8 +136,8 @@ export function StackedSectionGroup({
     };
 
     schedule();
-    // يراقب نمو المحتوى أيضًا (مثل فتح لوحة تفاصيل داخل قسم): إن تجاوز
-    // المحتوى الشاشة ننزل للتدفّق الطبيعي بدل قصّ ما فتحه المستخدم للتو.
+    // يراقب نمو المحتوى أيضًا (مثل فتح لوحة تفاصيل داخل القسم)، فتُعاد
+    // القياس تلقائيًا بدل ترك حالة قديمة.
     const observer = new ResizeObserver(schedule);
     observer.observe(el);
     window.addEventListener("resize", schedule);
@@ -157,85 +148,79 @@ export function StackedSectionGroup({
     };
   }, [candidate]);
 
-  const enabled = candidate && fits;
+  // scrollY نافذة واحدة يشترك جميع منادي هذا الخطّاف في تتبّعها داخليًا عبر
+  // motion/react (لا مستمع تمرير إضافي من عندنا) — قيمة حركة خام، والدالة
+  // التحويلية أدناه تقرأ pinStartRef.current الأحدث في كل استدعاء، فلا حاجة
+  // لإعادة إنشائها عند تغيّر القياس.
+  const { scrollY } = useScroll();
+  const progress = useTransform(scrollY, (v) => {
+    const span = PIN_PX + OVERLAP_PX;
+    return Math.min(1, Math.max(0, (v - pinStartRef.current) / span));
+  });
+  const scale = useTransform(progress, [0, PIN_FRACTION, 1], [1, 1, 0.978]);
+  const y = useTransform(progress, [0, PIN_FRACTION, 1], [0, 0, -14]);
+  // الخفوت يتم بحجاب معتم فوق البطاقة لا بخفض شفافيتها، فلا تصبح زجاجية
+  // يظهر القسم التالي من خلالها قبل أوانه.
+  const veilOpacity = useTransform(progress, [0, PIN_FRACTION, 1], [0, 0, 0.14]);
 
+  const wrapperStyle: CSSProperties =
+    enabled && wrapperHeight ? { height: wrapperHeight, marginBottom: -OVERLAP_PX } : {};
+  const stickyStyle: CSSProperties = enabled ? { top: STICKY_TOP_PX } : {};
+
+  return { contentRef, wrapperRef, enabled, wrapperStyle, stickyStyle, scale, y, veilOpacity };
+}
+
+/** يرسم هيكل البطاقة من حالة مُحسَبة مسبقًا — يُستخدم مباشرةً من مكوّنات تحتاج قيمة enabled لمنطقها الداخلي (كتقييد ارتفاع لوحة تتمدّد). */
+export function StickySectionCardShell({
+  state,
+  className,
+  children,
+}: {
+  state: StickyCardState;
+  className?: string;
+  children: ReactNode;
+}) {
+  const { contentRef, wrapperRef, enabled, wrapperStyle, stickyStyle, scale, y, veilOpacity } =
+    state;
   return (
-    <StackContext.Provider value={{ enabled, count, progress: scrollYProgress, stickPoints }}>
-      {/* isolate: يحصر z-index البطاقات داخل المجموعة فلا تنافس الهيدر الثابت. */}
-      <div
-        ref={groupRef}
-        className={cn("relative isolate", !enabled && "space-y-6 lg:space-y-8", className)}
-      >
-        {children}
+    <div ref={wrapperRef} style={wrapperStyle}>
+      <div className={cn(enabled && "sticky")} style={stickyStyle}>
+        <motion.div
+          ref={contentRef}
+          style={{ transformOrigin: "center top", ...(enabled ? { scale, y } : {}) }}
+          className={cn(
+            // سطح البطاقة يبقى على كل المقاسات (تسلسل بصري للبطاقات على
+            // الجوال أيضًا)؛ الخلفية معتمة إجباريًا حتى تغطّي ما قبلها.
+            "relative mx-3 overflow-hidden rounded-[1.75rem] border border-hairline bg-background shadow-lift sm:mx-4 lg:mx-6",
+            className,
+          )}
+        >
+          {children}
+          {enabled && (
+            <motion.span
+              aria-hidden
+              style={{ opacity: veilOpacity }}
+              className="pointer-events-none absolute inset-0 z-10 bg-navy"
+            />
+          )}
+        </motion.div>
       </div>
-    </StackContext.Provider>
+    </div>
   );
 }
 
-export function StackedSection({
-  index,
+/** غلاف بسيط لقسم لا يحتاج الوصول إلى enabled من داخله. */
+export function StickySectionCard({
   children,
   className,
 }: {
-  index: number;
   children: ReactNode;
   className?: string;
 }) {
-  const ctx = useContext(StackContext);
-  // قيمة احتياطية ثابتة حتى تبقى ترتيبية الخطّافات واحدة خارج المجموعة.
-  const fallbackProgress = useMotionValue(0);
-  const progress = ctx?.progress ?? fallbackProgress;
-  const count = ctx?.count ?? 1;
-  const enabled = ctx?.enabled ?? false;
-
-  // البطاقة تتراجع بالضبط بين لحظة التصاقها ولحظة التصاق التالية فوقها —
-  // أي طوال صعود البطاقة التالية عليها، لا قبل ذلك.
-  const points = ctx?.stickPoints ?? [];
-  const measuredStart = points[index];
-  const measuredEnd = points[index + 1];
-  const start = measuredStart ?? index / count;
-  const rawEnd = measuredEnd ?? (index + 1) / count;
-  // useTransform يتطلّب مدى تصاعديًا صارمًا.
-  const end = rawEnd > start ? rawEnd : start + 0.001;
-
-  const scale = useTransform(progress, [start, end], [1, 0.975]);
-  const y = useTransform(progress, [start, end], [0, -14]);
-  // الخفوت يتم بحجاب معتم فوق البطاقة لا بخفض شفافيتها: خفض الشفافية كان
-  // يجعل البطاقة المتراجعة زجاجية فتظهر البطاقة التي تحتها من خلالها.
-  const veilOpacity = useTransform(progress, [start, end], [0, 0.14]);
-
-  // البطاقة الأخيرة لا يعلوها شيء، فلا تتراجع.
-  const recede = enabled && index < count - 1;
-
+  const state = useStickySectionCard();
   return (
-    <div
-      className={cn(enabled && "sticky")}
-      style={enabled ? { top: STICKY_TOP_PX, zIndex: index + 1 } : {}}
-    >
-      <motion.div
-        style={{
-          transformOrigin: "center top",
-          ...(recede ? { scale, y } : {}),
-        }}
-        className={cn(
-          // سطح البطاقة نفسه يبقى على كل المقاسات (تسلسل بصري للبطاقات على
-          // الجوال أيضًا)؛ الخلفية معتمة إجباريًا حتى تغطّي البطاقة سابقتها.
-          // الارتفاع طبيعي لا مفروض: البطاقة بطول قسمها تمامًا فلا تظهر
-          // أشرطة فارغة حوله، ونقاط الالتصاق تُقاس فعليًا فلا تشترط تساوي
-          // الارتفاعات.
-          "relative mx-3 overflow-hidden rounded-[1.75rem] border border-hairline bg-background shadow-lift sm:mx-4 lg:mx-6",
-          className,
-        )}
-      >
-        {children}
-        {recede && (
-          <motion.span
-            aria-hidden
-            style={{ opacity: veilOpacity }}
-            className="pointer-events-none absolute inset-0 z-10 bg-navy"
-          />
-        )}
-      </motion.div>
-    </div>
+    <StickySectionCardShell state={state} className={className ?? ""}>
+      {children}
+    </StickySectionCardShell>
   );
 }
