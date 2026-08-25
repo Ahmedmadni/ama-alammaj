@@ -46,7 +46,15 @@ const checks = [
     name: "sticky cards use measured cover distance",
     pass: () => {
       const source = read("src/components/masar/stacked-sections.tsx");
-      return source.includes("coverDistanceRef") && source.includes("ResizeObserver");
+      const geometry = read("src/lib/sticky-geometry.ts");
+      const tests = read("src/lib/sticky-geometry.test.ts");
+      return (
+        source.includes("coverDistanceRef") &&
+        source.includes("ResizeObserver") &&
+        source.includes("calculateStickyGeometry") &&
+        geometry.includes("wrapperHeight: safeContentHeight + STICKY_PIN_PX + coverDistance") &&
+        tests.includes('describe("calculateStickyGeometry"')
+      );
     },
   },
   {

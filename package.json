@@ -11,6 +11,7 @@
     "check:motion": "node scripts/check-motion.mjs",
     "preview": "vite preview",
     "lint": "eslint .",
+    "test": "bun test",
     "format": "prettier --write ."
   },
   "dependencies": {

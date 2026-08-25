@@ -9,6 +9,15 @@ import {
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { cn } from "@/lib/utils";
 import { motionDistance } from "@/lib/motion-tokens";
+import {
+  BOTTOM_GAP_PX,
+  MIN_COVER_PX,
+  STICKY_PIN_PX,
+  STICKY_TOP_PX,
+  calculateStickyGeometry,
+} from "@/lib/sticky-geometry";
+
+export { BOTTOM_GAP_PX, STICKY_TOP_PX } from "@/lib/sticky-geometry";
 
 /**
  * قسم رئيسي واحد كبطاقة لاصقة مستقلة (sticky section card).
@@ -31,13 +40,6 @@ import { motionDistance } from "@/lib/motion-tokens";
  * فقط إن لم يتّسع تحت الهيدر — لا تُعطَّل بقية البطاقات المختارة في الصفحة
  * أبدًا، فكل بطاقة تستخدم نسخة مستقلة من الخطّاف.
  */
-
-export const STICKY_TOP_PX = 96;
-export const BOTTOM_GAP_PX = 28;
-
-const PIN_PX = 110;
-const MIN_COVER_PX = 160;
-const COVER_BOTTOM_REVEAL_PX = 48;
 
 /**
  * سطح مكتب فعلي — عبر matchMedia لا مستمع تمرير، فالتكلفة لمرة واحدة.
@@ -125,17 +127,12 @@ export function useStickySectionCard(): StickyCardState {
 
     let frame = 0;
     const measure = () => {
-      const available = window.innerHeight - STICKY_TOP_PX - BOTTOM_GAP_PX;
       const h = el.scrollHeight;
-      const fits = h <= available;
-      const cover = Math.max(
-        MIN_COVER_PX,
-        Math.min(h - COVER_BOTTOM_REVEAL_PX, available - COVER_BOTTOM_REVEAL_PX),
-      );
-      coverDistanceRef.current = cover;
-      setEnabled(fits);
-      setCoverDistance(fits ? cover : 0);
-      setWrapperHeight(fits ? h + PIN_PX + cover : null);
+      const geometry = calculateStickyGeometry(h, window.innerHeight);
+      coverDistanceRef.current = geometry.coverDistance || MIN_COVER_PX;
+      setEnabled(geometry.fits);
+      setCoverDistance(geometry.coverDistance);
+      setWrapperHeight(geometry.wrapperHeight);
       if (wrapperRef.current) {
         const docTop = wrapperRef.current.getBoundingClientRect().top + window.scrollY;
         pinStartRef.current = docTop - STICKY_TOP_PX;
@@ -165,7 +162,7 @@ export function useStickySectionCard(): StickyCardState {
   // لإعادة إنشائها عند تغيّر القياس.
   const { scrollY } = useScroll();
   const exitProgress = useTransform(scrollY, (v) => {
-    const exitStart = pinStartRef.current + PIN_PX;
+    const exitStart = pinStartRef.current + STICKY_PIN_PX;
     return Math.min(1, Math.max(0, (v - exitStart) / coverDistanceRef.current));
   });
   const scale = useTransform(exitProgress, [0, 1], [1, 0.985]);
