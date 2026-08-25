@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { motion, useInView } from "motion/react";
+import { motion, useInView, useReducedMotion } from "motion/react";
 import { Link } from "@tanstack/react-router";
 import ctaImage from "@/assets/cta-professional.jpg";
 import { stats, legalNote } from "@/data/site";
@@ -7,6 +7,7 @@ import { useSiteSettings, type SiteSettingsKey } from "@/lib/site-settings";
 import { CommercialRegisterModal } from "@/components/ui/commercial-register-modal";
 import { CallToActionBackground } from "@/components/ui/vectors";
 import { cn } from "@/lib/utils";
+import { motionDistance, motionDuration, motionEase } from "@/lib/motion-tokens";
 import { Logo } from "./navigation";
 import { useStickySectionCard } from "./stacked-sections";
 
@@ -20,9 +21,14 @@ const footerSocials: { key: SiteSettingsKey; label: string }[] = [
 function Counter({ value }: { value: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
+  const reduceMotion = useReducedMotion();
   const [n, setN] = useState(0);
   useEffect(() => {
     if (!inView) return;
+    if (reduceMotion) {
+      setN(value);
+      return;
+    }
     let raf = 0;
     const start = performance.now();
     const tick = (t: number) => {
@@ -32,7 +38,7 @@ function Counter({ value }: { value: number }) {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [inView, value]);
+  }, [inView, reduceMotion, value]);
   return <span ref={ref}>+{n}</span>;
 }
 
@@ -104,10 +110,10 @@ export function CTASection({ stickyCard = false }: { stickyCard?: boolean }) {
 
       <div className="relative grid items-center gap-10 p-8 sm:p-12 lg:grid-cols-[1.1fr_0.9fr] lg:p-16">
         <div>
-          <h2 className="text-2xl font-semibold leading-[1.15] text-primary-foreground sm:text-3xl lg:text-4xl">
+          <h2 className="max-w-[18ch] text-[clamp(1.75rem,3.4vw,2.5rem)] font-semibold leading-[1.3] tracking-[-0.025em] text-balance text-primary-foreground">
             هل مشروعك مستعد للمرحلة التالية؟
           </h2>
-          <p className="mt-4 max-w-xl text-sm leading-loose text-primary-foreground/75 sm:text-base">
+          <p className="mt-5 max-w-[38rem] text-[0.95rem] leading-[1.9] text-pretty text-primary-foreground/75 sm:text-base">
             ابدأ بتقييم احتياجات مشروعك، ودعنا نساعدك على ترتيب الأولويات واختيار الخطوة المناسبة.
           </p>
           <a
@@ -161,10 +167,10 @@ export function CTASection({ stickyCard = false }: { stickyCard?: boolean }) {
           </div>
         ) : (
           <motion.div
-            initial={{ opacity: 0, y: 26, scale: 0.985 }}
+            initial={{ opacity: 0, y: motionDistance.reveal, scale: 0.985 }}
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
             viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: motionDuration.reveal, ease: motionEase }}
             className="relative isolate overflow-hidden rounded-[2.5rem] bg-navy shadow-lift"
           >
             {inner}
