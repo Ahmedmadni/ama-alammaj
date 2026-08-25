@@ -38,6 +38,25 @@ html[dir="rtl"] {
   direction: rtl;
 }
 
+html {
+  scroll-padding-top: 6rem;
+}
+
+/*
+ * خط تركيز موحّد كشبكة أمان لكل عناصر التحكم الأصلية والمخصصة. المكونات
+ * التي تملك focus-visible أدق تحتفظ بتنسيقها لأن قواعد utility أعلى خصوصية.
+ */
+:where(a, button, input, select, textarea, [role="button"]):focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);

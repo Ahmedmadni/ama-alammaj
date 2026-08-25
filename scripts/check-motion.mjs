@@ -11,6 +11,19 @@ const checks = [
     pass: () => read("src/styles.css").includes("prefers-reduced-motion: reduce"),
   },
   {
+    name: "keyboard users can bypass repeated navigation",
+    pass: () => {
+      const root = read("src/routes/__root.tsx");
+      const styles = read("src/styles.css");
+      return (
+        root.includes('href="#main-content"') &&
+        root.includes('id="main-content"') &&
+        root.includes("tabIndex={-1}") &&
+        styles.includes(":focus-visible")
+      );
+    },
+  },
+  {
     name: "scroll stories honor reduced motion",
     pass: () => {
       const source = read("src/components/masar/stacked-sections.tsx");
