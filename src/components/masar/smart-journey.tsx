@@ -89,7 +89,7 @@ export function SmartJourney({ services }: { services: Service[] }) {
                     setUnlocked(false);
                   }}
                   aria-pressed={active}
-                  whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+                  whileTap={reduceMotion ? {} : { scale: 0.98 }}
                   className={cn(
                     "relative isolate overflow-hidden rounded-2xl border px-4 py-3 text-start text-sm transition-colors",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
