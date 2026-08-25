@@ -26,14 +26,6 @@ export function ChallengesTicker() {
         </h2>
       </div>
       <div className="relative mt-5 overflow-hidden">
-        <div
-          className="pointer-events-none absolute inset-y-0 start-0 z-10 w-16 bg-gradient-to-l from-transparent to-mist"
-          aria-hidden
-        />
-        <div
-          className="pointer-events-none absolute inset-y-0 end-0 z-10 w-16 bg-gradient-to-r from-transparent to-mist"
-          aria-hidden
-        />
         <ul
           className="marquee-track list-none"
           style={{ "--marquee-gap": "0.75rem", "--marquee-duration": "38s" } as React.CSSProperties}

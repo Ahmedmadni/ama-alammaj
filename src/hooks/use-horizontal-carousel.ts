@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { carouselActionForKey } from "@/lib/carousel-navigation";
 
 type Options = {
   autoPlay?: boolean;
@@ -24,6 +25,8 @@ export function useHorizontalCarousel({
   const [dragging, setDragging] = useState(false);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const activeIndexRef = useRef(0);
   const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const step = useCallback(() => {
@@ -37,11 +40,25 @@ export function useHorizontalCarousel({
   const updateEdges = useCallback(() => {
     const el = ref.current;
     if (!el) return;
-    // في RTL يكون scrollLeft سالبًا أو تنازليًا حسب المتصفح
-    const max = el.scrollWidth - el.clientWidth;
-    const pos = Math.abs(el.scrollLeft);
-    setAtStart(!loop && pos < 8);
-    setAtEnd(!loop && pos > max - 8);
+    const slides = Array.from(el.querySelectorAll<HTMLElement>("[data-slide]"));
+    const containerStart = isRtl(el)
+      ? el.getBoundingClientRect().right
+      : el.getBoundingClientRect().left;
+    const nextIndex = slides.reduce(
+      (nearest, slide, index) => {
+        const rect = slide.getBoundingClientRect();
+        const slideStart = isRtl(el) ? rect.right : rect.left;
+        const distance = Math.abs(slideStart - containerStart);
+        return distance < nearest.distance ? { distance, index } : nearest;
+      },
+      { distance: Number.POSITIVE_INFINITY, index: 0 },
+    ).index;
+    if (nextIndex !== activeIndexRef.current) {
+      activeIndexRef.current = nextIndex;
+      setActiveIndex(nextIndex);
+    }
+    setAtStart(!loop && nextIndex === 0);
+    setAtEnd(!loop && nextIndex === Math.max(0, slides.length - 1));
   }, [loop]);
 
   const scrollByDir = useCallback(
@@ -161,15 +178,22 @@ export function useHorizontalCarousel({
     return () => el.removeEventListener("scroll", updateEdges);
   }, [updateEdges]);
 
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      scrollByDir(1);
+  const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const el = ref.current;
+    if (!el) return;
+    const action = carouselActionForKey(e.key, isRtl(el));
+    if (action === 0) return;
+    e.preventDefault();
+
+    if (action === "start" || action === "end") {
+      const slides = el.querySelectorAll<HTMLElement>("[data-slide]");
+      const target = action === "start" ? slides[0] : slides[slides.length - 1];
+      target?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
+      pauseTemporarily();
+      return;
     }
-    if (e.key === "ArrowRight") {
-      e.preventDefault();
-      scrollByDir(-1);
-    }
+
+    scrollByDir(action);
   };
 
   return {
@@ -178,6 +202,7 @@ export function useHorizontalCarousel({
     prev: () => scrollByDir(-1),
     atStart,
     atEnd,
+    activeIndex,
     dragging,
     onKeyDown,
     hoverProps: {

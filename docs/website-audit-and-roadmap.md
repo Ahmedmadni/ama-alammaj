@@ -211,9 +211,9 @@ public.service_requests id, name, phone, email, company, service, stage,
 
 | المعرّف | الملاحظة |
 |---------|----------|
-| **ENG-01** | ملفا قفل متعارضان: `bun.lock` + `package-lock.json` → بناء غير حتمي. يجب اعتماد واحد. |
+| **ENG-01** | ✅ تم اعتماد `bun.lock` وحده وتثبيت إصدار Bun في `package.json` لضمان بناء حتمي. |
 | **ENG-02** | لا اختبارات إطلاقًا (لا Vitest، لا Playwright). لا CI. |
-| **ENG-03** | لا GitHub Actions: لا فحص Lint/TypeScript/Build قبل الدمج. |
+| **ENG-03** | ✅ أضيف GitHub Actions لتشغيل التثبيت المقفل وLint وحواجز الحركة والبناء قبل الدمج. |
 | **ENG-04** | `react-query` مهيّأة وغير مستعملة؛ `zod` مثبّتة وغير مستعملة؛ `react-hook-form` مثبّتة وغير مستعملة في نماذج الموقع. |
 | **ENG-05** | نحو 30 مكوّن في `src/components/ui/` غير مستخدم — يزيد سطح الصيانة (شجرة الاهتزاز تعالج الحجم، لكن ليس الفوضى). |
 | **ENG-06** | لا مراقبة أخطاء إنتاجية (Sentry أو ما يعادله). يوجد `lovable-error-reporting` فقط. |

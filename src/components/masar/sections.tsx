@@ -1,5 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { motion, AnimatePresence, type Variants } from "motion/react";
+import {
+  motion,
+  AnimatePresence,
+  useMotionValueEvent,
+  useScroll,
+  useTransform,
+  type MotionValue,
+  type Variants,
+} from "motion/react";
 import { Link } from "@tanstack/react-router";
 import { useHorizontalCarousel } from "@/hooks/use-horizontal-carousel";
 import { solutions, growthStages, whyUs, processSteps, projectStages, systems } from "@/data/site";
@@ -12,6 +20,7 @@ import {
   StickySectionCardShell,
   STICKY_TOP_PX,
   useIsCompactDesktop,
+  useScrollStoryEnabled,
   useStickySectionCard,
 } from "./stacked-sections";
 import {
@@ -23,6 +32,8 @@ import {
   type WhyUsIconName,
 } from "@/components/ui/vectors";
 import { cn } from "@/lib/utils";
+import { motionDistance, motionDuration, motionEase, motionStagger } from "@/lib/motion-tokens";
+import { brandColors } from "@/lib/brand-colors";
 
 // أسماء أيقونات مكتبة WhyUsIcons المتّجهة. أي خدمة يحمل حقل icon فيها أحد
 // هذه الأسماء يُرسَم من المكتبة الأحدث؛ وإلا يعود للأيقونات القديمة أدناه
@@ -227,13 +238,114 @@ const whyUsItemVariants: Variants = {
  */
 const approachContainerVariants: Variants = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.16, delayChildren: 0.25 } },
+  visible: { transition: { staggerChildren: 0.13, delayChildren: 0.2 } },
 };
 
 const approachItemVariants: Variants = {
-  hidden: { y: 14, opacity: 0 },
-  visible: { y: 0, opacity: 1, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } },
+  hidden: { y: motionDistance.reveal, opacity: 0 },
+  visible: {
+    y: 0,
+    opacity: 1,
+    transition: { duration: motionDuration.reveal, ease: motionEase },
+  },
 };
+
+type ApproachStep = {
+  no: string;
+  title: string;
+  desc: string;
+  description: string;
+  benefits: string[];
+  keywords: string[];
+};
+
+/**
+ * مرحلة واحدة من قصة «نهجنا». لا نستخدم setState أثناء التمرير؛ كل مرحلة
+ * تقرأ MotionValue المشترك وتحوّله إلى تركيز بصري محلي. النقر يبقى مستقلًا
+ * لفتح التفاصيل، لذلك لا يفرض التمرير نموذجًا أو ينقل التركيز تلقائيًا.
+ */
+function ApproachStoryStep({
+  step,
+  index,
+  total,
+  progress,
+  storyEnabled,
+  active,
+  onToggle,
+}: {
+  step: ApproachStep;
+  index: number;
+  total: number;
+  progress: MotionValue<number>;
+  storyEnabled: boolean;
+  active: boolean;
+  onToggle: () => void;
+}) {
+  const center = (index + 0.5) / total;
+  const storyOpacity = useTransform(progress, (value) =>
+    Math.max(0.5, 1 - Math.abs(value - center) * total * 0.9),
+  );
+  const storyScale = useTransform(progress, (value) =>
+    Math.max(0.975, 1 - Math.abs(value - center) * 0.035),
+  );
+  const storyY = useTransform(progress, (value) =>
+    Math.min(8, Math.abs(value - center) * total * 4),
+  );
+  const dotBackground = useTransform(
+    progress,
+    [Math.max(0, center - 0.1), center, Math.min(1, center + 0.1)],
+    [brandColors.navy, brandColors.slate, brandColors.navy],
+  );
+  const dotBorder = useTransform(
+    progress,
+    [Math.max(0, center - 0.1), center, Math.min(1, center + 0.1)],
+    ["rgba(255,255,255,0.25)", brandColors.slate, "rgba(255,255,255,0.25)"],
+  );
+
+  return (
+    <motion.button
+      variants={approachItemVariants}
+      style={
+        storyEnabled && !active
+          ? { opacity: storyOpacity, scale: storyScale, y: storyY }
+          : undefined
+      }
+      whileHover={{ y: -4 }}
+      type="button"
+      onClick={onToggle}
+      aria-expanded={active}
+      className="group relative flex w-full items-start gap-4 text-start lg:flex-col lg:items-start lg:gap-0"
+    >
+      <motion.span
+        style={
+          storyEnabled && !active ? { backgroundColor: dotBackground, borderColor: dotBorder } : {}
+        }
+        className={cn(
+          "font-display relative z-10 grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 text-sm font-bold tabular-nums transition-colors",
+          active
+            ? "border-secondary bg-secondary text-primary-foreground"
+            : "border-primary-foreground/25 bg-navy text-primary-foreground/70 group-hover:border-secondary group-hover:text-secondary",
+        )}
+        aria-hidden
+      >
+        {step.no}
+      </motion.span>
+      <span className="min-w-0 flex-1 lg:mt-5">
+        <span className="block text-lg font-bold">{step.title}</span>
+        <span className="mt-2 block text-sm leading-relaxed text-primary-foreground/70">
+          {step.desc}
+        </span>
+        <span
+          className={cn(
+            "mt-3 block h-px bg-secondary transition-all",
+            active ? "w-12 opacity-100" : "w-0 opacity-0",
+          )}
+          aria-hidden
+        />
+      </span>
+    </motion.button>
+  );
+}
 
 /**
  * لماذا AMA — تركيبة تحريرية غير متماثلة (نص + خط زمني مرقّم) بدل شبكة
@@ -252,14 +364,29 @@ export function WhyUsGrid({
   compact?: boolean;
 }) {
   const [openItem, setOpenItem] = useState<string | null>(null);
+  const [focusIndex, setFocusIndex] = useState(0);
   const state = useStickySectionCard();
   const enabled = compact && state.enabled;
   // ارتفاعات مضغوطة إضافيًا (حشو أقل) عند سطح مكتب قصير (لابتوبات 768/720px
   // ارتفاعًا) — بلا حذف بنود أو تصغير خط، فقط حشو أقل حول المحتوى نفسه.
   const shortDesktop = useIsCompactDesktop();
   const sectionRef = useRef<HTMLElement>(null);
+  const spotlightEnabled = useScrollStoryEnabled(1024);
+  const { scrollYProgress: whyUsProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const spotlightY = useTransform(whyUsProgress, [0, 1], ["-30%", "115%"]);
+  const spotlightOpacity = useTransform(whyUsProgress, [0, 0.2, 0.8, 1], [0, 0.65, 0.65, 0]);
   const baselineHeightRef = useRef(0);
   const [detailMaxHeight, setDetailMaxHeight] = useState<number | undefined>(undefined);
+
+  useMotionValueEvent(whyUsProgress, "change", (value) => {
+    if (!spotlightEnabled || items.length === 0) return;
+    const local = Math.min(0.999, Math.max(0, (value - 0.2) / 0.6));
+    const next = Math.floor(local * items.length);
+    setFocusIndex((current) => (current === next ? current : next));
+  });
 
   useLayoutEffect(() => {
     if (!openItem && sectionRef.current)
@@ -294,6 +421,13 @@ export function WhyUsGrid({
     >
       {/* شبكة نقاط خفيفة خلف المحتوى النصّي */}
       <GridBackground variant="dots" className="opacity-60" />
+      {spotlightEnabled && (
+        <motion.div
+          aria-hidden
+          style={{ y: spotlightY, opacity: spotlightOpacity }}
+          className="pointer-events-none absolute inset-x-[8%] top-0 h-72 rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(0,102,255,0.09),transparent_68%)] blur-2xl"
+        />
+      )}
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
         <div
           className={cn(
@@ -311,11 +445,11 @@ export function WhyUsGrid({
               </span>
               <h2
                 id="why-us-title"
-                className="font-display text-2xl font-semibold leading-[1.15] tracking-tight text-navy sm:text-3xl lg:text-[2rem]"
+                className="font-display max-w-[20ch] text-[clamp(1.65rem,3.2vw,2.35rem)] font-semibold leading-[1.28] tracking-[-0.025em] text-balance text-navy"
               >
                 حلول مترابطة صُممت حول احتياجات مشروعك
               </h2>
-              <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground">
+              <p className="mt-5 max-w-[42rem] text-[0.95rem] leading-[1.9] text-pretty text-muted-foreground sm:text-base">
                 تجمع AMA BUSINESS SOLUTIONS بين الاستراتيجية الإدارية وتنظيم الأعمال والحلول الرقمية
                 والهوية البصرية والتسويق والدعم التشغيلي ضمن منظومة استشارات أعمال واحدة مترابطة،
                 لرواد الأعمال والشركات الناشئة والمنشآت الصغيرة في السعودية — بدل التعامل مع جهات
@@ -339,19 +473,28 @@ export function WhyUsGrid({
           >
             {items.map((f, i) => {
               const active = openItem === f.title;
+              const focused = spotlightEnabled && focusIndex === i;
+              const emphasized = active || focused;
               return (
                 <motion.div
                   key={f.title}
                   variants={whyUsItemVariants}
+                  animate={
+                    spotlightEnabled
+                      ? { y: focused ? -4 : 0, opacity: emphasized ? 1 : 0.72 }
+                      : undefined
+                  }
                   whileHover={{ y: -3 }}
-                  transition={{ duration: 0.25 }}
+                  transition={{ duration: motionDuration.micro, ease: motionEase }}
                   className={cn(
                     "rounded-2xl px-4 transition-all duration-300",
                     // زجاجية شفافة عند التفعيل/المرور، مع فاصل رفيع بين
                     // العناصر في الحالة العادية.
                     active
                       ? "border border-primary/20 bg-background/70 shadow-soft backdrop-blur-sm"
-                      : "border border-transparent border-t-hairline first:border-t-transparent hover:bg-background/50 hover:backdrop-blur-sm",
+                      : focused
+                        ? "border border-primary/10 bg-background/55 shadow-soft backdrop-blur-sm"
+                        : "border border-transparent border-t-hairline first:border-t-transparent hover:bg-background/50 hover:backdrop-blur-sm",
                   )}
                 >
                   <button
@@ -418,12 +561,18 @@ export function WhyUsGrid({
 /** تدرّج ظهور بطاقات الخدمات — نمط خاص بهذه البطاقة لا يتكرّر في غيرها. */
 const servicesContainerVariants: Variants = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.09, delayChildren: 0.08 } },
+  visible: {
+    transition: { staggerChildren: motionStagger.default, delayChildren: motionStagger.fast },
+  },
 };
 
 const servicesItemVariants: Variants = {
-  hidden: { y: 18, opacity: 0 },
-  visible: { y: 0, opacity: 1, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } },
+  hidden: { y: motionDistance.reveal, opacity: 0 },
+  visible: {
+    y: 0,
+    opacity: 1,
+    transition: { duration: motionDuration.reveal, ease: motionEase },
+  },
 };
 
 /**
@@ -488,7 +637,7 @@ export function HomeServices({
                 <h3 className="font-display mt-5 text-lg font-semibold leading-[1.2] text-navy">
                   {s.title}
                 </h3>
-                <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">
+                <p className="mt-3 line-clamp-4 flex-1 text-sm leading-[1.85] text-pretty text-muted-foreground">
                   {s.desc}
                 </p>
                 <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">
@@ -513,7 +662,7 @@ export function HomeServices({
  * منظومة الحلول — سردية موجزة توضح ربط الاستشارة بالتنفيذ عبر مراحل
  * متتابعة، بتصميم تحريري (خط زمني نصي) بدل مخطط تدفق SaaS.
  */
-const approachSteps = [
+const approachSteps: ApproachStep[] = [
   {
     no: "01",
     title: "الاستراتيجية",
@@ -585,6 +734,13 @@ export function IntegratedApproach({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState<string | null>(null);
   const selected = approachSteps.find((s) => s.no === open);
   const state = useStickySectionCard();
+  const sectionRef = useRef<HTMLElement>(null);
+  const storyEnabled = useScrollStoryEnabled(1024);
+  const { scrollYProgress: approachProgress } = useScroll({
+    target: compact ? state.wrapperRef : sectionRef,
+    offset: ["start 75%", "end 35%"],
+  });
+  const connectorProgress = useTransform(approachProgress, [0.08, 0.82], [0, 1]);
   const enabled = compact && state.enabled;
   const baselineHeightRef = useRef(0);
   const [detailMaxHeight, setDetailMaxHeight] = useState<number | undefined>(undefined);
@@ -625,6 +781,7 @@ export function IntegratedApproach({ compact = false }: { compact?: boolean }) {
 
   const section = (
     <section
+      ref={sectionRef}
       className={cn(
         "relative isolate overflow-hidden border-y border-hairline bg-gradient-to-b from-[#0b0b1f] via-navy to-[#0b0b1f] text-primary-foreground",
         compact ? "py-10 lg:py-12" : "py-20 lg:py-28",
@@ -645,6 +802,13 @@ export function IntegratedApproach({ compact = false }: { compact?: boolean }) {
         <div className="relative mt-12">
           {/* خط زمني أفقي متحرّك يربط نقاط المراحل على سطح المكتب */}
           <ApproachConnectors nodes={approachSteps.length} className="hidden lg:block" />
+          {storyEnabled && (
+            <motion.span
+              aria-hidden
+              style={{ scaleX: connectorProgress, transformOrigin: "right center" }}
+              className="pointer-events-none absolute top-[1.45rem] right-[5%] left-[5%] z-[1] hidden h-0.5 bg-secondary shadow-[0_0_16px_rgba(0,102,255,0.55)] lg:block"
+            />
+          )}
           <motion.div
             initial="hidden"
             whileInView="visible"
@@ -652,44 +816,19 @@ export function IntegratedApproach({ compact = false }: { compact?: boolean }) {
             variants={approachContainerVariants}
             className="grid gap-8 lg:grid-cols-5 lg:gap-6"
           >
-            {approachSteps.map((s, i) => {
-              const active = open === s.no;
+            {approachSteps.map((step, index) => {
+              const active = open === step.no;
               return (
-                <motion.button
-                  key={s.no}
-                  variants={approachItemVariants}
-                  whileHover={{ y: -4 }}
-                  type="button"
-                  onClick={() => setOpen(active ? null : s.no)}
-                  aria-expanded={active}
-                  className="group relative flex w-full items-start gap-4 text-start lg:flex-col lg:items-start lg:gap-0"
-                >
-                  {/* نقطة التسلسل على الخط الزمني */}
-                  <span
-                    className={cn(
-                      "font-display relative z-10 grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 text-sm font-bold tabular-nums transition-colors",
-                      active
-                        ? "border-secondary bg-secondary text-primary-foreground"
-                        : "border-primary-foreground/25 bg-navy text-primary-foreground/70 group-hover:border-secondary group-hover:text-secondary",
-                    )}
-                    aria-hidden
-                  >
-                    {s.no}
-                  </span>
-                  <span className="min-w-0 flex-1 lg:mt-5">
-                    <span className="block text-lg font-bold">{s.title}</span>
-                    <span className="mt-2 block text-sm leading-relaxed text-primary-foreground/70">
-                      {s.desc}
-                    </span>
-                    <span
-                      className={cn(
-                        "mt-3 block h-px bg-secondary transition-all",
-                        active ? "w-12 opacity-100" : "w-0 opacity-0",
-                      )}
-                      aria-hidden
-                    />
-                  </span>
-                </motion.button>
+                <ApproachStoryStep
+                  key={step.no}
+                  step={step}
+                  index={index}
+                  total={approachSteps.length}
+                  progress={approachProgress}
+                  storyEnabled={storyEnabled}
+                  active={active}
+                  onToggle={() => setOpen(active ? null : step.no)}
+                />
               );
             })}
           </motion.div>
@@ -724,7 +863,7 @@ export function IntegratedApproach({ compact = false }: { compact?: boolean }) {
  * بالكلمات المفتاحية عنها. النموذج يمر بمسار submit_lead_draft نفسه، فيُسجَّل
  * في service_requests بـ service=<عنوان المرحلة> و source="integrated-approach".
  */
-function ApproachLead({ step }: { step: (typeof approachSteps)[number] }) {
+function ApproachLead({ step }: { step: ApproachStep }) {
   const [unlocked, setUnlocked] = useState(false);
   return (
     <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
@@ -892,7 +1031,7 @@ export function ProjectStages() {
 }
 
 export function SystemsCarousel() {
-  const c = useHorizontalCarousel({ autoPlay: true, interval: 2200 });
+  const c = useHorizontalCarousel({ autoPlay: false, loop: false });
   return (
     <section id="systems" className="bg-mist py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">

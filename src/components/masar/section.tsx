@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
+import { motionDistance, motionDuration, motionEase } from "@/lib/motion-tokens";
 
 export function SectionHeader({
   eyebrow,
@@ -28,8 +29,8 @@ export function SectionHeader({
         initial={{ opacity: 0, y: 18 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className={cn("max-w-2xl", align === "center" && !action && "mx-auto")}
+        transition={{ duration: motionDuration.reveal, ease: motionEase }}
+        className={cn("max-w-[44rem]", align === "center" && !action && "mx-auto")}
       >
         {eyebrow && (
           <span
@@ -50,7 +51,7 @@ export function SectionHeader({
         )}
         <h2
           className={cn(
-            "font-display text-2xl font-semibold leading-[1.15] tracking-tight sm:text-3xl lg:text-[2rem]",
+            "font-display text-[clamp(1.65rem,3.2vw,2.35rem)] font-semibold leading-[1.28] tracking-[-0.025em] text-balance",
             tone === "dark" ? "text-primary-foreground" : "text-navy",
           )}
         >
@@ -59,7 +60,7 @@ export function SectionHeader({
         {subtitle && (
           <p
             className={cn(
-              "mt-4 text-base leading-relaxed sm:text-lg",
+              "mt-4 max-w-[42rem] text-[0.95rem] leading-[1.9] text-pretty sm:text-base lg:text-[1.0625rem]",
               tone === "dark" ? "text-primary-foreground/75" : "text-muted-foreground",
             )}
           >
@@ -132,10 +133,10 @@ export function Reveal({
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: motionDistance.reveal }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: motionDuration.reveal, delay, ease: motionEase }}
       className={className}
     >
       {children}
