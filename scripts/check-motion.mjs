@@ -49,6 +49,18 @@ const checks = [
     },
   },
   {
+    name: "carousel keyboard controls adapt to RTL and LTR",
+    pass: () => {
+      const hook = read("src/hooks/use-horizontal-carousel.ts");
+      const tests = read("src/lib/carousel-navigation.test.ts");
+      return (
+        hook.includes("carouselActionForKey") &&
+        hook.includes('action === "start" || action === "end"') &&
+        tests.includes('describe("carouselActionForKey"')
+      );
+    },
+  },
+  {
     name: "challenge ticker has no edge fog overlays",
     pass: () => {
       const source = read("src/components/masar/challenges-ticker.tsx");
