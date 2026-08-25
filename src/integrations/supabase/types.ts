@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.15"
+    PostgrestVersion: "14.17"
   }
   public: {
     Tables: {
@@ -445,6 +445,7 @@ export type Database = {
       site_settings: {
         Row: {
           id: string
+          is_public: boolean
           key: string
           label: string
           updated_at: string
@@ -453,6 +454,7 @@ export type Database = {
         }
         Insert: {
           id?: string
+          is_public?: boolean
           key: string
           label?: string
           updated_at?: string
@@ -461,6 +463,7 @@ export type Database = {
         }
         Update: {
           id?: string
+          is_public?: boolean
           key?: string
           label?: string
           updated_at?: string
