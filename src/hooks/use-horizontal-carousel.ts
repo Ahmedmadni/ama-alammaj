@@ -24,6 +24,8 @@ export function useHorizontalCarousel({
   const [dragging, setDragging] = useState(false);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const activeIndexRef = useRef(0);
   const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const step = useCallback(() => {
@@ -40,9 +42,16 @@ export function useHorizontalCarousel({
     // في RTL يكون scrollLeft سالبًا أو تنازليًا حسب المتصفح
     const max = el.scrollWidth - el.clientWidth;
     const pos = Math.abs(el.scrollLeft);
+    const slides = el.querySelectorAll<HTMLElement>("[data-slide]").length;
+    const current = Math.round(pos / Math.max(1, step()));
+    const nextIndex = Math.min(Math.max(0, current), Math.max(0, slides - 1));
+    if (nextIndex !== activeIndexRef.current) {
+      activeIndexRef.current = nextIndex;
+      setActiveIndex(nextIndex);
+    }
     setAtStart(!loop && pos < 8);
     setAtEnd(!loop && pos > max - 8);
-  }, [loop]);
+  }, [loop, step]);
 
   const scrollByDir = useCallback(
     (dir: 1 | -1) => {
@@ -178,6 +187,7 @@ export function useHorizontalCarousel({
     prev: () => scrollByDir(-1),
     atStart,
     atEnd,
+    activeIndex,
     dragging,
     onKeyDown,
     hoverProps: {

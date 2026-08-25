@@ -16,6 +16,8 @@ import { listPublicServices } from "@/lib/services.functions";
 import { listPublicTestimonials } from "@/lib/testimonials.functions";
 import type { Service } from "@/data/services";
 import type { Testimonial } from "@/data/testimonials";
+import { motionStagger } from "@/lib/motion-tokens";
+import { MotionDebug } from "@/components/motion/motion-debug";
 
 const title = "AMA BUSINESS SOLUTIONS | الخدمات المتكاملة لانطلاق مشروعك ونموه";
 const description =
@@ -106,6 +108,7 @@ function Index() {
 
   return (
     <div className="min-h-screen bg-background">
+      <MotionDebug />
       <Navigation />
       <main>
         <Hero />
@@ -143,8 +146,8 @@ function Index() {
               />
               <div className="mt-10 grid gap-6 md:grid-cols-3">
                 {selected.map((p, i) => (
-                  <Reveal key={p.id} delay={i * 0.05}>
-                    <ProjectCard project={p} size="sm" />
+                  <Reveal key={p.id} delay={i * motionStagger.default}>
+                    <ProjectCard project={p} size="sm" scrollPreview />
                   </Reveal>
                 ))}
               </div>
