@@ -5,6 +5,7 @@ import heroWideEn from "@/assets/hero-wide-en.jpg";
 import { trustStrip } from "@/data/site";
 import { HeroBackground } from "@/components/ui/vectors";
 import { useLanguage } from "@/lib/i18n";
+import { motionDistance, motionDuration, motionEase } from "@/lib/motion-tokens";
 import { useScrollStoryEnabled } from "./stacked-sections";
 
 const chips = ["فكرة", "هوية", "موقع", "نظام", "تسويق", "نمو"];
@@ -24,9 +25,10 @@ export function Hero() {
     target: sectionRef,
     offset: ["start start", "end start"],
   });
-  const contentOpacity = useTransform(scrollYProgress, [0, 1], [1, 0.55]);
-  const contentY = useTransform(scrollYProgress, [0, 1], [0, -36]);
-  const contentScale = useTransform(scrollYProgress, [0, 1], [1, 0.98]);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.65, 1], [1, 1, 0.7]);
+  const contentY = useTransform(scrollYProgress, [0, 0.65, 1], [0, 0, motionDistance.heroExit]);
+  const contentScale = useTransform(scrollYProgress, [0, 0.65, 1], [1, 1, 0.99]);
+  const mediaY = useTransform(scrollYProgress, [0, 1], [0, 18]);
 
   return (
     <section ref={sectionRef} className="relative isolate min-h-[92vh] w-full overflow-hidden">
@@ -42,7 +44,8 @@ export function Hero() {
         height={1088}
         initial={{ scale: 1.08, opacity: 0.85 }}
         animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: motionDuration.hero, ease: motionEase }}
+        style={storyEnabled ? { y: mediaY } : {}}
         className={`img-editorial absolute inset-0 -z-20 h-full w-full object-cover ${
           isEn ? "object-[70%_center]" : "object-[30%_center]"
         }`}
@@ -71,8 +74,8 @@ export function Hero() {
           <motion.h1
             initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="font-display text-shadow-hero text-4xl font-semibold leading-[1.2] tracking-tight text-primary-foreground sm:text-5xl lg:text-[3rem]"
+            transition={{ duration: 0.75, delay: 0.1, ease: motionEase }}
+            className="font-display text-shadow-hero max-w-[14ch] text-[clamp(2.25rem,5vw,3.5rem)] font-semibold leading-[1.3] tracking-[-0.03em] text-balance text-primary-foreground"
           >
             {isEn ? (
               <>
@@ -96,8 +99,8 @@ export function Hero() {
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.36, ease: [0.22, 1, 0.36, 1] }}
-            className="text-shadow-hero mt-6 max-w-xl text-base leading-loose text-primary-foreground/90 sm:text-lg"
+            transition={{ duration: 0.6, delay: 0.36, ease: motionEase }}
+            className="text-shadow-hero mt-7 max-w-[38rem] text-[0.95rem] leading-[2] text-pretty text-primary-foreground/90 sm:text-[1.0625rem]"
           >
             {isEn
               ? "We help startups and small businesses build an organized foundation, craft a professional presence, choose the right solutions, and grow through an integrated system combining structure, technology, design, marketing, and operational support."
@@ -107,7 +110,7 @@ export function Hero() {
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.5, delay: 0.5, ease: motionEase }}
             className="mt-8 flex flex-wrap gap-3"
           >
             <motion.a

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { motion, AnimatePresence, type Variants } from "motion/react";
+import { motion, AnimatePresence, useScroll, useTransform, type Variants } from "motion/react";
 import { Link } from "@tanstack/react-router";
 import { useHorizontalCarousel } from "@/hooks/use-horizontal-carousel";
 import { solutions, growthStages, whyUs, processSteps, projectStages, systems } from "@/data/site";
@@ -12,6 +12,7 @@ import {
   StickySectionCardShell,
   STICKY_TOP_PX,
   useIsCompactDesktop,
+  useScrollStoryEnabled,
   useStickySectionCard,
 } from "./stacked-sections";
 import {
@@ -23,6 +24,7 @@ import {
   type WhyUsIconName,
 } from "@/components/ui/vectors";
 import { cn } from "@/lib/utils";
+import { motionDistance, motionDuration, motionEase, motionStagger } from "@/lib/motion-tokens";
 
 // أسماء أيقونات مكتبة WhyUsIcons المتّجهة. أي خدمة يحمل حقل icon فيها أحد
 // هذه الأسماء يُرسَم من المكتبة الأحدث؛ وإلا يعود للأيقونات القديمة أدناه
@@ -227,12 +229,16 @@ const whyUsItemVariants: Variants = {
  */
 const approachContainerVariants: Variants = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.16, delayChildren: 0.25 } },
+  visible: { transition: { staggerChildren: 0.13, delayChildren: 0.2 } },
 };
 
 const approachItemVariants: Variants = {
-  hidden: { y: 14, opacity: 0 },
-  visible: { y: 0, opacity: 1, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } },
+  hidden: { y: motionDistance.reveal, opacity: 0 },
+  visible: {
+    y: 0,
+    opacity: 1,
+    transition: { duration: motionDuration.reveal, ease: motionEase },
+  },
 };
 
 /**
@@ -258,6 +264,13 @@ export function WhyUsGrid({
   // ارتفاعًا) — بلا حذف بنود أو تصغير خط، فقط حشو أقل حول المحتوى نفسه.
   const shortDesktop = useIsCompactDesktop();
   const sectionRef = useRef<HTMLElement>(null);
+  const spotlightEnabled = useScrollStoryEnabled(1024);
+  const { scrollYProgress: whyUsProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const spotlightY = useTransform(whyUsProgress, [0, 1], ["-30%", "115%"]);
+  const spotlightOpacity = useTransform(whyUsProgress, [0, 0.2, 0.8, 1], [0, 0.65, 0.65, 0]);
   const baselineHeightRef = useRef(0);
   const [detailMaxHeight, setDetailMaxHeight] = useState<number | undefined>(undefined);
 
@@ -294,6 +307,13 @@ export function WhyUsGrid({
     >
       {/* شبكة نقاط خفيفة خلف المحتوى النصّي */}
       <GridBackground variant="dots" className="opacity-60" />
+      {spotlightEnabled && (
+        <motion.div
+          aria-hidden
+          style={{ y: spotlightY, opacity: spotlightOpacity }}
+          className="pointer-events-none absolute inset-x-[8%] top-0 h-72 rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(0,102,255,0.09),transparent_68%)] blur-2xl"
+        />
+      )}
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
         <div
           className={cn(
@@ -418,12 +438,18 @@ export function WhyUsGrid({
 /** تدرّج ظهور بطاقات الخدمات — نمط خاص بهذه البطاقة لا يتكرّر في غيرها. */
 const servicesContainerVariants: Variants = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.09, delayChildren: 0.08 } },
+  visible: {
+    transition: { staggerChildren: motionStagger.default, delayChildren: motionStagger.fast },
+  },
 };
 
 const servicesItemVariants: Variants = {
-  hidden: { y: 18, opacity: 0 },
-  visible: { y: 0, opacity: 1, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } },
+  hidden: { y: motionDistance.reveal, opacity: 0 },
+  visible: {
+    y: 0,
+    opacity: 1,
+    transition: { duration: motionDuration.reveal, ease: motionEase },
+  },
 };
 
 /**
@@ -585,6 +611,13 @@ export function IntegratedApproach({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState<string | null>(null);
   const selected = approachSteps.find((s) => s.no === open);
   const state = useStickySectionCard();
+  const sectionRef = useRef<HTMLElement>(null);
+  const storyEnabled = useScrollStoryEnabled(1024);
+  const { scrollYProgress: approachProgress } = useScroll({
+    target: compact ? state.wrapperRef : sectionRef,
+    offset: ["start 75%", "end 35%"],
+  });
+  const connectorProgress = useTransform(approachProgress, [0.08, 0.82], [0, 1]);
   const enabled = compact && state.enabled;
   const baselineHeightRef = useRef(0);
   const [detailMaxHeight, setDetailMaxHeight] = useState<number | undefined>(undefined);
@@ -625,6 +658,7 @@ export function IntegratedApproach({ compact = false }: { compact?: boolean }) {
 
   const section = (
     <section
+      ref={sectionRef}
       className={cn(
         "relative isolate overflow-hidden border-y border-hairline bg-gradient-to-b from-[#0b0b1f] via-navy to-[#0b0b1f] text-primary-foreground",
         compact ? "py-10 lg:py-12" : "py-20 lg:py-28",
@@ -645,6 +679,13 @@ export function IntegratedApproach({ compact = false }: { compact?: boolean }) {
         <div className="relative mt-12">
           {/* خط زمني أفقي متحرّك يربط نقاط المراحل على سطح المكتب */}
           <ApproachConnectors nodes={approachSteps.length} className="hidden lg:block" />
+          {storyEnabled && (
+            <motion.span
+              aria-hidden
+              style={{ scaleX: connectorProgress, transformOrigin: "right center" }}
+              className="pointer-events-none absolute top-[1.45rem] right-[5%] left-[5%] z-[1] hidden h-0.5 bg-secondary shadow-[0_0_16px_rgba(0,102,255,0.55)] lg:block"
+            />
+          )}
           <motion.div
             initial="hidden"
             whileInView="visible"

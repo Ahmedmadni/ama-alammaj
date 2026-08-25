@@ -8,6 +8,7 @@ import {
 } from "react";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { cn } from "@/lib/utils";
+import { motionDistance } from "@/lib/motion-tokens";
 
 /**
  * قسم رئيسي واحد كبطاقة لاصقة مستقلة (sticky section card).
@@ -33,8 +34,8 @@ import { cn } from "@/lib/utils";
 export const STICKY_TOP_PX = 96;
 export const BOTTOM_GAP_PX = 28;
 
-const PIN_PX = 100;
-const OVERLAP_PX = 200;
+const PIN_PX = 110;
+const OVERLAP_PX = 160;
 const PIN_FRACTION = PIN_PX / (PIN_PX + OVERLAP_PX);
 
 /**
@@ -157,11 +158,11 @@ export function useStickySectionCard(): StickyCardState {
     const span = PIN_PX + OVERLAP_PX;
     return Math.min(1, Math.max(0, (v - pinStartRef.current) / span));
   });
-  const scale = useTransform(progress, [0, PIN_FRACTION, 1], [1, 1, 0.978]);
-  const y = useTransform(progress, [0, PIN_FRACTION, 1], [0, 0, -14]);
+  const scale = useTransform(progress, [0, PIN_FRACTION, 1], [1, 1, 0.985]);
+  const y = useTransform(progress, [0, PIN_FRACTION, 1], [0, 0, motionDistance.cardExit]);
   // الخفوت يتم بحجاب معتم فوق البطاقة لا بخفض شفافيتها، فلا تصبح زجاجية
   // يظهر القسم التالي من خلالها قبل أوانه.
-  const veilOpacity = useTransform(progress, [0, PIN_FRACTION, 1], [0, 0, 0.14]);
+  const veilOpacity = useTransform(progress, [0, PIN_FRACTION, 1], [0, 0, 0.1]);
 
   const wrapperStyle: CSSProperties =
     enabled && wrapperHeight ? { height: wrapperHeight, marginBottom: -OVERLAP_PX } : {};

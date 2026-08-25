@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useScroll, useSpring } from "motion/react";
 import { navAnchors } from "@/data/site";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/lib/i18n";
 import { ElfsightTranslator } from "@/components/ui/elfsight-translator";
 import { cn } from "@/lib/utils";
+import { motionDuration, motionEase } from "@/lib/motion-tokens";
 import lockupHorizontal from "@/assets/brand/ama-lockup-horizontal.png.asset.json";
 import wordmarkWhite from "@/assets/brand/ama-wordmark-white.svg.asset.json";
 
@@ -26,11 +27,12 @@ export function Logo({ tone = "light" }: { tone?: "light" | "dark" }) {
 
 export function Navigation() {
   const [scrolled, setScrolled] = useState(false);
-  const [progress, setProgress] = useState(0);
   const [open, setOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const { language, t } = useLanguage();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 150, damping: 28, mass: 0.22 });
 
   // الخلفية الشفافة تفترض صورة بطل داكنة خلف الهيدر — هذا صحيح فقط في
   // الصفحة الرئيسية (Hero بصورة). كل الصفحات الأخرى تبدأ بخلفية فاتحة
@@ -43,9 +45,6 @@ export function Navigation() {
     const onScroll = () => {
       const top = window.scrollY;
       setScrolled(top > 24);
-      const doc = document.documentElement;
-      const scrollable = doc.scrollHeight - doc.clientHeight;
-      setProgress(scrollable > 0 ? Math.min(100, (top / scrollable) * 100) : 0);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -93,7 +92,12 @@ export function Navigation() {
             : "bg-transparent",
         )}
       >
-        <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 sm:px-6 lg:py-4">
+        <div
+          className={cn(
+            "mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 transition-[padding] sm:px-6",
+            solidHeader ? "py-2.5 lg:py-3" : "py-3 lg:py-4",
+          )}
+        >
           <div className="flex min-w-0 items-center gap-8">
             <Link to="/" className="shrink-0">
               <Logo tone={solidHeader ? "dark" : "light"} />
@@ -188,10 +192,13 @@ export function Navigation() {
 
         {/* شريط تقدّم التصفّح أسفل الهيدر — يبدأ من اليمين (RTL) ويتمدّد مع
             نزول القارئ في الصفحة. */}
-        <div className="h-0.5 w-full bg-transparent" aria-hidden>
-          <div
-            className="h-full bg-primary transition-[width] duration-150 ease-out"
-            style={{ width: `${progress}%` }}
+        <div className="h-0.5 w-full overflow-hidden bg-transparent" aria-hidden>
+          <motion.div
+            className="h-full w-full bg-primary"
+            style={{
+              scaleX: smoothProgress,
+              transformOrigin: language === "en" ? "left center" : "right center",
+            }}
           />
         </div>
       </div>
@@ -202,7 +209,7 @@ export function Navigation() {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: motionDuration.micro, ease: motionEase }}
             className="overflow-hidden border-t border-hairline bg-background xl:hidden"
           >
             <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6">
