@@ -1,12 +1,17 @@
 import { useState } from "react";
-import { motion, AnimatePresence, LayoutGroup, useReducedMotion } from "motion/react";
+import { motion, AnimatePresence, LayoutGroup } from "motion/react";
 import { Link } from "@tanstack/react-router";
 import { situations, LEAD_SOURCES, type Situation } from "@/data/journey";
 import type { Service } from "@/data/services";
 import { SmartLeadForm } from "./smart-lead-form";
 import { useLanguage } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { motionDistance, motionDuration, motionEase } from "@/lib/motion-tokens";
+import {
+  motionDistance,
+  motionDuration,
+  motionEase,
+  useReducedMotionSafe,
+} from "@/lib/motion-tokens";
 import { trackUiEvent } from "@/lib/ui-analytics";
 
 const journeySteps = ["اختر احتياجك", "أكمل بياناتك", "استلم توصيتك"] as const;
@@ -26,7 +31,7 @@ export function SmartJourney({ services }: { services: Service[] }) {
   // التوصية لا تظهر قبل أن يشاركنا الزائر بياناته، فيصل الاحتياج إلى الفريق
   // حتى لو لم يكمل الطلب.
   const [unlocked, setUnlocked] = useState(false);
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionSafe();
   const match = selected ? services.find((s) => s.id === selected.serviceSlug) : undefined;
   const activeStep = unlocked && match ? 2 : selected ? 1 : 0;
   const transition = reduceMotion
@@ -90,7 +95,7 @@ export function SmartJourney({ services }: { services: Service[] }) {
                     <span
                       className={cn(
                         "mt-2 block truncate text-[0.6875rem] font-semibold sm:text-xs",
-                        index <= activeStep ? "text-sky" : "text-primary-foreground/45",
+                        index <= activeStep ? "text-sky" : "text-primary-foreground/50",
                       )}
                     >
                       {String(index + 1).padStart(2, "0")} · {label}

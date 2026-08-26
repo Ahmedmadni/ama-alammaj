@@ -6,9 +6,9 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { cn } from "@/lib/utils";
-import { motionDistance } from "@/lib/motion-tokens";
+import { motionDistance, useReducedMotionSafe } from "@/lib/motion-tokens";
 import {
   BOTTOM_GAP_PX,
   MIN_COVER_PX,
@@ -60,7 +60,7 @@ export function useIsDesktop(minWidth = 1024) {
 /** هل تُفعَّل حركات التمرير المرتبطة بالتمرير أصلًا (سطح مكتب + حركة كاملة). */
 export function useScrollStoryEnabled(minWidth = 1024) {
   const isDesktop = useIsDesktop(minWidth);
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useReducedMotionSafe();
   return isDesktop && !prefersReducedMotion;
 }
 
@@ -112,7 +112,7 @@ export function useStickySectionCard(): StickyCardState {
   const pinStartRef = useRef(0);
   const coverDistanceRef = useRef(MIN_COVER_PX);
   const isDesktop = useIsDesktop(1024);
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useReducedMotionSafe();
   const candidate = isDesktop && !prefersReducedMotion;
 
   useEffect(() => {

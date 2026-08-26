@@ -1,7 +1,7 @@
 import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { cn } from "@/lib/utils";
-import { motionDuration, motionEase } from "@/lib/motion-tokens";
+import { motionDuration, motionEase, useReducedMotionSafe } from "@/lib/motion-tokens";
 
 /**
  * فاصل أنيق بين الأقسام: خطّان رفيعان بلون الحدود يلتقيان عند علامة هندسية
@@ -10,7 +10,7 @@ import { motionDuration, motionEase } from "@/lib/motion-tokens";
  */
 export function SectionDivider({ className }: { className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionSafe();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start 90%", "end 45%"],

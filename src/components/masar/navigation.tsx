@@ -120,15 +120,15 @@ export function Navigation() {
             solidHeader ? "py-2.5 lg:py-3" : "py-3 lg:py-4",
           )}
         >
-          <div className="flex min-w-0 items-center gap-8">
+          <div className="flex min-w-0 items-center gap-6">
             <Link to="/" className="shrink-0">
               <Logo tone={solidHeader ? "dark" : "light"} />
             </Link>
-            <nav className="hidden items-center gap-6 xl:flex">
+            <nav className="hidden items-center gap-5 xl:flex">
               <Link
                 to="/"
                 className={cn(
-                  "text-sm font-medium transition-colors",
+                  "whitespace-nowrap text-sm font-medium transition-colors",
                   solidHeader
                     ? "text-muted-foreground hover:text-primary"
                     : "text-primary-foreground/90 hover:text-primary-foreground",
@@ -144,7 +144,7 @@ export function Navigation() {
                     className: cn(solidHeader ? "text-primary" : "text-primary-foreground"),
                   }}
                   className={cn(
-                    "text-sm font-medium transition-colors",
+                    "whitespace-nowrap text-sm font-medium transition-colors",
                     solidHeader
                       ? "text-muted-foreground hover:text-primary"
                       : "text-primary-foreground/90 hover:text-primary-foreground",

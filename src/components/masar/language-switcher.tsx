@@ -36,7 +36,7 @@ export function LanguageSwitcher({ tone = "light" }: { tone?: "light" | "dark" }
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            aria-label={t("changeLanguage")}
+            aria-label={`${t("changeLanguage")} ${language === "ar" ? "AR" : "EN"}`}
             className={cn(
               "inline-flex h-10 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2",
               tone === "dark"
