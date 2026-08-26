@@ -364,9 +364,9 @@ export function Footer() {
               hidden: {},
               visible: { transition: { staggerChildren: motionDuration.micro } },
             }}
-            className="grid gap-10 border-b border-primary-foreground/10 pb-12 lg:grid-cols-[1.4fr_repeat(4,1fr)]"
+            className="grid grid-cols-2 gap-x-6 gap-y-9 border-b border-primary-foreground/10 pb-10 lg:grid-cols-[1.25fr_repeat(4,1fr)] lg:gap-x-8 lg:gap-y-0"
           >
-            <motion.div variants={footerItem}>
+            <motion.div variants={footerItem} className="col-span-2 lg:col-span-1">
               {/* الفوتر خلفيته داكنة (bg-navy)؛ tone="dark" مخصّص للعكس (نص داكن
                 على خلفية فاتحة) وكان يجعل اسم الشركة بلون قريب من الخلفية. */}
               <Logo tone="light" />
@@ -374,67 +374,48 @@ export function Footer() {
                 AMA BUSINESS SOLUTIONS تساعد الشركات الناشئة والمنشآت الصغيرة على الانطلاق والتنظيم
                 والنمو من خلال منظومة متكاملة.
               </p>
-              <div className="mt-5 grid max-w-sm gap-2.5">
+              <div className="mt-5 flex max-w-sm flex-col gap-2">
                 <a
                   href={`tel:${phoneHref}`}
-                  className="group flex min-w-0 items-center gap-3 rounded-2xl border border-primary-foreground/10 bg-primary-foreground/[0.06] px-3.5 py-3 text-start transition-[background-color,border-color,transform] hover:-translate-y-0.5 hover:border-primary-foreground/20 hover:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/70"
+                  className="group flex min-w-0 items-center gap-2.5 rounded-xl border border-primary-foreground/10 bg-primary-foreground/[0.05] px-3 py-2 text-start transition-colors hover:border-primary-foreground/20 hover:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/70"
                 >
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-secondary/20 text-secondary transition-colors group-hover:bg-secondary group-hover:text-primary-foreground">
-                    <Phone className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden />
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-secondary/20 text-secondary transition-colors group-hover:bg-secondary group-hover:text-primary-foreground">
+                    <Phone className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden />
                   </span>
-                  <span className="min-w-0">
-                    <span className="block text-[11px] font-medium text-primary-foreground/50">
+                  <span className="flex min-w-0 items-baseline gap-1.5">
+                    <span className="shrink-0 text-[11px] font-medium text-primary-foreground/45">
                       اتصل بنا
                     </span>
-                    <span
-                      dir="ltr"
-                      className="mt-0.5 block truncate text-sm font-semibold text-primary-foreground"
-                    >
+                    <span dir="ltr" className="text-[12.5px] font-semibold text-primary-foreground">
                       {settings.phone}
                     </span>
                   </span>
                 </a>
                 <a
                   href={`mailto:${settings.email}`}
-                  className="group flex min-w-0 items-center gap-3 rounded-2xl border border-primary-foreground/10 bg-primary-foreground/[0.06] px-3.5 py-3 text-start transition-[background-color,border-color,transform] hover:-translate-y-0.5 hover:border-primary-foreground/20 hover:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/70"
+                  title={settings.email}
+                  className="group flex min-w-0 items-center gap-2.5 rounded-xl border border-primary-foreground/10 bg-primary-foreground/[0.05] px-3 py-2 text-start transition-colors hover:border-primary-foreground/20 hover:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/70"
                 >
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-secondary/20 text-secondary transition-colors group-hover:bg-secondary group-hover:text-primary-foreground">
-                    <Mail className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden />
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-secondary/20 text-secondary transition-colors group-hover:bg-secondary group-hover:text-primary-foreground">
+                    <Mail className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden />
                   </span>
-                  <span className="min-w-0">
-                    <span className="block text-[11px] font-medium text-primary-foreground/50">
-                      البريد الإلكتروني
+                  <span className="flex min-w-0 items-baseline gap-1.5">
+                    <span className="shrink-0 text-[11px] font-medium text-primary-foreground/45">
+                      البريد
                     </span>
-                    <span
-                      dir="ltr"
-                      className="mt-0.5 block truncate text-sm font-semibold text-primary-foreground"
-                    >
+                    <span dir="ltr" className="text-[12.5px] font-semibold text-primary-foreground">
                       {settings.email}
                     </span>
                   </span>
                 </a>
               </div>
-              {activeSocials.length > 0 && (
-                <div className="mt-5 flex gap-2">
-                  {activeSocials.map((s) => (
-                    <a
-                      key={s.key}
-                      href={settings[s.key]}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={s.key}
-                      className="grid h-9 w-9 place-items-center rounded-xl bg-primary-foreground/10 text-xs font-bold text-primary-foreground/80 transition-colors hover:bg-primary-foreground/20 hover:text-primary-foreground"
-                    >
-                      {s.label}
-                    </a>
-                  ))}
-                </div>
-              )}
             </motion.div>
 
             <motion.div variants={footerItem}>
-              <h3 className="text-sm font-bold text-primary-foreground">الشركة</h3>
-              <ul className="mt-4 space-y-2.5">
+              <h3 className="text-[13px] font-bold tracking-tight text-primary-foreground">
+                الشركة
+              </h3>
+              <ul className="mt-4 space-y-2">
                 <li>
                   <Link
                     to="/why-us"
@@ -459,20 +440,14 @@ export function Footer() {
                     المدوّنة
                   </Link>
                 </li>
-                <li>
-                  <Link
-                    to="/request"
-                    className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
-                  >
-                    طلب خدمة
-                  </Link>
-                </li>
               </ul>
             </motion.div>
 
             <motion.div variants={footerItem}>
-              <h3 className="text-sm font-bold text-primary-foreground">الحلول</h3>
-              <ul className="mt-4 space-y-2.5">
+              <h3 className="text-[13px] font-bold tracking-tight text-primary-foreground">
+                الحلول
+              </h3>
+              <ul className="mt-4 space-y-2">
                 {(
                   [
                     { label: "الدعم الإداري والتشغيلي", slug: "admin-operations-support" },
@@ -494,8 +469,10 @@ export function Footer() {
             </motion.div>
 
             <motion.div variants={footerItem}>
-              <h3 className="text-sm font-bold text-primary-foreground">البرامج والأنظمة</h3>
-              <ul className="mt-4 space-y-2.5">
+              <h3 className="text-[13px] font-bold tracking-tight text-primary-foreground">
+                البرامج والأنظمة
+              </h3>
+              <ul className="mt-4 space-y-2">
                 <li>
                   <Link
                     to="/systems"
@@ -516,8 +493,10 @@ export function Footer() {
             </motion.div>
 
             <motion.div variants={footerItem}>
-              <h3 className="text-sm font-bold text-primary-foreground">قانوني</h3>
-              <ul className="mt-4 space-y-2.5">
+              <h3 className="text-[13px] font-bold tracking-tight text-primary-foreground">
+                قانوني
+              </h3>
+              <ul className="mt-4 space-y-2">
                 <li>
                   <Link
                     to="/privacy"
@@ -546,11 +525,39 @@ export function Footer() {
             </motion.div>
           </motion.div>
 
-          <div className="flex flex-col gap-6 py-8">
-            <p className="text-xs leading-relaxed text-primary-foreground/45">{legalNote}</p>
-            <p className="text-xs text-primary-foreground/55">
-              جميع الحقوق محفوظة © AMA BUSINESS SOLUTIONS
-            </p>
+          <div className="flex flex-col gap-5 py-7 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+            <div className="flex flex-col gap-2">
+              <p className="text-xs font-medium text-primary-foreground/55">
+                جميع الحقوق محفوظة © AMA BUSINESS SOLUTIONS
+              </p>
+              <p className="max-w-xl text-[11px] leading-relaxed text-primary-foreground/40">
+                {legalNote}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              {activeSocials.length > 0 && (
+                <div className="flex gap-2">
+                  {activeSocials.map((s) => (
+                    <a
+                      key={s.key}
+                      href={settings[s.key]}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={s.key}
+                      className="grid h-8 w-8 place-items-center rounded-lg bg-primary-foreground/10 text-xs font-bold text-primary-foreground/80 transition-colors hover:bg-primary-foreground/20 hover:text-primary-foreground"
+                    >
+                      {s.label}
+                    </a>
+                  ))}
+                </div>
+              )}
+              <Link
+                to="/request"
+                className="inline-flex items-center justify-center rounded-full bg-primary-foreground px-5 py-2.5 text-xs font-bold text-navy transition-colors hover:bg-white sm:text-sm"
+              >
+                طلب خدمة
+              </Link>
+            </div>
           </div>
         </div>
       </footer>
