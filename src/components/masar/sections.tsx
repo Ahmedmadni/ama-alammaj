@@ -305,11 +305,9 @@ function ApproachStoryStep({
   return (
     <motion.button
       variants={approachItemVariants}
-      style={
-        storyEnabled && !active
-          ? { opacity: storyOpacity, scale: storyScale, y: storyY }
-          : undefined
-      }
+      {...(storyEnabled && !active
+        ? { style: { opacity: storyOpacity, scale: storyScale, y: storyY } }
+        : {})}
       whileHover={{ y: -4 }}
       type="button"
       onClick={onToggle}
@@ -479,11 +477,9 @@ export function WhyUsGrid({
                 <motion.div
                   key={f.title}
                   variants={whyUsItemVariants}
-                  animate={
-                    spotlightEnabled
-                      ? { y: focused ? -4 : 0, opacity: emphasized ? 1 : 0.72 }
-                      : undefined
-                  }
+                  {...(spotlightEnabled
+                    ? { animate: { y: focused ? -4 : 0, opacity: emphasized ? 1 : 0.72 } }
+                    : {})}
                   whileHover={{ y: -3 }}
                   transition={{ duration: motionDuration.micro, ease: motionEase }}
                   className={cn(
@@ -580,9 +576,8 @@ const servicesItemVariants: Variants = {
  *
  * ترويسة القسم ومحتواه يعيشان داخل نفس العنصر اللاصق (البطاقة) في
  * StackedSection، فلا ينفصل العنوان عن الخدمات أبدًا أثناء التمرير. الخدمات
- * تُعرض الخدمات في تكوين تحريري واضح: الخدمة الأولى بوصفها نقطة البداية
- * الأوسع، ثم بقية المسارات كبطاقات قرار سريعة. التكوين يبقى شبكة طبيعية
- * على الجوال ولا يعتمد على تمرير أفقي أو صور قد تكون مكررة بين الخدمات.
+ * الثلاث الرئيسية تُعرض دفعةً واحدة في صفّ واحد ليرى الزائر أنها تنتمي
+ * لقسم واحد، بلا تمرير داخلي إضافي.
  *
  * تُقرأ من قاعدة البيانات (الخدمات النشطة والمخصصة للرئيسية) عبر
  * src/lib/services.functions.ts — بطاقات أيقونية لا صُورية: الخدمات الثلاث
@@ -596,7 +591,7 @@ export function HomeServices({
   compact?: boolean;
 }) {
   const state = useStickySectionCard();
-  const items = services.slice(0, 4);
+  const items = services.slice(0, 3);
   if (items.length === 0) return null;
 
   const section = (
@@ -618,120 +613,38 @@ export function HomeServices({
           }
         />
 
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/15 bg-sky/45 px-4 py-3 sm:px-5">
-          <p className="text-sm font-semibold text-navy">
-            نقطة بداية واحدة، وفريق يربط كل التخصصات
-          </p>
-          <span className="inline-flex items-center gap-2 text-xs font-bold text-primary">
-            <span className="h-2 w-2 rounded-full bg-primary" aria-hidden />
-            اختر المسار الأقرب لاحتياجك
-          </span>
-        </div>
-
         <motion.div
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-60px" }}
           variants={servicesContainerVariants}
-          className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-12"
+          className="mt-8 grid gap-5 md:grid-cols-3"
         >
-          {items.map((s, index) => {
-            const featured = index === 0;
-            return (
-              <motion.div
-                key={s.id}
-                variants={servicesItemVariants}
-                className={cn("h-full", featured ? "lg:col-span-5 lg:row-span-3" : "lg:col-span-7")}
+          {items.map((s) => (
+            <motion.div key={s.id} variants={servicesItemVariants} className="h-full">
+              <Link
+                to="/solutions/$slug"
+                params={{ slug: s.id }}
+                className="group flex h-full flex-col rounded-2xl border border-hairline bg-background p-6 shadow-soft transition-all duration-300 hover:border-primary hover:shadow-lift"
               >
-                <Link
-                  to="/solutions/$slug"
-                  params={{ slug: s.id }}
-                  className={cn(
-                    "group relative isolate flex h-full overflow-hidden rounded-3xl border p-6 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-7",
-                    featured
-                      ? "min-h-[24rem] border-navy bg-navy text-primary-foreground lg:min-h-full"
-                      : "min-h-[12.5rem] border-hairline bg-background hover:border-primary/40",
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "pointer-events-none absolute -left-4 -top-9 -z-10 font-display text-[8rem] font-black leading-none tabular-nums",
-                      featured ? "text-primary-foreground/[0.045]" : "text-primary/[0.045]",
-                    )}
-                    aria-hidden
-                  >
-                    {String(index + 1).padStart(2, "0")}
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-sky text-primary transition-transform duration-300 group-hover:scale-105">
+                  <ServiceGlyph name={s.icon} />
+                </span>
+                <h3 className="font-display mt-5 text-lg font-semibold leading-[1.2] text-navy">
+                  {s.title}
+                </h3>
+                <p className="mt-3 line-clamp-4 flex-1 text-sm leading-[1.85] text-pretty text-muted-foreground">
+                  {s.desc}
+                </p>
+                <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">
+                  اكتشف الخدمة
+                  <span className="transition-transform group-hover:-translate-x-1" aria-hidden>
+                    ←
                   </span>
-                  <div
-                    className={cn("flex items-start gap-4", featured ? "flex-col" : "sm:flex-row")}
-                  >
-                    <span
-                      className={cn(
-                        "grid h-12 w-12 shrink-0 place-items-center rounded-xl transition-transform duration-300 group-hover:scale-105",
-                        featured ? "bg-primary text-primary-foreground" : "bg-sky text-primary",
-                      )}
-                    >
-                      <ServiceGlyph name={s.icon} />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <span
-                        className={cn(
-                          "text-[0.65rem] font-bold uppercase tracking-[0.18em]",
-                          featured ? "text-sky" : "text-primary",
-                        )}
-                      >
-                        {featured ? "ابدأ من هنا" : `مسار ${String(index + 1).padStart(2, "0")}`}
-                      </span>
-                      <h3
-                        className={cn(
-                          "font-display mt-2 font-semibold leading-[1.3]",
-                          featured ? "text-2xl text-primary-foreground" : "text-lg text-navy",
-                        )}
-                      >
-                        {s.title}
-                      </h3>
-                      <p
-                        className={cn(
-                          "mt-3 text-sm leading-[1.85] text-pretty",
-                          featured
-                            ? "max-w-[34rem] text-primary-foreground/70"
-                            : "line-clamp-3 text-muted-foreground",
-                        )}
-                      >
-                        {s.desc}
-                      </p>
-                    </div>
-                  </div>
-                  {featured && (
-                    <div className="mt-auto grid grid-cols-3 gap-2 pt-8" aria-hidden>
-                      {["تشخيص", "تنفيذ", "متابعة"].map((label, step) => (
-                        <span
-                          key={label}
-                          className="rounded-xl border border-white/10 bg-white/[0.06] px-2 py-3 text-center text-[0.7rem] font-semibold text-primary-foreground/70"
-                        >
-                          <span className="mb-1 block text-xs font-black text-sky">
-                            0{step + 1}
-                          </span>
-                          {label}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  <span
-                    className={cn(
-                      "mt-5 inline-flex items-center gap-2 text-sm font-semibold",
-                      featured ? "text-sky" : "text-primary",
-                    )}
-                  >
-                    اكتشف الخدمة
-                    <span className="transition-transform group-hover:-translate-x-1" aria-hidden>
-                      ←
-                    </span>
-                  </span>
-                </Link>
-              </motion.div>
-            );
-          })}
+                </span>
+              </Link>
+            </motion.div>
+          ))}
         </motion.div>
       </div>
     </section>

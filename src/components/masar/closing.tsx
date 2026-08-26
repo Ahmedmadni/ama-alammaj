@@ -89,7 +89,7 @@ export function StatsBar() {
               <motion.div
                 key={s.label}
                 initial={reduceMotion ? false : { opacity: 0, y: 18 }}
-                animate={inView ? { opacity: 1, y: 0 } : undefined}
+                {...(inView ? { animate: { opacity: 1, y: 0 } } : {})}
                 transition={
                   reduceMotion
                     ? { duration: 0 }
@@ -147,8 +147,12 @@ export function PartnerMarquee() {
       <div className="group mt-6 overflow-hidden">
         <motion.div
           className="flex w-max items-center gap-10"
-          animate={reduceMotion ? undefined : { x: ["0%", "-50%"] }}
-          transition={reduceMotion ? undefined : { duration: 40, repeat: Infinity, ease: "linear" }}
+          {...(reduceMotion
+            ? {}
+            : {
+                animate: { x: ["0%", "-50%"] },
+                transition: { duration: 40, repeat: Infinity, ease: "linear" as const },
+              })}
         >
           {all.map((p, i) => (
             <span
@@ -350,7 +354,7 @@ export function Footer() {
   return (
     <>
       <TrustBadgesBar />
-      <footer className="bg-navy pt-16">
+      <footer className="relative bg-navy pt-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <motion.div
             initial={reduceMotion ? false : "hidden"}
@@ -563,7 +567,7 @@ export function Footer() {
  */
 function TrustBadgesBar() {
   return (
-    <section className="border-t border-hairline bg-background py-10">
+    <section className="relative border-t border-hairline bg-background py-10">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div dir="ltr" className="flex flex-col items-center gap-8 sm:flex-row sm:justify-between">
           <div className="flex flex-wrap items-center justify-center gap-6">

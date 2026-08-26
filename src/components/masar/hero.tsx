@@ -94,7 +94,7 @@ export function Hero() {
               initial={{ opacity: 0, y: 22 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.75, delay: 0.1, ease: motionEase }}
-              className="font-display text-shadow-hero max-w-[14ch] text-[clamp(2.25rem,5vw,3.75rem)] font-semibold leading-[1.25] tracking-[-0.03em] text-balance text-primary-foreground"
+              className="font-display text-shadow-hero max-w-[14ch] text-[clamp(2.25rem,5vw,3.5rem)] font-semibold leading-[1.3] tracking-[-0.03em] text-balance text-primary-foreground"
             >
               {isEn ? (
                 <>

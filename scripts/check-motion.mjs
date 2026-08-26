@@ -110,20 +110,27 @@ const checks = [
     pass: () => {
       const navigation = read("src/components/masar/navigation.tsx");
       const home = read("src/routes/index.tsx");
+      // الشعار الرسمي المعتمد من العميل: رمز للشاشات الصغيرة وقفل أفقي من sm
+      // وما فوق، بنسخ لكل درجة خلفية. الحارس يمنع العودة إلى شعار مستضاف
+      // خارجيًا أو بلا أبعاد صريحة (مصدر CLS).
       const variants = [
-        "public/brand/ama-mark-navy.svg",
-        "public/brand/ama-mark-white.svg",
-        "public/brand/ama-mark-slate.svg",
+        "public/brand/ama-symbol-navy.png",
+        "public/brand/ama-symbol-white.png",
+        "public/brand/ama-symbol-slate.png",
+        "public/brand/ama-lockup-on-light.png",
+        "public/brand/ama-lockup-white.png",
       ];
       const attributes = read(".gitattributes");
       return (
         variants.every((path) => existsSync(resolve(root, path))) &&
-        !existsSync(resolve(root, "public/brand/ama-mark-navy.png")) &&
         attributes.includes("*.svg text eol=lf diff") &&
-        navigation.includes("width={512}") &&
-        navigation.includes("height={158}") &&
+        !/src=\{?["'`]https?:/.test(navigation) &&
+        navigation.includes("width={1920}") &&
+        navigation.includes("height={594}") &&
+        navigation.includes("width={1868}") &&
+        navigation.includes("height={335}") &&
         navigation.includes('alt="AMA BUSINESS SOLUTIONS"') &&
-        home.includes("logo: `${SITE_URL}/brand/ama-mark-navy.svg`")
+        home.includes("logo: `${SITE_URL}/brand/ama-lockup-on-light.png`")
       );
     },
   },

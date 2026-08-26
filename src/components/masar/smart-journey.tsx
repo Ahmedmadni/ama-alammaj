@@ -124,7 +124,7 @@ export function SmartJourney({ services }: { services: Service[] }) {
                         if (!active) trackUiEvent("smart_journey_select", { situation: s.id });
                       }}
                       aria-pressed={active}
-                      whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+                      {...(reduceMotion ? {} : { whileTap: { scale: 0.98 } })}
                       className={cn(
                         "relative isolate min-h-14 overflow-hidden rounded-2xl border px-4 py-3 text-start text-sm transition-colors",
                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",

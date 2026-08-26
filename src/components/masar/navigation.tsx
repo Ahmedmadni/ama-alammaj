@@ -8,24 +8,42 @@ import { ElfsightTranslator } from "@/components/ui/elfsight-translator";
 import { cn } from "@/lib/utils";
 import { motionDuration, motionEase } from "@/lib/motion-tokens";
 
-/** شعار AMA الجديد المورّد من العميل، بنسخ مناسبة لكل درجة خلفية. */
+/**
+ * الشعار الرسمي المورّد من العميل بالأوضاع المعتمدة:
+ * - الرمز (symbol) على الشاشات الصغيرة حفاظًا على المساحة.
+ * - القفل الأفقي (رمز + اسم) من sm وما فوق.
+ * - نسخة navy/slate للخلفيات الفاتحة، ونسخة أحادية بيضاء للخلفيات الداكنة.
+ */
 export function Logo({ tone = "light" }: { tone?: "light" | "dark" | "muted" }) {
-  const src =
+  const symbol =
     tone === "dark"
-      ? "/brand/ama-mark-navy.svg"
+      ? "/brand/ama-symbol-navy.png"
       : tone === "muted"
-        ? "/brand/ama-mark-slate.svg"
-        : "/brand/ama-mark-white.svg";
+        ? "/brand/ama-symbol-slate.png"
+        : "/brand/ama-symbol-white.png";
+  const lockup =
+    tone === "light" ? "/brand/ama-lockup-white.png" : "/brand/ama-lockup-on-light.png";
   return (
-    <img
-      src={src}
-      alt="AMA BUSINESS SOLUTIONS"
-      width={512}
-      height={158}
-      className={cn("h-8 w-auto shrink-0 object-contain sm:h-9", tone === "dark" && "lg:h-10")}
-      loading="eager"
-      decoding="async"
-    />
+    <span className="flex shrink-0 items-center">
+      <img
+        src={symbol}
+        alt="AMA BUSINESS SOLUTIONS"
+        width={1920}
+        height={594}
+        className="h-7 w-auto object-contain sm:hidden"
+        loading="eager"
+        decoding="async"
+      />
+      <img
+        src={lockup}
+        alt="AMA BUSINESS SOLUTIONS"
+        width={1868}
+        height={335}
+        className={cn("hidden h-8 w-auto object-contain sm:block", tone === "dark" && "lg:h-9")}
+        loading="eager"
+        decoding="async"
+      />
+    </span>
   );
 }
 

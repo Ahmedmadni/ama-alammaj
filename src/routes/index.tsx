@@ -53,8 +53,8 @@ export const Route = createFileRoute("/")({
           description,
           areaServed: "SA",
           url: SITE_URL,
-          logo: `${SITE_URL}/brand/ama-mark-navy.svg`,
-          image: `${SITE_URL}/brand/ama-mark-navy.svg`,
+          logo: `${SITE_URL}/brand/ama-lockup-on-light.png`,
+          image: `${SITE_URL}/brand/ama-lockup-on-light.png`,
           hasOfferCatalog: {
             "@type": "OfferCatalog",
             name: "حلول AMA BUSINESS SOLUTIONS",
