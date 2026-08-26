@@ -1,27 +1,18 @@
 import { testimonials as fallbackTestimonials, type Testimonial } from "@/data/testimonials";
 import { PersonAvatar } from "./person-avatar";
-import { SectionHeader } from "./section";
+import { CarouselArrows, SectionHeader } from "./section";
 import { TestimonialsDecorations } from "@/components/ui/vectors";
+import { useHorizontalCarousel } from "@/hooks/use-horizontal-carousel";
+import { cn } from "@/lib/utils";
 
 /**
- * أقل عدد بطاقات في المجموعة الواحدة. الشرط الأساسي للشريط اللانهائي أن تكون
- * المجموعة أعرض من الشاشة، وإلا ظهر فراغ. بما أن عدد الآراء صار يُدار من لوحة
- * التحكم (وقد يفعّل المشرف رأيين فقط)، نحسب التكرار ديناميكيًا بدل رقم ثابت.
- * ٨ بطاقات × ~٣٥٢px ≈ ٢٨٠٠px تغطي الشاشات العريضة.
- */
-const MIN_PER_GROUP = 8;
-
-/**
- * آراء العملاء — شريط أفقي متصل بأسلوب تعليق اجتماعي مختصر. الحركة CSS خالصة
- * عبر marquee-track، فتتوقف عند hover/focus وتُحترم إعدادات تقليل الحركة.
- * زخرفة الخلفية (دوائر هندسية خفيفة + علامة اقتباس كبيرة) بصرية بحتة
- * (aria-hidden) لا تُضيف ضجيجًا لقارئات الشاشة.
+ * آراء العملاء — كاروسيل تحريري يدوي بدل شريط تلقائي، حتى يملك القارئ وقت
+ * القراءة والتحكم الكامل. البطاقة التالية تبقى ظاهرة جزئيًا كإشارة بصرية
+ * للسحب، مع دعم الأزرار ولوحة المفاتيح واللمس.
  */
 export function Testimonials({ items: source }: { items?: Testimonial[] }) {
   const list = source && source.length > 0 ? source : fallbackTestimonials;
-  const repeats = Math.max(2, Math.ceil(MIN_PER_GROUP / Math.max(1, list.length)));
-  const group = Array.from({ length: repeats }, () => list).flat();
-  const items = [...group, ...group];
+  const carousel = useHorizontalCarousel({ autoPlay: false, loop: false, wheel: false });
 
   if (list.length === 0) return null;
 
@@ -39,52 +30,84 @@ export function Testimonials({ items: source }: { items?: Testimonial[] }) {
           eyebrow="آراء العملاء"
           title="ثقة نبنيها في كل مرحلة من رحلة النمو"
           align="start"
+          action={
+            list.length > 1 ? (
+              <CarouselArrows
+                onPrev={carousel.prev}
+                onNext={carousel.next}
+                atStart={carousel.atStart}
+                atEnd={carousel.atEnd}
+                className="hidden sm:flex"
+              />
+            ) : undefined
+          }
         />
       </div>
 
-      <div className="relative mt-10 overflow-hidden">
-        <ul
-          className="marquee-track list-none"
-          style={{ "--marquee-gap": "1rem", "--marquee-duration": "60s" } as React.CSSProperties}
-        >
-          {items.map((t, i) => {
-            const duplicate = i >= group.length;
-            return (
-              <li
-                key={`${t.id}-${i}`}
-                aria-hidden={duplicate}
-                tabIndex={duplicate ? -1 : 0}
-                className="relative w-[19rem] overflow-hidden rounded-2xl border border-hairline/80 bg-gradient-to-br from-background to-sky/40 p-5 shadow-soft outline-none transition-shadow hover:shadow-lift focus-visible:ring-2 focus-visible:ring-primary sm:w-[21rem] sm:p-6"
-              >
-                {/* علامة اقتباس زخرفية داخل كل بطاقة */}
-                <span
-                  className="pointer-events-none absolute -top-2 left-3 select-none font-display text-6xl leading-none text-primary/10"
-                  aria-hidden
-                >
-                  &rdquo;
-                </span>
-                <div className="relative flex items-center gap-3">
-                  <PersonAvatar avatarUrl={t.avatarUrl} gender={t.gender} name={t.clientName} />
-                  <span className="flex min-w-0 flex-col">
-                    <span className="truncate text-sm font-semibold text-primary">
-                      {t.clientName}
-                    </span>
-                    <span className="truncate text-xs text-muted-foreground">{t.clientRole}</span>
-                  </span>
-                </div>
+      <div
+        ref={carousel.ref}
+        tabIndex={0}
+        role="region"
+        aria-label="آراء العملاء"
+        onKeyDown={carousel.onKeyDown}
+        className={cn(
+          "no-scrollbar relative mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-6 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 sm:px-6 lg:gap-6",
+          carousel.dragging ? "cursor-grabbing" : "cursor-grab",
+        )}
+      >
+        {list.map((t, index) => (
+          <article
+            key={t.id}
+            data-slide
+            aria-label={`رأي ${index + 1} من ${list.length}`}
+            className="relative w-[84vw] max-w-[42rem] shrink-0 snap-start overflow-hidden rounded-3xl border border-hairline/80 bg-gradient-to-br from-background to-sky/40 p-6 shadow-soft transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lift sm:w-[68vw] sm:p-8 lg:w-[40rem]"
+          >
+            {/* علامة اقتباس زخرفية داخل كل بطاقة */}
+            <span
+              className="pointer-events-none absolute -top-4 left-5 select-none font-display text-8xl leading-none text-primary/10"
+              aria-hidden
+            >
+              &rdquo;
+            </span>
+            <div className="relative flex items-center gap-3">
+              <PersonAvatar avatarUrl={t.avatarUrl} gender={t.gender} name={t.clientName} />
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate text-sm font-semibold text-primary">{t.clientName}</span>
+                <span className="truncate text-xs text-muted-foreground">{t.clientRole}</span>
+              </span>
+            </div>
 
-                <p className="relative mt-4 text-sm font-normal leading-relaxed text-navy/80">
-                  {`"${t.quote}"`}
-                </p>
+            <p className="relative mt-6 max-w-[55ch] text-base font-normal leading-[1.9] text-pretty text-navy/80">
+              {`"${t.quote}"`}
+            </p>
 
-                <div className="relative mt-4 border-t border-hairline/60 pt-3 text-xs font-medium text-primary">
-                  {t.service}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+            <div className="relative mt-6 flex items-center justify-between gap-4 border-t border-hairline/60 pt-4 text-xs font-medium text-primary">
+              {t.service}
+              <span className="font-display tabular-nums text-muted-foreground/60" aria-hidden>
+                {String(index + 1).padStart(2, "0")} / {String(list.length).padStart(2, "0")}
+              </span>
+            </div>
+          </article>
+        ))}
       </div>
+      {list.length > 1 && (
+        <div className="relative mx-auto mt-2 flex max-w-7xl items-center justify-between gap-4 px-4 sm:hidden">
+          <span className="font-display text-xs font-bold tabular-nums text-muted-foreground">
+            {String(Math.min(carousel.activeIndex + 1, list.length)).padStart(2, "0")}
+            <span className="mx-1 text-hairline">/</span>
+            {String(list.length).padStart(2, "0")}
+          </span>
+          <CarouselArrows
+            onPrev={carousel.prev}
+            onNext={carousel.next}
+            atStart={carousel.atStart}
+            atEnd={carousel.atEnd}
+          />
+        </div>
+      )}
+      <p className="sr-only" aria-live="polite" aria-atomic="true">
+        رأي العميل {Math.min(carousel.activeIndex + 1, list.length)} من {list.length}
+      </p>
     </section>
   );
 }

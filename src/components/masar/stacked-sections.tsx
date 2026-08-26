@@ -8,6 +8,16 @@ import {
 } from "react";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { cn } from "@/lib/utils";
+import { motionDistance } from "@/lib/motion-tokens";
+import {
+  BOTTOM_GAP_PX,
+  MIN_COVER_PX,
+  STICKY_PIN_PX,
+  STICKY_TOP_PX,
+  calculateStickyGeometry,
+} from "@/lib/sticky-geometry";
+
+export { BOTTOM_GAP_PX, STICKY_TOP_PX } from "@/lib/sticky-geometry";
 
 /**
  * قسم رئيسي واحد كبطاقة لاصقة مستقلة (sticky section card).
@@ -20,22 +30,16 @@ import { cn } from "@/lib/utils";
  *
  * الآلية: حاوية خارجية (wrapperRef) بارتفاع = ارتفاع المحتوى الفعلي
  * المُقاس + مسافة تثبيت PIN_PX (تبقى فيها البطاقة ثابتة بلا تغيير) + مسافة
- * تراجع/كشف OVERLAP_PX (تتراجع فيها البطاقة بينما يرتفع فوقها ما يليها)،
- * مع margin-bottom سالب بمقدار OVERLAP_PX يسحب العنصر التالي (أيًّا كان)
- * ليتراكب فعليًا فوق نهاية هذه البطاقة أثناء مرحلة التراجع تحديدًا.
+ * تراجع/كشف ديناميكية تقارب ارتفاع البطاقة نفسها (تتراجع فيها البطاقة بينما
+ * يرتفع فوقها ما يليها)، مع margin-bottom سالب بالقيمة نفسها. لذلك لا تفقد
+ * البطاقة sticky بعد 160px ثابتة كما سابقًا، بل تظل مثبتة حتى يغطيها القسم
+ * الصاعد بصريًا إلى قرب نهايتها، مهما اختلف ارتفاع محتواها أو النافذة.
  *
  * القياس والتفعيل بطاقة بمفردها: ResizeObserver يراقب ارتفاع محتواها
  * الفعلي (بما في ذلك نموّه لاحقًا، كفتح لوحة تفاصيل)، وتُعطَّل هذه البطاقة
  * فقط إن لم يتّسع تحت الهيدر — لا تُعطَّل بقية البطاقات المختارة في الصفحة
  * أبدًا، فكل بطاقة تستخدم نسخة مستقلة من الخطّاف.
  */
-
-export const STICKY_TOP_PX = 96;
-export const BOTTOM_GAP_PX = 28;
-
-const PIN_PX = 100;
-const OVERLAP_PX = 200;
-const PIN_FRACTION = PIN_PX / (PIN_PX + OVERLAP_PX);
 
 /**
  * سطح مكتب فعلي — عبر matchMedia لا مستمع تمرير، فالتكلفة لمرة واحدة.
@@ -98,13 +102,15 @@ export function useStickySectionCard(): StickyCardState {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [enabled, setEnabled] = useState(false);
   const [wrapperHeight, setWrapperHeight] = useState<number | null>(null);
+  const [coverDistance, setCoverDistance] = useState(0);
   // موضع بداية التثبيت على مقياس التمرير الفعلي (scrollY المطلق للمستند)،
   // لا نسبة "بداية/نهاية الهدف مقابل حدود الشاشة": تلك النسبة (عبر
   // target+offset) تحسب مدى التمرير كـ(ارتفاع الهدف - ارتفاع الشاشة)، فيصبح
   // سالبًا إن كانت البطاقة أقصر من الشاشة (شائع هنا) وتنكسر الحركة كليًا.
-  // بدلًا من ذلك: تقدّم ثابت طوله PIN_PX+OVERLAP_PX بالبكسل تمامًا، بصرف
-  // النظر عن ارتفاع الشاشة أو المحتوى.
+  // بدلًا من ذلك: يبدأ التقدم من موضع التثبيت الفعلي، ويمتد بطول PIN_PX ثم
+  // مسافة التغطية الديناميكية المقاسة من البطاقة نفسها.
   const pinStartRef = useRef(0);
+  const coverDistanceRef = useRef(MIN_COVER_PX);
   const isDesktop = useIsDesktop(1024);
   const prefersReducedMotion = useReducedMotion();
   const candidate = isDesktop && !prefersReducedMotion;
@@ -113,6 +119,7 @@ export function useStickySectionCard(): StickyCardState {
     if (!candidate) {
       setEnabled(false);
       setWrapperHeight(null);
+      setCoverDistance(0);
       return;
     }
     const el = contentRef.current;
@@ -120,11 +127,12 @@ export function useStickySectionCard(): StickyCardState {
 
     let frame = 0;
     const measure = () => {
-      const available = window.innerHeight - STICKY_TOP_PX - BOTTOM_GAP_PX;
       const h = el.scrollHeight;
-      const fits = h <= available;
-      setEnabled(fits);
-      setWrapperHeight(fits ? h + PIN_PX + OVERLAP_PX : null);
+      const geometry = calculateStickyGeometry(h, window.innerHeight);
+      coverDistanceRef.current = geometry.coverDistance || MIN_COVER_PX;
+      setEnabled(geometry.fits);
+      setCoverDistance(geometry.coverDistance);
+      setWrapperHeight(geometry.wrapperHeight);
       if (wrapperRef.current) {
         const docTop = wrapperRef.current.getBoundingClientRect().top + window.scrollY;
         pinStartRef.current = docTop - STICKY_TOP_PX;
@@ -153,18 +161,18 @@ export function useStickySectionCard(): StickyCardState {
   // التحويلية أدناه تقرأ pinStartRef.current الأحدث في كل استدعاء، فلا حاجة
   // لإعادة إنشائها عند تغيّر القياس.
   const { scrollY } = useScroll();
-  const progress = useTransform(scrollY, (v) => {
-    const span = PIN_PX + OVERLAP_PX;
-    return Math.min(1, Math.max(0, (v - pinStartRef.current) / span));
+  const exitProgress = useTransform(scrollY, (v) => {
+    const exitStart = pinStartRef.current + STICKY_PIN_PX;
+    return Math.min(1, Math.max(0, (v - exitStart) / coverDistanceRef.current));
   });
-  const scale = useTransform(progress, [0, PIN_FRACTION, 1], [1, 1, 0.978]);
-  const y = useTransform(progress, [0, PIN_FRACTION, 1], [0, 0, -14]);
+  const scale = useTransform(exitProgress, [0, 1], [1, 0.985]);
+  const y = useTransform(exitProgress, [0, 1], [0, motionDistance.cardExit]);
   // الخفوت يتم بحجاب معتم فوق البطاقة لا بخفض شفافيتها، فلا تصبح زجاجية
   // يظهر القسم التالي من خلالها قبل أوانه.
-  const veilOpacity = useTransform(progress, [0, PIN_FRACTION, 1], [0, 0, 0.14]);
+  const veilOpacity = useTransform(exitProgress, [0, 1], [0, 0.1]);
 
   const wrapperStyle: CSSProperties =
-    enabled && wrapperHeight ? { height: wrapperHeight, marginBottom: -OVERLAP_PX } : {};
+    enabled && wrapperHeight ? { height: wrapperHeight, marginBottom: -coverDistance } : {};
   const stickyStyle: CSSProperties = enabled ? { top: STICKY_TOP_PX } : {};
 
   return { contentRef, wrapperRef, enabled, wrapperStyle, stickyStyle, scale, y, veilOpacity };
@@ -183,7 +191,12 @@ export function StickySectionCardShell({
   const { contentRef, wrapperRef, enabled, wrapperStyle, stickyStyle, scale, y, veilOpacity } =
     state;
   return (
-    <div ref={wrapperRef} style={wrapperStyle}>
+    <div
+      ref={wrapperRef}
+      style={wrapperStyle}
+      className="relative isolate z-0"
+      data-motion-sticky={enabled ? "enabled" : "disabled"}
+    >
       <div className={cn(enabled && "sticky")} style={stickyStyle}>
         <motion.div
           ref={contentRef}

@@ -38,6 +38,25 @@ html[dir="rtl"] {
   direction: rtl;
 }
 
+html {
+  scroll-padding-top: 6rem;
+}
+
+/*
+ * خط تركيز موحّد كشبكة أمان لكل عناصر التحكم الأصلية والمخصصة. المكونات
+ * التي تملك focus-visible أدق تحتفظ بتنسيقها لأن قواعد utility أعلى خصوصية.
+ */
+:where(a, button, input, select, textarea, [role="button"]):focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -87,64 +106,58 @@ html[dir="rtl"] {
   --color-growth: var(--growth);
   --color-hairline: var(--hairline);
 
-  --shadow-soft: 0 1px 2px rgb(0 0 187 / 0.06), 0 8px 24px -12px rgb(0 0 187 / 0.16);
-  --shadow-lift: 0 2px 4px rgb(0 0 187 / 0.08), 0 24px 48px -20px rgb(0 0 187 / 0.26);
+  --shadow-soft: 0 1px 2px rgb(10 16 76 / 0.06), 0 8px 24px -12px rgb(10 16 76 / 0.16);
+  --shadow-lift: 0 2px 4px rgb(10 16 76 / 0.08), 0 24px 48px -20px rgb(10 16 76 / 0.24);
 }
 
 /*
- * هوية AMA BUSINESS SOLUTIONS — أزرق مشبع وقوي، لا باهت ولا رمادي بالكامل.
+ * هوية AMA BUSINESS SOLUTIONS النهائية المورّدة مع الشعار.
  *
  * مرجع الألوان المعتمد (قيم hex دقيقة، لا تقريب):
- *   Primary Blue #0000BB · Bright Blue #0066FF · White #FFFFFF
- *   Secondary Surface #F5F5F7 · Border Gray #DDDDDD
- *   Text Primary #111111 · Text Secondary #444444 · Error #DC2626
+ *   Navy #0A104C · Slate #5A728A · White #FFFFFF
  *
  * كل لون معرَّف كـ token واحد هنا فقط، والواجهة كلها تقرأ منه — فتغيير الهوية
  * لاحقًا يتم من هذا الملف دون لمس أي مكوّن. التدرّج مقصود:
- *   primary   = الفعل الأساسي والهوية، ولون النصوص التفاعلية/الفرعية (H4-H6)
- *   secondary = الأزرق الحيّ لحالات hover/focus/تفاعل
- *   navy      = العناوين الرئيسية H1-H3 والنصوص عالية التباين (قريب من الأسود
- *               للقراءة المريحة)؛ الأزرق فيها استثناء مقصود داخل الهيرو وما شابه
- *   mist      = سطح ثانوي محايد (بطاقات/أقسام)
- *   sky       = سطح ثانوي بميل أزرق (شارات وعناصر تمييز تفاعلية)
- *   hairline  = الحدود
+ *   primary/navy = الفعل الأساسي والعناوين والنصوص عالية التباين
+ *   secondary    = Slate للعناصر الثانوية والحالات الهادئة
+ *   mist/sky     = درجات سطح مشتقة من Slate مع الأبيض
+ *   hairline     = حد مشتق من Slate، وليس لون هوية رابعًا
  */
 :root {
   --radius: 1rem;
 
   --background: #ffffff;
-  --foreground: #111111;
+  --foreground: #0a104c;
   --card: #ffffff;
-  --card-foreground: #111111;
+  --card-foreground: #0a104c;
   --popover: #ffffff;
-  --popover-foreground: #111111;
+  --popover-foreground: #0a104c;
 
-  --primary: #0000bb;
+  --primary: #0a104c;
   --primary-foreground: #ffffff;
-  --secondary: #0066ff;
+  --secondary: #5a728a;
   --secondary-foreground: #ffffff;
 
-  --muted: #f5f5f7;
-  --muted-foreground: #444444;
-  --accent: #e6efff;
-  --accent-foreground: #0000bb;
+  --muted: #f4f6f8;
+  --muted-foreground: #5a728a;
+  --accent: #e9edf1;
+  --accent-foreground: #0a104c;
 
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
 
-  --border: #dddddd;
-  --input: #dddddd;
-  --ring: #0000bb;
+  --border: #d4dce3;
+  --input: #d4dce3;
+  --ring: #0a104c;
 
-  /* عناوين H1-H3 ونصوص عالية التباين: قريب من الأسود للقراءة المريحة */
-  --navy: #111111;
-  --navy-foreground: #f5f5f7;
-  --brand: #0000bb;
-  --brand-soft: #0066ff;
-  --sky: #e6efff;
-  --mist: #f5f5f7;
-  --growth: #16a34a;
-  --hairline: #dddddd;
+  --navy: #0a104c;
+  --navy-foreground: #ffffff;
+  --brand: #0a104c;
+  --brand-soft: #5a728a;
+  --sky: #e9edf1;
+  --mist: #f4f6f8;
+  --growth: #5a728a;
+  --hairline: #d4dce3;
 }
 
 @layer base {
@@ -238,8 +251,8 @@ html[dir="rtl"] {
 
 @utility mesh-blue {
   background-image:
-    radial-gradient(60% 60% at 85% 10%, #e6efff 0%, transparent 60%),
-    radial-gradient(50% 50% at 5% 30%, #f5f5f7 0%, transparent 65%);
+    radial-gradient(60% 60% at 85% 10%, #e9edf1 0%, transparent 60%),
+    radial-gradient(50% 50% at 5% 30%, #f4f6f8 0%, transparent 65%);
 }
 
 @keyframes masar-float {
@@ -356,4 +369,41 @@ html[dir="rtl"] {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* وضع QA محلي فقط؛ لا يُفعّل إلا عبر MotionDebug مع ?motion-debug=1. */
+html[data-motion-debug="true"] [data-motion-sticky] {
+  position: relative;
+  outline: 2px dashed rgb(245 158 11 / 0.8);
+  outline-offset: -2px;
+}
+
+html[data-motion-debug="true"] [data-motion-sticky="enabled"] {
+  outline-color: rgb(34 197 94 / 0.9);
+}
+
+html[data-motion-debug="true"] [data-motion-sticky]::before {
+  position: absolute;
+  inset-inline-start: 0.75rem;
+  top: 0.75rem;
+  z-index: 50;
+  padding: 0.2rem 0.45rem;
+  border-radius: 999px;
+  background: rgb(17 17 17 / 0.85);
+  color: white;
+  content: "sticky: " attr(data-motion-sticky);
+  font:
+    600 10px/1.4 ui-monospace,
+    monospace;
+  pointer-events: none;
+}
+
+/*
+ * البطاقة المحوّلة بـ transform تنشئ stacking context وقد تُرسَم فوق خلفية
+ * القسم التالي حتى لو جاء بعدها في DOM. نرفع الجار الصاعد صراحةً أثناء
+ * التثبيت فقط، فيغطي البطاقة السابقة فعليًا بدل المرور بصريًا تحتها.
+ */
+[data-motion-sticky="enabled"] + * {
+  position: relative;
+  z-index: 1;
 }
