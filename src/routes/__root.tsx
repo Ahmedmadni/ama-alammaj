@@ -90,6 +90,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      // إثبات ملكية الموقع في Google Search Console
+      {
+        name: "google-site-verification",
+        content: "HPXL10aA-MTc2npsFVfLS96qDdSaKXM-UGFHePGCqpE",
+      },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
