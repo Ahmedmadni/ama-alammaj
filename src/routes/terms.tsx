@@ -4,8 +4,7 @@ import { Footer } from "@/components/masar/closing";
 import { SITE_URL } from "@/data/site";
 
 const title = "الشروط والأحكام | AMA BUSINESS SOLUTIONS";
-const description =
-  "الشروط والأحكام الخاصة باستخدام موقع وخدمات AMA BUSINESS SOLUTIONS.";
+const description = "الشروط والأحكام الخاصة باستخدام موقع وخدمات AMA BUSINESS SOLUTIONS.";
 const canonical = `${SITE_URL}/terms`;
 
 export const Route = createFileRoute("/terms")({
@@ -69,8 +68,8 @@ function TermsPage() {
               الشروط والأحكام
             </h1>
             <p className="mt-5 text-base leading-relaxed text-muted-foreground">
-              تنظّم هذه الشروط استخدامك لموقع AMA BUSINESS SOLUTIONS
-              وتعاملك مع طلبات الخدمة المقدَّمة من خلاله.
+              تنظّم هذه الشروط استخدامك لموقع AMA BUSINESS SOLUTIONS وتعاملك مع طلبات الخدمة
+              المقدَّمة من خلاله.
             </p>
             <p className="mt-3 text-sm text-muted-foreground/70">
               هذا محتوى عام قابل للمراجعة القانونية، وليس استشارة نظامية.

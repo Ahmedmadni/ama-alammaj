@@ -21,7 +21,8 @@ export function Logo({ tone = "light" }: { tone?: "light" | "dark" | "muted" }) 
       : tone === "muted"
         ? "/brand/ama-symbol-slate.png"
         : "/brand/ama-symbol-white.png";
-  const lockup = tone === "light" ? "/brand/ama-lockup-white.png" : "/brand/ama-lockup-on-light.png";
+  const lockup =
+    tone === "light" ? "/brand/ama-lockup-white.png" : "/brand/ama-lockup-on-light.png";
   return (
     <span className="flex shrink-0 items-center">
       <img
