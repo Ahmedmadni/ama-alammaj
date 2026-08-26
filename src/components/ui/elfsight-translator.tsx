@@ -36,39 +36,35 @@ const SHADOW_CSS = `
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 7px !important;
-    background-color: var(--ama-translator-bg, rgba(255, 255, 255, 0.92)) !important;
+    gap: 6px !important;
+    background-color: var(--ama-translator-bg, transparent) !important;
     background-image: none !important;
     border: 1px solid var(--ama-translator-border, rgba(10, 16, 76, 0.16)) !important;
     border-radius: 9999px !important;
-    box-shadow: var(--ama-translator-shadow, 0 8px 24px -14px rgba(10, 16, 76, 0.3)) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
-    height: 40px !important;
-    min-height: 40px !important;
-    min-width: 94px !important;
-    padding: 7px 12px !important;
+    box-shadow: none !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    min-width: 72px !important;
+    padding: 6px 12px !important;
     color: var(--ama-translator-color, #0a104c) !important;
     font-size: 13px !important;
-    font-weight: 650 !important;
+    font-weight: 600 !important;
     line-height: 1 !important;
     letter-spacing: -0.01em !important;
-    transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease !important;
   }
   [role="button"][aria-haspopup="listbox"]:hover {
     background-color: var(--ama-translator-hover, rgba(90, 114, 138, 0.1)) !important;
     border-color: var(--ama-translator-border-hover, rgba(10, 16, 76, 0.34)) !important;
-    box-shadow: var(--ama-translator-shadow-hover, 0 12px 30px -14px rgba(10, 16, 76, 0.42)) !important;
-    transform: translateY(-1px) !important;
   }
   [role="button"][aria-haspopup="listbox"]:focus-visible {
-    outline: 2px solid #0a104c !important;
+    outline: 2px solid var(--ama-translator-outline, #0a104c) !important;
     outline-offset: 2px !important;
   }
   [role="button"][aria-haspopup="listbox"] svg,
   [role="button"][aria-haspopup="listbox"] img {
-    max-width: 17px !important;
-    max-height: 17px !important;
+    max-width: 15px !important;
+    max-height: 15px !important;
     flex: 0 0 auto !important;
   }
   [role="button"][aria-haspopup="listbox"] svg {
@@ -76,19 +72,16 @@ const SHADOW_CSS = `
   }
   @media (max-width: 640px) {
     [role="button"][aria-haspopup="listbox"] {
-      height: 38px !important;
-      min-height: 38px !important;
-      min-width: 76px !important;
-      padding: 6px 9px !important;
+      height: 34px !important;
+      min-height: 34px !important;
+      min-width: 64px !important;
+      padding: 5px 10px !important;
       font-size: 12px !important;
     }
   }
   @media (prefers-reduced-motion: reduce) {
     [role="button"][aria-haspopup="listbox"] {
       transition: none !important;
-    }
-    [role="button"][aria-haspopup="listbox"]:hover {
-      transform: none !important;
     }
   }
 `;
@@ -116,24 +109,22 @@ export function ElfsightTranslator({ tone = "light" }: { tone?: "light" | "dark"
   const variables =
     tone === "dark"
       ? {
-          "--ama-translator-bg": "rgba(255,255,255,0.11)",
-          "--ama-translator-hover": "rgba(255,255,255,0.18)",
+          "--ama-translator-bg": "rgba(255,255,255,0.08)",
+          "--ama-translator-hover": "rgba(255,255,255,0.16)",
           "--ama-translator-border": "rgba(255,255,255,0.28)",
-          "--ama-translator-border-hover": "rgba(255,255,255,0.46)",
+          "--ama-translator-border-hover": "rgba(255,255,255,0.5)",
           "--ama-translator-color": "#ffffff",
           "--ama-translator-icon": "#ffffff",
-          "--ama-translator-shadow": "0 10px 28px -16px rgba(0,0,0,0.55)",
-          "--ama-translator-shadow-hover": "0 14px 34px -16px rgba(0,0,0,0.65)",
+          "--ama-translator-outline": "#ffffff",
         }
       : {
-          "--ama-translator-bg": "rgba(255,255,255,0.92)",
-          "--ama-translator-hover": "rgba(90,114,138,0.12)",
+          "--ama-translator-bg": "transparent",
+          "--ama-translator-hover": "rgba(90,114,138,0.1)",
           "--ama-translator-border": "rgba(10,16,76,0.16)",
           "--ama-translator-border-hover": "rgba(10,16,76,0.34)",
           "--ama-translator-color": brandColors.navy,
           "--ama-translator-icon": brandColors.navy,
-          "--ama-translator-shadow": "0 8px 24px -14px rgba(10,16,76,0.3)",
-          "--ama-translator-shadow-hover": "0 12px 30px -14px rgba(10,16,76,0.42)",
+          "--ama-translator-outline": brandColors.navy,
         };
 
   useEffect(() => {
@@ -173,7 +164,7 @@ export function ElfsightTranslator({ tone = "light" }: { tone?: "light" | "dark"
       ref={hostRef}
       style={variables as CSSProperties}
       className={cn(
-        "flex h-11 items-start overflow-hidden rounded-full transition-opacity",
+        "flex h-10 items-start overflow-hidden rounded-full transition-opacity",
         tone === "dark" ? "text-primary-foreground" : "text-navy",
       )}
       title="تغيير اللغة / Change language"
