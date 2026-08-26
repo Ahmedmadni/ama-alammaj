@@ -14,6 +14,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { FloatingContact } from "@/components/masar/floating-contact";
+import { PwaRegister } from "@/components/masar/pwa-register";
 import { SplashScreen } from "@/components/ui/splash-screen";
 import { Toaster } from "@/components/ui/sonner";
 import { PrivacyConsent } from "@/components/ui/privacy-consent";
@@ -96,6 +97,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         name: "google-site-verification",
         content: "HPXL10aA-MTc2npsFVfLS96qDdSaKXM-UGFHePGCqpE",
       },
+      // بيانات PWA: لون الشريط العلوي/شاشة البداية بنفس navy الرسمي.
+      { name: "theme-color", content: "#0a104c" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+      { name: "apple-mobile-web-app-title", content: "AMA" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -106,6 +112,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: "https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800;900&display=swap",
       },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
     ],
     scripts: [
       // أداة الترجمة الخارجية Elfsight — تُحمَّل مرة واحدة على مستوى الموقع
@@ -161,6 +169,7 @@ function RootComponent() {
           </div>
           {!isAdminArea && <FloatingContact />}
           {!isAdminArea && <PrivacyConsent />}
+          <PwaRegister />
           <Toaster position="top-center" richColors />
         </MotionConfig>
       </LanguageProvider>
