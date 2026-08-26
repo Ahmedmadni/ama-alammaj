@@ -25,6 +25,7 @@ const dict = {
   phone: { ar: "الهاتف", en: "Phone" },
   whatsapp: { ar: "واتساب", en: "WhatsApp" },
   language: { ar: "اللغة", en: "Language" },
+  changeLanguage: { ar: "تغيير اللغة", en: "Change language" },
   arabic: { ar: "العربية", en: "Arabic" },
   english: { ar: "الإنجليزية", en: "English" },
   splashLoading: { ar: "جارٍ تحميل الموقع", en: "Loading the site" },

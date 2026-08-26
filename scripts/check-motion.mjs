@@ -97,10 +97,10 @@ const checks = [
   {
     name: "language control supports both header tones",
     pass: () => {
-      const translator = read("src/components/ui/elfsight-translator.tsx");
+      const switcher = read("src/components/masar/language-switcher.tsx");
       const navigation = read("src/components/masar/navigation.tsx");
       return (
-        translator.includes('tone?: "light" | "dark"') &&
+        switcher.includes('tone?: "light" | "dark"') &&
         navigation.includes('tone={solidHeader ? "light" : "dark"}')
       );
     },

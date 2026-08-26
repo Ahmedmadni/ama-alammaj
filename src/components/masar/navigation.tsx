@@ -4,7 +4,7 @@ import { motion, AnimatePresence, useScroll, useSpring } from "motion/react";
 import { navAnchors } from "@/data/site";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/lib/i18n";
-import { ElfsightTranslator } from "@/components/ui/elfsight-translator";
+import { LanguageSwitcher } from "@/components/masar/language-switcher";
 import { cn } from "@/lib/utils";
 import { motionDuration, motionEase } from "@/lib/motion-tokens";
 
@@ -157,7 +157,7 @@ export function Navigation() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <ElfsightTranslator tone={solidHeader ? "light" : "dark"} />
+            <LanguageSwitcher tone={solidHeader ? "light" : "dark"} />
 
             {isAdmin && (
               <Link
