@@ -15,6 +15,7 @@ import type { Service } from "@/data/services";
 import { SectionHeader, CarouselArrows, Reveal } from "./section";
 import { SmartLeadForm } from "./smart-lead-form";
 import { ServiceDetailWithForm } from "./service-detail-with-form";
+import { useLanguage } from "@/lib/i18n";
 import {
   BOTTOM_GAP_PX,
   StickySectionCardShell,
@@ -253,10 +254,15 @@ const approachItemVariants: Variants = {
 type ApproachStep = {
   no: string;
   title: string;
+  titleEn: string;
   desc: string;
+  descEn: string;
   description: string;
+  descriptionEn: string;
   benefits: string[];
+  benefitsEn: string[];
   keywords: string[];
+  keywordsEn: string[];
 };
 
 /**
@@ -273,7 +279,7 @@ function ApproachStoryStep({
   active,
   onToggle,
 }: {
-  step: ApproachStep;
+  step: { no: string; title: string; desc: string };
   index: number;
   total: number;
   progress: MotionValue<number>;
@@ -361,7 +367,11 @@ export function WhyUsGrid({
   items?: typeof whyUs;
   compact?: boolean;
 }) {
-  const [openItem, setOpenItem] = useState<string | null>(null);
+  const { language } = useLanguage();
+  const isEn = language === "en";
+  // معرّف مستقر بالفهرس لا بالعنوان: العنوان يتغيّر مع اللغة، فلو اعتمدنا
+  // عليه لانكسرت مطابقة "البند المفتوح" عند تبديل اللغة أثناء تفاعل الزائر.
+  const [openItem, setOpenItem] = useState<number | null>(null);
   const [focusIndex, setFocusIndex] = useState(0);
   const state = useStickySectionCard();
   const enabled = compact && state.enabled;
@@ -439,25 +449,26 @@ export function WhyUsGrid({
             <div className={cn(!compact && "lg:sticky lg:top-28")}>
               <span className="mb-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">
                 <span className="h-px w-6 bg-primary" aria-hidden />
-                لماذا AMA BUSINESS SOLUTIONS
+                {isEn ? "Why AMA BUSINESS SOLUTIONS" : "لماذا AMA BUSINESS SOLUTIONS"}
               </span>
               <h2
                 id="why-us-title"
                 className="font-display max-w-[20ch] text-[clamp(1.65rem,3.2vw,2.35rem)] font-semibold leading-[1.28] tracking-[-0.025em] text-balance text-navy"
               >
-                حلول مترابطة صُممت حول احتياجات مشروعك
+                {isEn
+                  ? "Connected solutions designed around your project's needs"
+                  : "حلول مترابطة صُممت حول احتياجات مشروعك"}
               </h2>
               <p className="mt-5 max-w-[42rem] text-[0.95rem] leading-[1.9] text-pretty text-muted-foreground sm:text-base">
-                تجمع AMA BUSINESS SOLUTIONS بين الاستراتيجية الإدارية وتنظيم الأعمال والحلول الرقمية
-                والهوية البصرية والتسويق والدعم التشغيلي ضمن منظومة استشارات أعمال واحدة مترابطة،
-                لرواد الأعمال والشركات الناشئة والمنشآت الصغيرة في السعودية — بدل التعامل مع جهات
-                متفرقة لكل احتياج على حدة.
+                {isEn
+                  ? "AMA BUSINESS SOLUTIONS brings together management strategy, business organization, digital solutions, brand identity, marketing, and operational support within one connected business-consulting system — for entrepreneurs, startups, and small businesses in Saudi Arabia, instead of dealing with scattered providers for every separate need."
+                  : "تجمع AMA BUSINESS SOLUTIONS بين الاستراتيجية الإدارية وتنظيم الأعمال والحلول الرقمية والهوية البصرية والتسويق والدعم التشغيلي ضمن منظومة استشارات أعمال واحدة مترابطة، لرواد الأعمال والشركات الناشئة والمنشآت الصغيرة في السعودية — بدل التعامل مع جهات متفرقة لكل احتياج على حدة."}
               </p>
               <Link
                 to="/solutions"
                 className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-primary"
               >
-                استكشف كل الحلول
+                {isEn ? "Explore all solutions" : "استكشف كل الحلول"}
                 <span aria-hidden>←</span>
               </Link>
             </div>
@@ -470,7 +481,7 @@ export function WhyUsGrid({
             variants={whyUsContainerVariants}
           >
             {items.map((f, i) => {
-              const active = openItem === f.title;
+              const active = openItem === i;
               const focused = spotlightEnabled && focusIndex === i;
               const emphasized = active || focused;
               return (
@@ -495,7 +506,7 @@ export function WhyUsGrid({
                 >
                   <button
                     type="button"
-                    onClick={() => setOpenItem(active ? null : f.title)}
+                    onClick={() => setOpenItem(active ? null : i)}
                     aria-expanded={active}
                     className={cn(
                       "group flex w-full items-start gap-4 text-start sm:gap-5",
@@ -519,10 +530,10 @@ export function WhyUsGrid({
                     </span>
                     <span className="min-w-0 flex-1 pt-1">
                       <span className="block text-lg font-bold text-navy sm:text-xl">
-                        {f.title}
+                        {isEn ? f.titleEn : f.title}
                       </span>
                       <span className="mt-1.5 block text-sm leading-relaxed text-muted-foreground">
-                        {f.metric}
+                        {isEn ? f.metricEn : f.metric}
                       </span>
                     </span>
                   </button>
@@ -535,7 +546,13 @@ export function WhyUsGrid({
                   >
                     <ServiceDetailWithForm
                       open={active}
-                      item={f}
+                      item={{
+                        title: isEn ? f.titleEn : f.title,
+                        metric: isEn ? f.metricEn : f.metric,
+                        description: isEn ? f.descriptionEn : f.description,
+                        benefits: isEn ? f.benefitsEn : f.benefits,
+                        keywords: isEn ? f.keywordsEn : f.keywords,
+                      }}
                       situation={`why-${i + 1}`}
                       source="why-us"
                       step="why-us"
@@ -590,6 +607,8 @@ export function HomeServices({
   services: Service[];
   compact?: boolean;
 }) {
+  const { language } = useLanguage();
+  const isEn = language === "en";
   const state = useStickySectionCard();
   const items = services.slice(0, 3);
   if (items.length === 0) return null;
@@ -598,16 +617,24 @@ export function HomeServices({
     <section id="solutions" className={compact ? "py-10 lg:py-12" : "py-20 lg:py-28"}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SectionHeader
-          eyebrow="خدماتنا الرئيسية"
-          title="نربط الاستشارة بالتنفيذ ضمن حلول متكاملة"
-          subtitle="نساعدك على تنظيم الفكرة وبناء الحضور الرقمي وتشغيل الأعمال، عبر خدمات مترابطة تُبنى حول مرحلة مشروعك."
+          eyebrow={isEn ? "Our main services" : "خدماتنا الرئيسية"}
+          title={
+            isEn
+              ? "Connecting consulting with execution through integrated solutions"
+              : "نربط الاستشارة بالتنفيذ ضمن حلول متكاملة"
+          }
+          subtitle={
+            isEn
+              ? "We help you organize the idea, build a digital presence, and run the business through connected services built around your project's stage."
+              : "نساعدك على تنظيم الفكرة وبناء الحضور الرقمي وتشغيل الأعمال، عبر خدمات مترابطة تُبنى حول مرحلة مشروعك."
+          }
           align="start"
           action={
             <Link
               to="/solutions"
               className="inline-flex items-center gap-2 text-sm font-semibold text-primary"
             >
-              كل الخدمات
+              {isEn ? "All services" : "كل الخدمات"}
               <span aria-hidden>←</span>
             </Link>
           }
@@ -637,7 +664,7 @@ export function HomeServices({
                   {s.desc}
                 </p>
                 <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">
-                  اكتشف الخدمة
+                  {isEn ? "Discover the service" : "اكتشف الخدمة"}
                   <span className="transition-transform group-hover:-translate-x-1" aria-hidden>
                     ←
                   </span>
@@ -662,73 +689,133 @@ const approachSteps: ApproachStep[] = [
   {
     no: "01",
     title: "الاستراتيجية",
+    titleEn: "Strategy",
     desc: "نفهم الاحتياج ونرتّب الأولويات قبل التنفيذ.",
+    descEn: "We understand the need and set priorities before execution.",
     description:
       "نبدأ كل مشروع بجلسة استشارات إدارية نفهم فيها وضعك الحالي وأهدافك، ثم نرتّب أولويات العمل بناءً على الأثر الفعلي لا على الحماس اللحظي — فلا يُصرف أي جهد أو ميزانية قبل وضوح الوجهة.",
+    descriptionEn:
+      "We start every project with a management-consulting session to understand your current situation and goals, then set work priorities based on real impact, not momentary enthusiasm — so no effort or budget is spent before the direction is clear.",
     benefits: [
       "تشخيص دقيق لمرحلة مشروعك واحتياجاته قبل أي إنفاق",
       "خارطة أولويات مبنية على الأثر لا على ردود الفعل",
       "أساس استراتيجي يوجّه كل المراحل التالية",
     ],
+    benefitsEn: [
+      "An accurate diagnosis of your project's stage and needs before any spending",
+      "A priority map built on impact, not reactions",
+      "A strategic foundation that guides every stage that follows",
+    ],
     keywords: ["استشارات إدارية", "ترتيب الأولويات", "استراتيجية الأعمال"],
+    keywordsEn: ["management consulting", "setting priorities", "business strategy"],
   },
   {
     no: "02",
     title: "الأعمال",
+    titleEn: "Business",
     desc: "نبني الأساس التنظيمي والإداري لمشروعك.",
+    descEn: "We build the organizational and administrative foundation of your project.",
     description:
       "نضع الهيكل التنظيمي والإجرائي الذي يجعل مشروعك قابلًا للتشغيل والنمو: تنظيم الأدوار، وتوثيق العمليات، وبناء أساس إداري يمنع الفوضى مع اتساع حجم العمل.",
+    descriptionEn:
+      "We put in place the organizational and procedural structure that makes your project ready to run and grow: organizing roles, documenting processes, and building an administrative foundation that prevents chaos as the business scales.",
     benefits: [
       "هيكل تنظيمي وإجراءات عمل واضحة قابلة للتوسّع",
       "توثيق العمليات الأساسية لتقليل الاعتماد على الأشخاص",
       "أساس إداري يستوعب نمو حجم الأعمال دون ارتباك",
     ],
+    benefitsEn: [
+      "A scalable organizational structure and clear work procedures",
+      "Core processes documented to reduce dependency on specific people",
+      "An administrative foundation that absorbs business growth without confusion",
+    ],
     keywords: ["تنظيم أعمال", "هيكلة العمليات", "الإدارة التشغيلية"],
+    keywordsEn: ["business organization", "process structuring", "operations management"],
   },
   {
     no: "03",
     title: "الرقمي",
+    titleEn: "Digital",
     desc: "نصمم ونطوّر الحضور الرقمي بأداء وتجربة واضحة.",
+    descEn: "We design and build a digital presence with clear performance and experience.",
     description:
       "نبني حضورك الرقمي — موقعًا أو متجرًا أو نظامًا — بتجربة استخدام واضحة وأداء عالٍ، مربوطًا بخطة التسويق والتشغيل بدل صفحة معزولة لا تُحوّل الزيارات إلى نتائج.",
+    descriptionEn:
+      "We build your digital presence — a website, store, or system — with a clear user experience and high performance, connected to your marketing and operations plan instead of an isolated page that never turns visits into results.",
     benefits: [
       "موقع أو متجر بتجربة استخدام واضحة وأداء سريع",
       "ربط الحضور الرقمي بخطة التسويق والتشغيل فعليًا",
       "أساس تقني قابل للتوسع مع نمو الطلبات",
     ],
+    benefitsEn: [
+      "A website or store with a clear user experience and fast performance",
+      "A digital presence genuinely connected to your marketing and operations plan",
+      "A technical foundation that scales as orders grow",
+    ],
     keywords: ["حلول رقمية", "تطوير المواقع والمتاجر", "تجربة المستخدم"],
+    keywordsEn: ["digital solutions", "website and store development", "user experience"],
   },
   {
     no: "04",
     title: "الهوية",
+    titleEn: "Identity",
     desc: "نمنح مشروعك حضورًا بصريًا يعكس مكانته.",
+    descEn: "We give your project a visual presence that reflects its standing.",
     description:
       "نصمم هوية بصرية متكاملة تعكس مكانة مشروعك وتميّزه عن منافسيه، من الشعار إلى نظام الألوان والخطوط والتطبيقات، بما يبني ثقة العميل من أول انطباع.",
+    descriptionEn:
+      "We design a complete brand identity that reflects your project's standing and sets it apart from competitors — from the logo to the color system, typography, and applications — building customer trust from the first impression.",
     benefits: [
       "هوية بصرية متسقة عبر كل نقاط التواصل مع العميل",
       "تمييز واضح عن المنافسين يبني الثقة والتذكّر",
       "نظام تصميم قابل للتطبيق على كل موادك المستقبلية",
     ],
+    benefitsEn: [
+      "A consistent brand identity across every customer touchpoint",
+      "Clear differentiation from competitors that builds trust and recall",
+      "A design system that applies to all your future materials",
+    ],
     keywords: ["الهوية البصرية", "تصميم الشعار", "العلامة التجارية"],
+    keywordsEn: ["brand identity", "logo design", "branding"],
   },
   {
     no: "05",
     title: "التشغيل",
+    titleEn: "Operations",
     desc: "نرافقك في التشغيل والمتابعة بعد الإطلاق.",
+    descEn: "We stay with you for operations and follow-up after launch.",
     description:
       "لا ينتهي دورنا عند الإطلاق: نرافقك في التشغيل اليومي والمتابعة، ونقيس الأداء بتقارير دورية تحوّل الأرقام إلى قرارات تحسين فعلية بدل تركك وحدك بعد التسليم.",
+    descriptionEn:
+      "Our role doesn't end at launch: we stay with you for day-to-day operations and follow-up, and measure performance with regular reports that turn numbers into real improvement decisions, instead of leaving you on your own after delivery.",
     benefits: [
       "مرافقة تشغيلية ومتابعة مستمرة بعد الإطلاق",
       "تقارير دورية تقيس الأداء الفعلي لا التقديرات",
       "دورة تحسين مستمرة مبنية على بيانات حقيقية",
     ],
+    benefitsEn: [
+      "Operational support and ongoing follow-up after launch",
+      "Regular reports that measure real performance, not estimates",
+      "A continuous improvement cycle built on real data",
+    ],
     keywords: ["دعم التشغيل", "متابعة الأداء", "تقارير دورية"],
+    keywordsEn: ["operational support", "performance tracking", "regular reports"],
   },
 ];
 
 export function IntegratedApproach({ compact = false }: { compact?: boolean }) {
+  const { language } = useLanguage();
+  const isEn = language === "en";
+  const displaySteps = approachSteps.map((s) => ({
+    no: s.no,
+    title: isEn ? s.titleEn : s.title,
+    desc: isEn ? s.descEn : s.desc,
+    description: isEn ? s.descriptionEn : s.description,
+    benefits: isEn ? s.benefitsEn : s.benefits,
+    keywords: isEn ? s.keywordsEn : s.keywords,
+  }));
   const [open, setOpen] = useState<string | null>(null);
-  const selected = approachSteps.find((s) => s.no === open);
+  const selected = displaySteps.find((s) => s.no === open);
   const state = useStickySectionCard();
   const sectionRef = useRef<HTMLElement>(null);
   const storyEnabled = useScrollStoryEnabled(1024);
@@ -788,16 +875,24 @@ export function IntegratedApproach({ compact = false }: { compact?: boolean }) {
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SectionHeader
-          eyebrow="نهجنا"
-          title="نربط الاستشارة بالتنفيذ ضمن منظومة واحدة"
-          subtitle="بدل تعدد المزودين، تمر خدماتنا بمراحل متصلة تحوّل الاحتياج إلى نتيجة تشغيلية قابلة للقياس."
+          eyebrow={isEn ? "Our approach" : "نهجنا"}
+          title={
+            isEn
+              ? "Connecting consulting with execution in one system"
+              : "نربط الاستشارة بالتنفيذ ضمن منظومة واحدة"
+          }
+          subtitle={
+            isEn
+              ? "Instead of multiple providers, our services move through connected stages that turn a need into a measurable operational result."
+              : "بدل تعدد المزودين، تمر خدماتنا بمراحل متصلة تحوّل الاحتياج إلى نتيجة تشغيلية قابلة للقياس."
+          }
           tone="dark"
           align="start"
         />
 
         <div className="relative mt-12">
           {/* خط زمني أفقي متحرّك يربط نقاط المراحل على سطح المكتب */}
-          <ApproachConnectors nodes={approachSteps.length} className="hidden lg:block" />
+          <ApproachConnectors nodes={displaySteps.length} className="hidden lg:block" />
           {storyEnabled && (
             <motion.span
               aria-hidden
@@ -812,14 +907,14 @@ export function IntegratedApproach({ compact = false }: { compact?: boolean }) {
             variants={approachContainerVariants}
             className="grid gap-8 lg:grid-cols-5 lg:gap-6"
           >
-            {approachSteps.map((step, index) => {
+            {displaySteps.map((step, index) => {
               const active = open === step.no;
               return (
                 <ApproachStoryStep
                   key={step.no}
                   step={step}
                   index={index}
-                  total={approachSteps.length}
+                  total={displaySteps.length}
                   progress={approachProgress}
                   storyEnabled={storyEnabled}
                   active={active}
@@ -859,8 +954,14 @@ export function IntegratedApproach({ compact = false }: { compact?: boolean }) {
  * بالكلمات المفتاحية عنها. النموذج يمر بمسار submit_lead_draft نفسه، فيُسجَّل
  * في service_requests بـ service=<عنوان المرحلة> و source="integrated-approach".
  */
-function ApproachLead({ step }: { step: ApproachStep }) {
+function ApproachLead({
+  step,
+}: {
+  step: { no: string; title: string; description: string; benefits: string[]; keywords: string[] };
+}) {
   const [unlocked, setUnlocked] = useState(false);
+  const { language } = useLanguage();
+  const isEn = language === "en";
   return (
     <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
       {/* العمود الأيمن (أول عنصر في RTL): نموذج التواصل */}
@@ -871,13 +972,30 @@ function ApproachLead({ step }: { step: ApproachStep }) {
       >
         {unlocked ? (
           <div className="rounded-2xl border border-primary-foreground/20 bg-primary-foreground/5 p-6 text-sm leading-relaxed text-primary-foreground/85">
-            شكرًا لك، وصلتنا بياناتك وسيتواصل معك فريق AMA BUSINESS SOLUTIONS بخصوص «{step.title}».{" "}
-            <Link
-              to="/solutions"
-              className="font-semibold text-sky underline-offset-4 hover:underline"
-            >
-              استعرض الخدمات المقترحة
-            </Link>
+            {isEn ? (
+              <>
+                Thanks — we've received your details and the AMA BUSINESS SOLUTIONS team will
+                contact you about "{step.title}".{" "}
+                <Link
+                  to="/solutions"
+                  className="font-semibold text-sky underline-offset-4 hover:underline"
+                >
+                  Browse suggested services
+                </Link>
+              </>
+            ) : (
+              <>
+                شكرًا لك، وصلتنا بياناتك وسيتواصل معك فريق AMA BUSINESS SOLUTIONS بخصوص «
+                {step.title}
+                ».{" "}
+                <Link
+                  to="/solutions"
+                  className="font-semibold text-sky underline-offset-4 hover:underline"
+                >
+                  استعرض الخدمات المقترحة
+                </Link>
+              </>
+            )}
           </div>
         ) : (
           <SmartLeadForm
@@ -887,8 +1005,12 @@ function ApproachLead({ step }: { step: ApproachStep }) {
               source: "integrated-approach",
               step: "integrated-approach",
             }}
-            intro="أدخل بياناتك لاستكشاف الخدمات المناسبة لوضعك"
-            ctaLabel="عرض الخدمات المقترحة"
+            intro={
+              isEn
+                ? "Enter your details to explore the services that fit your situation"
+                : "أدخل بياناتك لاستكشاف الخدمات المناسبة لوضعك"
+            }
+            ctaLabel={isEn ? "Show suggested services" : "عرض الخدمات المقترحة"}
             unlocked={unlocked}
             onUnlock={() => setUnlocked(true)}
             className="border-primary-foreground/20 bg-primary-foreground/5"

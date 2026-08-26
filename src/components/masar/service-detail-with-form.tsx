@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Link } from "@tanstack/react-router";
 import { SmartLeadForm } from "./smart-lead-form";
+import { useLanguage } from "@/lib/i18n";
 
 type WhyUsItem = {
   title: string;
@@ -33,6 +34,8 @@ export function ServiceDetailWithForm({
   step: string;
 }) {
   const [unlocked, setUnlocked] = useState(false);
+  const { language } = useLanguage();
+  const isEn = language === "en";
 
   return (
     <AnimatePresence initial={false}>
@@ -53,17 +56,33 @@ export function ServiceDetailWithForm({
             >
               {unlocked ? (
                 <div className="rounded-2xl border border-hairline bg-mist p-5 text-sm leading-relaxed text-navy/80">
-                  شكرًا لك، وصلتنا بياناتك وسيتواصل معك فريق AMA BUSINESS SOLUTIONS بخصوص «
-                  {item.title}».{" "}
-                  <Link to="/solutions" className="font-semibold text-primary">
-                    استعرض الخدمات المقترحة
-                  </Link>
+                  {isEn ? (
+                    <>
+                      Thanks — we've received your details and the AMA BUSINESS SOLUTIONS team will
+                      contact you about "{item.title}".{" "}
+                      <Link to="/solutions" className="font-semibold text-primary">
+                        Browse suggested services
+                      </Link>
+                    </>
+                  ) : (
+                    <>
+                      شكرًا لك، وصلتنا بياناتك وسيتواصل معك فريق AMA BUSINESS SOLUTIONS بخصوص «
+                      {item.title}».{" "}
+                      <Link to="/solutions" className="font-semibold text-primary">
+                        استعرض الخدمات المقترحة
+                      </Link>
+                    </>
+                  )}
                 </div>
               ) : (
                 <SmartLeadForm
                   context={{ situation, service: item.title, source, step }}
-                  intro="أدخل بياناتك لاستكشاف الخدمات المناسبة لوضعك"
-                  ctaLabel="عرض الخدمات المقترحة"
+                  intro={
+                    isEn
+                      ? "Enter your details to explore the services that fit your situation"
+                      : "أدخل بياناتك لاستكشاف الخدمات المناسبة لوضعك"
+                  }
+                  ctaLabel={isEn ? "Show suggested services" : "عرض الخدمات المقترحة"}
                   unlocked={unlocked}
                   onUnlock={() => setUnlocked(true)}
                 />

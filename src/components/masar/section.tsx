@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { motionDistance, motionDuration, motionEase } from "@/lib/motion-tokens";
+import { useLanguage } from "@/lib/i18n";
 
 export function SectionHeader({
   eyebrow,
@@ -86,11 +87,19 @@ export function CarouselArrows({
   atEnd: boolean;
   className?: string;
 }) {
+  const { language } = useLanguage();
+  const isEn = language === "en";
   const base =
     "grid h-11 w-11 shrink-0 place-items-center rounded-full border border-hairline bg-background text-navy shadow-soft transition-all hover:border-primary hover:text-primary disabled:opacity-35 disabled:hover:border-hairline disabled:hover:text-navy";
   return (
     <div className={cn("flex items-center gap-2", className)}>
-      <button type="button" onClick={onNext} disabled={atEnd} aria-label="التالي" className={base}>
+      <button
+        type="button"
+        onClick={onNext}
+        disabled={atEnd}
+        aria-label={isEn ? "Next" : "التالي"}
+        className={base}
+      >
         <svg
           viewBox="0 0 24 24"
           className="h-5 w-5"
@@ -105,7 +114,7 @@ export function CarouselArrows({
         type="button"
         onClick={onPrev}
         disabled={atStart}
-        aria-label="السابق"
+        aria-label={isEn ? "Previous" : "السابق"}
         className={base}
       >
         <svg

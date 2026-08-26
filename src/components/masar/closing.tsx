@@ -3,10 +3,11 @@ import { motion, useInView, useReducedMotion } from "motion/react";
 import { Link } from "@tanstack/react-router";
 import { Mail, Phone } from "lucide-react";
 import ctaImage from "@/assets/cta-professional.jpg";
-import { stats, legalNote } from "@/data/site";
+import { stats, legalNote, legalNoteEn } from "@/data/site";
 import { useSiteSettings, type SiteSettingsKey } from "@/lib/site-settings";
 import { CommercialRegisterModal } from "@/components/ui/commercial-register-modal";
 import { CallToActionBackground } from "@/components/ui/vectors";
+import { useLanguage } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { motionDistance, motionDuration, motionEase } from "@/lib/motion-tokens";
 import { trackUiEvent } from "@/lib/ui-analytics";
@@ -45,6 +46,8 @@ function Counter({ value }: { value: number }) {
 }
 
 export function StatsBar() {
+  const { language } = useLanguage();
+  const isEn = language === "en";
   const sectionRef = useRef<HTMLElement>(null);
   const inView = useInView(sectionRef, { once: true, margin: "-80px" });
   const reduceMotion = useReducedMotion();
@@ -64,18 +67,21 @@ export function StatsBar() {
           <div>
             <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">
               <span className="h-px w-7 bg-primary" aria-hidden />
-              أثر يتجاوز التسليم
+              {isEn ? "Impact beyond delivery" : "أثر يتجاوز التسليم"}
             </span>
             <h2
               id="results-title"
               className="font-display mt-4 max-w-[18ch] text-[clamp(1.7rem,3vw,2.4rem)] font-semibold leading-[1.3] tracking-[-0.025em] text-balance text-navy"
             >
-              نتائج نصنعها مع شركائنا في كل مرحلة
+              {isEn
+                ? "Results we build with our partners at every stage"
+                : "نتائج نصنعها مع شركائنا في كل مرحلة"}
             </h2>
           </div>
           <p className="max-w-xl text-sm leading-[1.9] text-pretty text-muted-foreground sm:text-base">
-            لا نتعامل مع الخدمة كمهمة منفصلة؛ نربط القرار بالتنفيذ والمتابعة حتى يتحول العمل إلى
-            أساس أوضح للنمو.
+            {isEn
+              ? "We don't treat a service as a one-off task; we connect the decision to execution and follow-up until the work becomes a clearer foundation for growth."
+              : "لا نتعامل مع الخدمة كمهمة منفصلة؛ نربط القرار بالتنفيذ والمتابعة حتى يتحول العمل إلى أساس أوضح للنمو."}
           </p>
         </div>
 
@@ -107,7 +113,7 @@ export function StatsBar() {
                   <Counter value={s.value} />
                 </span>
                 <span className="relative mt-3 block min-h-10 text-xs leading-relaxed text-primary-foreground/70 lg:text-sm">
-                  {s.label}
+                  {isEn ? s.labelEn : s.label}
                 </span>
                 <span
                   className="relative mt-5 block h-1 w-full overflow-hidden rounded-full bg-primary-foreground/10"
@@ -169,6 +175,11 @@ export function PartnerMarquee() {
 }
 
 export function CTASection({ stickyCard = false }: { stickyCard?: boolean }) {
+  const { language } = useLanguage();
+  const isEn = language === "en";
+  const ctaSteps = isEn
+    ? ["We understand the need", "We set the priority", "We suggest the path"]
+    : ["نفهم الاحتياج", "نرتّب الأولوية", "نقترح المسار"];
   const state = useStickySectionCard();
   const sectionRef = useRef<HTMLElement>(null);
   const ctaInView = useInView(sectionRef, { once: true, margin: "-35% 0px" });
@@ -210,28 +221,34 @@ export function CTASection({ stickyCard = false }: { stickyCard?: boolean }) {
             className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary-foreground/15 bg-primary-foreground/[0.06] px-4 py-2 text-xs font-bold text-sky"
           >
             <span className="h-2 w-2 rounded-full bg-sky" aria-hidden />
-            خطوتك التالية تبدأ بوضوح، لا بالتزام معقّد
+            {isEn
+              ? "Your next step starts with clarity, not a complex commitment"
+              : "خطوتك التالية تبدأ بوضوح، لا بالتزام معقّد"}
           </motion.span>
           <motion.h2
             variants={{ hidden: { opacity: 0, y: 18 }, visible: { opacity: 1, y: 0 } }}
             transition={reveal(0)}
             className="max-w-[18ch] text-[clamp(1.75rem,3.4vw,2.5rem)] font-semibold leading-[1.3] tracking-[-0.025em] text-balance text-primary-foreground"
           >
-            هل مشروعك مستعد للمرحلة التالية؟
+            {isEn
+              ? "Is your project ready for the next stage?"
+              : "هل مشروعك مستعد للمرحلة التالية؟"}
           </motion.h2>
           <motion.p
             variants={{ hidden: { opacity: 0, y: 14 }, visible: { opacity: 1, y: 0 } }}
             transition={reveal(0.08)}
             className="mt-5 max-w-[38rem] text-[0.95rem] leading-[1.9] text-pretty text-primary-foreground/75 sm:text-base"
           >
-            ابدأ بتقييم احتياجات مشروعك، ودعنا نساعدك على ترتيب الأولويات واختيار الخطوة المناسبة.
+            {isEn
+              ? "Start by assessing your project's needs, and let us help you set priorities and choose the right next step."
+              : "ابدأ بتقييم احتياجات مشروعك، ودعنا نساعدك على ترتيب الأولويات واختيار الخطوة المناسبة."}
           </motion.p>
           <motion.ol
             variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0 } }}
             transition={reveal(0.13)}
             className="mt-6 grid grid-cols-3 gap-2"
           >
-            {["نفهم الاحتياج", "نرتّب الأولوية", "نقترح المسار"].map((label, index) => (
+            {ctaSteps.map((label, index) => (
               <li
                 key={label}
                 className="rounded-xl border border-primary-foreground/10 bg-primary-foreground/[0.045] px-2 py-3 text-center text-[0.68rem] font-semibold leading-relaxed text-primary-foreground/70 sm:text-xs"
@@ -259,7 +276,7 @@ export function CTASection({ stickyCard = false }: { stickyCard?: boolean }) {
               }
               className="inline-flex rounded-full bg-primary-foreground px-7 py-3.5 text-sm font-bold text-navy transition-transform hover:-translate-y-0.5"
             >
-              احجز جلسة تعريفية
+              {isEn ? "Book an intro session" : "احجز جلسة تعريفية"}
             </Link>
             <Link
               to="/solutions"
@@ -272,14 +289,18 @@ export function CTASection({ stickyCard = false }: { stickyCard?: boolean }) {
               }
               className="inline-flex rounded-full border border-primary-foreground/25 bg-primary-foreground/5 px-7 py-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-foreground/10"
             >
-              استكشف الحلول أولًا
+              {isEn ? "Explore solutions first" : "استكشف الحلول أولًا"}
             </Link>
           </motion.div>
         </motion.div>
         <div className="overflow-hidden rounded-3xl border border-primary-foreground/10">
           <motion.img
             src={ctaImage}
-            alt="رجل أعمال سعودي يعمل على حاسب محمول في مكتب حديث بالرياض"
+            alt={
+              isEn
+                ? "A Saudi businessman working on a laptop in a modern Riyadh office"
+                : "رجل أعمال سعودي يعمل على حاسب محمول في مكتب حديث بالرياض"
+            }
             loading="lazy"
             width={1200}
             height={912}
@@ -339,6 +360,8 @@ export function CTASection({ stickyCard = false }: { stickyCard?: boolean }) {
 }
 
 export function Footer() {
+  const { language } = useLanguage();
+  const isEn = language === "en";
   const settings = useSiteSettings();
   const activeSocials = footerSocials.filter((s) => settings[s.key]);
   const phoneHref = settings.phone.replace(/[^+\d]/g, "");
@@ -371,8 +394,9 @@ export function Footer() {
                 على خلفية فاتحة) وكان يجعل اسم الشركة بلون قريب من الخلفية. */}
               <Logo tone="light" />
               <p className="mt-4 max-w-xs text-sm leading-[1.85] text-pretty text-primary-foreground/65">
-                AMA BUSINESS SOLUTIONS تساعد الشركات الناشئة والمنشآت الصغيرة على الانطلاق والتنظيم
-                والنمو من خلال منظومة متكاملة.
+                {isEn
+                  ? "AMA BUSINESS SOLUTIONS helps startups and small businesses launch, get organized, and grow through an integrated system."
+                  : "AMA BUSINESS SOLUTIONS تساعد الشركات الناشئة والمنشآت الصغيرة على الانطلاق والتنظيم والنمو من خلال منظومة متكاملة."}
               </p>
               <div className="mt-5 flex max-w-sm flex-col gap-2">
                 <a
@@ -384,7 +408,7 @@ export function Footer() {
                   </span>
                   <span className="flex min-w-0 items-baseline gap-1.5">
                     <span className="shrink-0 text-[11px] font-medium text-primary-foreground/45">
-                      اتصل بنا
+                      {isEn ? "Call us" : "اتصل بنا"}
                     </span>
                     <span dir="ltr" className="text-[12.5px] font-semibold text-primary-foreground">
                       {settings.phone}
@@ -401,7 +425,7 @@ export function Footer() {
                   </span>
                   <span className="flex min-w-0 items-baseline gap-1.5">
                     <span className="shrink-0 text-[11px] font-medium text-primary-foreground/45">
-                      البريد
+                      {isEn ? "Email" : "البريد"}
                     </span>
                     <span dir="ltr" className="text-[12.5px] font-semibold text-primary-foreground">
                       {settings.email}
@@ -413,7 +437,7 @@ export function Footer() {
 
             <motion.div variants={footerItem}>
               <h3 className="text-[13px] font-bold tracking-tight text-primary-foreground">
-                الشركة
+                {isEn ? "Company" : "الشركة"}
               </h3>
               <ul className="mt-4 space-y-2">
                 <li>
@@ -421,7 +445,7 @@ export function Footer() {
                     to="/why-us"
                     className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
                   >
-                    لماذا AMA BUSINESS SOLUTIONS
+                    {isEn ? "Why AMA BUSINESS SOLUTIONS" : "لماذا AMA BUSINESS SOLUTIONS"}
                   </Link>
                 </li>
                 <li>
@@ -429,7 +453,7 @@ export function Footer() {
                     to="/portfolio"
                     className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
                   >
-                    أعمالنا
+                    {isEn ? "Our Work" : "أعمالنا"}
                   </Link>
                 </li>
                 <li>
@@ -437,7 +461,7 @@ export function Footer() {
                     to="/blog"
                     className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
                   >
-                    المدوّنة
+                    {isEn ? "Blog" : "المدوّنة"}
                   </Link>
                 </li>
               </ul>
@@ -445,14 +469,26 @@ export function Footer() {
 
             <motion.div variants={footerItem}>
               <h3 className="text-[13px] font-bold tracking-tight text-primary-foreground">
-                الحلول
+                {isEn ? "Solutions" : "الحلول"}
               </h3>
               <ul className="mt-4 space-y-2">
                 {(
                   [
-                    { label: "الدعم الإداري والتشغيلي", slug: "admin-operations-support" },
-                    { label: "التسويق وأبحاث السوق", slug: "marketing-market-research" },
-                    { label: "الذكاء الاصطناعي والحلول الرقمية", slug: "ai-digital-solutions" },
+                    {
+                      label: "الدعم الإداري والتشغيلي",
+                      labelEn: "Admin & Operations Support",
+                      slug: "admin-operations-support",
+                    },
+                    {
+                      label: "التسويق وأبحاث السوق",
+                      labelEn: "Marketing & Market Research",
+                      slug: "marketing-market-research",
+                    },
+                    {
+                      label: "الذكاء الاصطناعي والحلول الرقمية",
+                      labelEn: "AI & Digital Solutions",
+                      slug: "ai-digital-solutions",
+                    },
                   ] as const
                 ).map((l) => (
                   <li key={l.slug}>
@@ -461,7 +497,7 @@ export function Footer() {
                       params={{ slug: l.slug }}
                       className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
                     >
-                      {l.label}
+                      {isEn ? l.labelEn : l.label}
                     </Link>
                   </li>
                 ))}
@@ -470,7 +506,7 @@ export function Footer() {
 
             <motion.div variants={footerItem}>
               <h3 className="text-[13px] font-bold tracking-tight text-primary-foreground">
-                البرامج والأنظمة
+                {isEn ? "Systems & Software" : "البرامج والأنظمة"}
               </h3>
               <ul className="mt-4 space-y-2">
                 <li>
@@ -478,7 +514,7 @@ export function Footer() {
                     to="/systems"
                     className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
                   >
-                    البرامج والأنظمة
+                    {isEn ? "Systems & Software" : "البرامج والأنظمة"}
                   </Link>
                 </li>
                 <li>
@@ -486,7 +522,7 @@ export function Footer() {
                     to="/solutions"
                     className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
                   >
-                    كل الحلول
+                    {isEn ? "All solutions" : "كل الحلول"}
                   </Link>
                 </li>
               </ul>
@@ -494,7 +530,7 @@ export function Footer() {
 
             <motion.div variants={footerItem}>
               <h3 className="text-[13px] font-bold tracking-tight text-primary-foreground">
-                قانوني
+                {isEn ? "Legal" : "قانوني"}
               </h3>
               <ul className="mt-4 space-y-2">
                 <li>
@@ -502,7 +538,7 @@ export function Footer() {
                     to="/privacy"
                     className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
                   >
-                    سياسة الخصوصية
+                    {isEn ? "Privacy Policy" : "سياسة الخصوصية"}
                   </Link>
                 </li>
                 <li>
@@ -510,7 +546,7 @@ export function Footer() {
                     to="/terms"
                     className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
                   >
-                    الشروط والأحكام
+                    {isEn ? "Terms & Conditions" : "الشروط والأحكام"}
                   </Link>
                 </li>
                 <li>
@@ -518,7 +554,7 @@ export function Footer() {
                     to="/service-scope"
                     className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
                   >
-                    نطاق الخدمات
+                    {isEn ? "Scope of Services" : "نطاق الخدمات"}
                   </Link>
                 </li>
               </ul>
@@ -528,10 +564,12 @@ export function Footer() {
           <div className="flex flex-col gap-5 py-7 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
             <div className="flex flex-col gap-2">
               <p className="text-xs font-medium text-primary-foreground/55">
-                جميع الحقوق محفوظة © AMA BUSINESS SOLUTIONS
+                {isEn
+                  ? "All rights reserved © AMA BUSINESS SOLUTIONS"
+                  : "جميع الحقوق محفوظة © AMA BUSINESS SOLUTIONS"}
               </p>
               <p className="max-w-xl text-[11px] leading-relaxed text-primary-foreground/40">
-                {legalNote}
+                {isEn ? legalNoteEn : legalNote}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
@@ -555,7 +593,7 @@ export function Footer() {
                 to="/request"
                 className="inline-flex items-center justify-center rounded-full bg-primary-foreground px-5 py-2.5 text-xs font-bold text-navy transition-colors hover:bg-white sm:text-sm"
               >
-                طلب خدمة
+                {isEn ? "Request Service" : "طلب خدمة"}
               </Link>
             </div>
           </div>

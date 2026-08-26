@@ -261,9 +261,11 @@ export function Hero() {
 }
 
 export function TrustStrip() {
+  const { language } = useLanguage();
+  const isEn = language === "en";
   return (
     <section
-      aria-label="مزايا العمل مع AMA"
+      aria-label={isEn ? "Reasons to work with AMA" : "مزايا العمل مع AMA"}
       className="relative border-b border-hairline bg-background py-5"
     >
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-4 sm:px-6 lg:grid-cols-4">
@@ -286,9 +288,11 @@ export function TrustStrip() {
               <span className="h-2 w-2 rounded-full bg-primary transition-transform group-hover:scale-150" />
               <span className="h-px w-8 bg-primary/25" />
             </span>
-            <span className="relative text-sm font-bold text-navy">{item.title}</span>
+            <span className="relative text-sm font-bold text-navy">
+              {isEn ? item.titleEn : item.title}
+            </span>
             <span className="relative mt-1 block text-xs leading-relaxed text-muted-foreground">
-              {item.desc}
+              {isEn ? item.descEn : item.desc}
             </span>
           </motion.div>
         ))}

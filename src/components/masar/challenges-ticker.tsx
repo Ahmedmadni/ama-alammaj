@@ -1,4 +1,5 @@
-import { challenges } from "@/data/site";
+import { challenges, challengesEn } from "@/data/site";
+import { useLanguage } from "@/lib/i18n";
 
 /**
  * أقل عدد بطاقات في المجموعة الواحدة. الشرط أن تكون المجموعة أعرض من الشاشة
@@ -14,19 +15,22 @@ const MIN_PER_GROUP = 18;
  * فعليًا عند hover/focus وتُحترم إعدادات تقليل الحركة تلقائيًا.
  */
 export function ChallengesTicker() {
-  const repeats = Math.max(2, Math.ceil(MIN_PER_GROUP / Math.max(1, challenges.length)));
-  const group = Array.from({ length: repeats }, () => challenges).flat();
+  const { language } = useLanguage();
+  const isEn = language === "en";
+  const list = isEn ? challengesEn : challenges;
+  const repeats = Math.max(2, Math.ceil(MIN_PER_GROUP / Math.max(1, list.length)));
+  const group = Array.from({ length: repeats }, () => list).flat();
   const items = [...group, ...group];
 
   return (
     <section
       id="challenges"
-      aria-label="تحديات شائعة"
+      aria-label={isEn ? "Common challenges" : "تحديات شائعة"}
       className="border-y border-hairline bg-mist py-8"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <h2 className="text-center text-sm font-semibold text-navy sm:text-base">
-          هل تواجه أحد هذه التحديات؟
+          {isEn ? "Facing any of these challenges?" : "هل تواجه أحد هذه التحديات؟"}
         </h2>
       </div>
       <div className="relative mt-5 overflow-hidden">

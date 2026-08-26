@@ -3,6 +3,7 @@ import { PersonAvatar } from "./person-avatar";
 import { CarouselArrows, SectionHeader } from "./section";
 import { TestimonialsDecorations } from "@/components/ui/vectors";
 import { useHorizontalCarousel } from "@/hooks/use-horizontal-carousel";
+import { useLanguage } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /**
@@ -11,6 +12,8 @@ import { cn } from "@/lib/utils";
  * للسحب، مع دعم الأزرار ولوحة المفاتيح واللمس.
  */
 export function Testimonials({ items: source }: { items?: Testimonial[] }) {
+  const { language } = useLanguage();
+  const isEn = language === "en";
   const list = source && source.length > 0 ? source : fallbackTestimonials;
   const carousel = useHorizontalCarousel({ autoPlay: false, loop: false, wheel: false });
 
@@ -27,8 +30,10 @@ export function Testimonials({ items: source }: { items?: Testimonial[] }) {
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
         <SectionHeader
-          eyebrow="آراء العملاء"
-          title="ثقة نبنيها في كل مرحلة من رحلة النمو"
+          eyebrow={isEn ? "Client stories" : "آراء العملاء"}
+          title={
+            isEn ? "Trust built at every stage of growth" : "ثقة نبنيها في كل مرحلة من رحلة النمو"
+          }
           align="start"
           action={
             list.length > 1 ? (
@@ -48,7 +53,7 @@ export function Testimonials({ items: source }: { items?: Testimonial[] }) {
         ref={carousel.ref}
         tabIndex={0}
         role="region"
-        aria-label="آراء العملاء"
+        aria-label={isEn ? "Client stories" : "آراء العملاء"}
         onKeyDown={carousel.onKeyDown}
         className={cn(
           "no-scrollbar relative mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-6 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 sm:px-6 lg:gap-6",
@@ -59,7 +64,11 @@ export function Testimonials({ items: source }: { items?: Testimonial[] }) {
           <article
             key={t.id}
             data-slide
-            aria-label={`رأي ${index + 1} من ${list.length}`}
+            aria-label={
+              isEn
+                ? `Testimonial ${index + 1} of ${list.length}`
+                : `رأي ${index + 1} من ${list.length}`
+            }
             className="relative w-[84vw] max-w-[42rem] shrink-0 snap-start overflow-hidden rounded-3xl border border-hairline/80 bg-gradient-to-br from-background to-sky/40 p-6 shadow-soft transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lift sm:w-[68vw] sm:p-8 lg:w-[40rem]"
           >
             {/* علامة اقتباس زخرفية داخل كل بطاقة */}
@@ -106,7 +115,9 @@ export function Testimonials({ items: source }: { items?: Testimonial[] }) {
         </div>
       )}
       <p className="sr-only" aria-live="polite" aria-atomic="true">
-        رأي العميل {Math.min(carousel.activeIndex + 1, list.length)} من {list.length}
+        {isEn
+          ? `Testimonial ${Math.min(carousel.activeIndex + 1, list.length)} of ${list.length}`
+          : `رأي العميل ${Math.min(carousel.activeIndex + 1, list.length)} من ${list.length}`}
       </p>
     </section>
   );
