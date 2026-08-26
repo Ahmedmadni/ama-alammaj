@@ -79,7 +79,9 @@ export function ReasonDialog({
             disabled={busy || (required && reason.trim() === "")}
             className={cn(
               "rounded-full px-6 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-60",
-              destructive ? "bg-destructive hover:bg-destructive/90" : "bg-primary hover:bg-secondary",
+              destructive
+                ? "bg-destructive hover:bg-destructive/90"
+                : "bg-primary hover:bg-secondary",
             )}
           >
             {busy ? "جارٍ التنفيذ…" : confirmLabel}

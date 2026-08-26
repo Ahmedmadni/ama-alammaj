@@ -65,8 +65,8 @@ function PrivacyPage() {
               سياسة الخصوصية
             </h1>
             <p className="mt-5 text-base leading-relaxed text-muted-foreground">
-              توضّح هذه السياسة كيف تجمع AMA BUSINESS SOLUTIONS بياناتك
-              وتستخدمها وتحميها عند تعاملك مع موقعنا وخدماتنا.
+              توضّح هذه السياسة كيف تجمع AMA BUSINESS SOLUTIONS بياناتك وتستخدمها وتحميها عند تعاملك
+              مع موقعنا وخدماتنا.
             </p>
             <p className="mt-3 text-sm text-muted-foreground/70">
               هذا محتوى عام قابل للمراجعة القانونية، وليس استشارة نظامية.

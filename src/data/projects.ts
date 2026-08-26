@@ -48,7 +48,5 @@ export function mapProject(row: ProjectRow): Project {
 }
 
 export function sortProjects(list: Project[]): Project[] {
-  return [...list].sort(
-    (a, b) => Number(b.featured) - Number(a.featured) || a.order - b.order,
-  );
+  return [...list].sort((a, b) => Number(b.featured) - Number(a.featured) || a.order - b.order);
 }

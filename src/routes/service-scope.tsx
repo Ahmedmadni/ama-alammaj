@@ -61,8 +61,8 @@ function ServiceScopePage() {
               نطاق الخدمات
             </h1>
             <p className="mt-5 text-base leading-relaxed text-muted-foreground">
-              تقدّم AMA BUSINESS SOLUTIONS حلول أعمال متكاملة تجمع بين
-              الاستشارة والتنفيذ ضمن أربعة مجالات رئيسية.
+              تقدّم AMA BUSINESS SOLUTIONS حلول أعمال متكاملة تجمع بين الاستشارة والتنفيذ ضمن أربعة
+              مجالات رئيسية.
             </p>
             <p className="mt-3 text-sm text-muted-foreground/70">
               الخدمات ذات الطابع الإداري والمالي تُقدَّم كدعم تنظيمي وتشغيلي، ولا تُمثّل ممارسة

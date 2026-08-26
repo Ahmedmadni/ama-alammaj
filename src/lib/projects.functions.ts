@@ -28,7 +28,9 @@ export const listPublicProjects = createServerFn({ method: "GET" }).handler(
 
       const { data, error } = await supabase
         .from("projects")
-        .select("id, slug, title, url, preview_image, category, description, featured, sort_order, tags")
+        .select(
+          "id, slug, title, url, preview_image, category, description, featured, sort_order, tags",
+        )
         .eq("published", true)
         .order("sort_order", { ascending: true });
 
