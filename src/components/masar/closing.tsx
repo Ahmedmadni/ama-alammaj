@@ -50,38 +50,87 @@ export function StatsBar() {
   const reduceMotion = useReducedMotion();
 
   return (
-    <section ref={sectionRef} className="py-8">
+    <section
+      ref={sectionRef}
+      aria-labelledby="results-title"
+      className="relative overflow-hidden py-16 lg:py-24"
+    >
+      <span
+        className="pointer-events-none absolute -right-24 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full bg-primary/[0.045] blur-3xl"
+        aria-hidden
+      />
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="grid grid-cols-2 gap-6 rounded-3xl bg-navy px-6 py-10 shadow-lift lg:grid-cols-4 lg:px-12">
-          {stats.map((s, index) => (
-            <div key={s.label} className="text-center">
-              <span className="block text-3xl font-black text-primary-foreground lg:text-4xl">
-                <Counter value={s.value} />
-              </span>
-              <span className="mt-2 block text-xs text-primary-foreground/70 lg:text-sm">
-                {s.label}
-              </span>
-              <span
-                className="mx-auto mt-4 block h-px w-14 overflow-hidden bg-primary-foreground/15"
-                aria-hidden
+        <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+          <div>
+            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">
+              <span className="h-px w-7 bg-primary" aria-hidden />
+              أثر يتجاوز التسليم
+            </span>
+            <h2
+              id="results-title"
+              className="font-display mt-4 max-w-[18ch] text-[clamp(1.7rem,3vw,2.4rem)] font-semibold leading-[1.3] tracking-[-0.025em] text-balance text-navy"
+            >
+              نتائج نصنعها مع شركائنا في كل مرحلة
+            </h2>
+          </div>
+          <p className="max-w-xl text-sm leading-[1.9] text-pretty text-muted-foreground sm:text-base">
+            لا نتعامل مع الخدمة كمهمة منفصلة؛ نربط القرار بالتنفيذ والمتابعة حتى يتحول العمل إلى
+            أساس أوضح للنمو.
+          </p>
+        </div>
+
+        <div className="relative isolate overflow-hidden rounded-[2rem] bg-navy p-3 shadow-lift sm:p-4">
+          <span
+            className="pointer-events-none absolute -left-16 -top-20 -z-10 h-72 w-72 rounded-full border-[3rem] border-white/[0.035]"
+            aria-hidden
+          />
+          <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+            {stats.map((s, index) => (
+              <motion.div
+                key={s.label}
+                initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+                {...(inView ? { animate: { opacity: 1, y: 0 } } : {})}
+                transition={
+                  reduceMotion
+                    ? { duration: 0 }
+                    : { duration: motionDuration.reveal, delay: index * 0.07, ease: motionEase }
+                }
+                className="group relative overflow-hidden rounded-2xl border border-primary-foreground/10 bg-primary-foreground/[0.055] p-5 text-start transition-colors hover:bg-primary-foreground/[0.085] sm:p-7"
               >
-                <motion.span
-                  className="block h-full origin-right bg-secondary"
-                  initial={false}
-                  animate={{ scaleX: inView ? 1 : 0 }}
-                  transition={
-                    reduceMotion
-                      ? { duration: 0 }
-                      : {
-                          duration: motionDuration.reveal,
-                          delay: index * 0.08,
-                          ease: motionEase,
-                        }
-                  }
-                />
-              </span>
-            </div>
-          ))}
+                <span
+                  className="absolute -left-1 -top-4 font-display text-6xl font-black tabular-nums text-primary-foreground/[0.045]"
+                  aria-hidden
+                >
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <span className="relative block text-3xl font-black tabular-nums text-primary-foreground lg:text-4xl">
+                  <Counter value={s.value} />
+                </span>
+                <span className="relative mt-3 block min-h-10 text-xs leading-relaxed text-primary-foreground/70 lg:text-sm">
+                  {s.label}
+                </span>
+                <span
+                  className="relative mt-5 block h-1 w-full overflow-hidden rounded-full bg-primary-foreground/10"
+                  aria-hidden
+                >
+                  <motion.span
+                    className="block h-full origin-right rounded-full bg-sky"
+                    initial={false}
+                    animate={{ scaleX: inView ? 1 : 0 }}
+                    transition={
+                      reduceMotion
+                        ? { duration: 0 }
+                        : {
+                            duration: motionDuration.reveal,
+                            delay: index * 0.08,
+                            ease: motionEase,
+                          }
+                    }
+                  />
+                </span>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </div>
     </section>
@@ -155,6 +204,14 @@ export function CTASection({ stickyCard = false }: { stickyCard?: boolean }) {
           whileInView="visible"
           viewport={{ once: true, margin: "-60px" }}
         >
+          <motion.span
+            variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }}
+            transition={reveal(0)}
+            className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary-foreground/15 bg-primary-foreground/[0.06] px-4 py-2 text-xs font-bold text-sky"
+          >
+            <span className="h-2 w-2 rounded-full bg-sky" aria-hidden />
+            خطوتك التالية تبدأ بوضوح، لا بالتزام معقّد
+          </motion.span>
           <motion.h2
             variants={{ hidden: { opacity: 0, y: 18 }, visible: { opacity: 1, y: 0 } }}
             transition={reveal(0)}
@@ -169,9 +226,26 @@ export function CTASection({ stickyCard = false }: { stickyCard?: boolean }) {
           >
             ابدأ بتقييم احتياجات مشروعك، ودعنا نساعدك على ترتيب الأولويات واختيار الخطوة المناسبة.
           </motion.p>
+          <motion.ol
+            variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0 } }}
+            transition={reveal(0.13)}
+            className="mt-6 grid grid-cols-3 gap-2"
+          >
+            {["نفهم الاحتياج", "نرتّب الأولوية", "نقترح المسار"].map((label, index) => (
+              <li
+                key={label}
+                className="rounded-xl border border-primary-foreground/10 bg-primary-foreground/[0.045] px-2 py-3 text-center text-[0.68rem] font-semibold leading-relaxed text-primary-foreground/70 sm:text-xs"
+              >
+                <span className="mb-1 block font-display text-xs font-black tabular-nums text-sky">
+                  0{index + 1}
+                </span>
+                {label}
+              </li>
+            ))}
+          </motion.ol>
           <motion.div
             variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0 } }}
-            transition={reveal(0.16)}
+            transition={reveal(0.22)}
             className="mt-8 flex flex-wrap gap-3"
           >
             <Link
@@ -280,7 +354,7 @@ export function Footer() {
   return (
     <>
       <TrustBadgesBar />
-      <footer className="bg-navy pt-16">
+      <footer className="relative bg-navy pt-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <motion.div
             initial={reduceMotion ? false : "hidden"}
@@ -493,7 +567,7 @@ export function Footer() {
  */
 function TrustBadgesBar() {
   return (
-    <section className="border-t border-hairline bg-background py-10">
+    <section className="relative border-t border-hairline bg-background py-10">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div dir="ltr" className="flex flex-col items-center gap-8 sm:flex-row sm:justify-between">
           <div className="flex flex-wrap items-center justify-center gap-6">

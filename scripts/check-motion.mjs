@@ -166,6 +166,23 @@ const checks = [
       );
     },
   },
+  {
+    name: "analytics delivery requires explicit visitor consent",
+    pass: () => {
+      const analytics = read("src/lib/ui-analytics.ts");
+      const consent = read("src/components/ui/privacy-consent.tsx");
+      const root = read("src/routes/__root.tsx");
+      const tests = read("src/lib/ui-analytics.test.ts");
+      return (
+        analytics.includes('readAnalyticsConsent() === "granted"') &&
+        analytics.includes("dataLayer?.push") &&
+        consent.includes('choose("denied")') &&
+        consent.includes('choose("granted")') &&
+        root.includes("<PrivacyConsent />") &&
+        tests.includes('describe("readAnalyticsConsent"')
+      );
+    },
+  },
 ];
 
 let failed = 0;

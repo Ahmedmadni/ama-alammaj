@@ -19,7 +19,11 @@ export function ChallengesTicker() {
   const items = [...group, ...group];
 
   return (
-    <section aria-label="تحديات شائعة" className="border-y border-hairline bg-mist py-8">
+    <section
+      id="challenges"
+      aria-label="تحديات شائعة"
+      className="border-y border-hairline bg-mist py-8"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <h2 className="text-center text-sm font-semibold text-navy sm:text-base">
           هل تواجه أحد هذه التحديات؟

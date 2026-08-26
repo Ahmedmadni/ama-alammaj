@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Navigation } from "@/components/masar/navigation";
-import { Hero } from "@/components/masar/hero";
+import { Hero, TrustStrip } from "@/components/masar/hero";
 import { ChallengesTicker } from "@/components/masar/challenges-ticker";
 import { HomeServices, IntegratedApproach, WhyUsGrid } from "@/components/masar/sections";
 import { StatsBar, CTASection, Footer } from "@/components/masar/closing";
@@ -115,6 +115,7 @@ function Index() {
       <main>
         <Hero />
         <ChallengesTicker />
+        <TrustStrip />
         {/*
          * الترتيب الأصلي للرئيسية محفوظ كاملًا. الأقسام الأربعة المختارة
          * (خدماتنا، نهجنا، لماذا نحن، الدعوة للتواصل) تبقى كل واحدة في

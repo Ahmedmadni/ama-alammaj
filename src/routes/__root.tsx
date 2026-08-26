@@ -16,6 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { FloatingContact } from "@/components/masar/floating-contact";
 import { SplashScreen } from "@/components/ui/splash-screen";
 import { Toaster } from "@/components/ui/sonner";
+import { PrivacyConsent } from "@/components/ui/privacy-consent";
 import { LanguageProvider } from "@/lib/i18n";
 
 function NotFoundComponent() {
@@ -159,6 +160,7 @@ function RootComponent() {
             <Outlet />
           </div>
           {!isAdminArea && <FloatingContact />}
+          {!isAdminArea && <PrivacyConsent />}
           <Toaster position="top-center" richColors />
         </MotionConfig>
       </LanguageProvider>

@@ -8,6 +8,7 @@
     "dev": "vite dev",
     "build": "vite build",
     "build:dev": "vite build --mode development",
+    "check:conflicts": "node scripts/check-conflicts.mjs",
     "check:motion": "node scripts/check-motion.mjs",
     "preview": "vite preview",
     "lint": "eslint .",

@@ -90,6 +90,21 @@ export function Testimonials({ items: source }: { items?: Testimonial[] }) {
           </article>
         ))}
       </div>
+      {list.length > 1 && (
+        <div className="relative mx-auto mt-2 flex max-w-7xl items-center justify-between gap-4 px-4 sm:hidden">
+          <span className="font-display text-xs font-bold tabular-nums text-muted-foreground">
+            {String(Math.min(carousel.activeIndex + 1, list.length)).padStart(2, "0")}
+            <span className="mx-1 text-hairline">/</span>
+            {String(list.length).padStart(2, "0")}
+          </span>
+          <CarouselArrows
+            onPrev={carousel.prev}
+            onNext={carousel.next}
+            atStart={carousel.atStart}
+            atEnd={carousel.atEnd}
+          />
+        </div>
+      )}
       <p className="sr-only" aria-live="polite" aria-atomic="true">
         رأي العميل {Math.min(carousel.activeIndex + 1, list.length)} من {list.length}
       </p>

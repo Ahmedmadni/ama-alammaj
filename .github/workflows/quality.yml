@@ -31,6 +31,9 @@ jobs:
       - name: Lint
         run: bun run lint
 
+      - name: Check unresolved merge markers
+        run: bun run check:conflicts
+
       - name: Check motion guardrails
         run: bun run check:motion
 
