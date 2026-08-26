@@ -515,7 +515,7 @@ export function WhyUsGrid({
                   >
                     <span
                       className={cn(
-                        "relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl transition-colors",
+                        "relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl transition-[background-color]",
                         active
                           ? "bg-primary text-primary-foreground"
                           : "bg-sky text-primary group-hover:bg-primary group-hover:text-primary-foreground",

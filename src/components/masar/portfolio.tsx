@@ -1,11 +1,11 @@
 import { useMemo, useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { Link } from "@tanstack/react-router";
 import { useHorizontalCarousel } from "@/hooks/use-horizontal-carousel";
 import type { Project } from "@/data/projects";
 import { SectionHeader, CarouselArrows } from "./section";
 import { cn } from "@/lib/utils";
-import { motionDuration, motionEase } from "@/lib/motion-tokens";
+import { motionDuration, motionEase, useReducedMotionSafe } from "@/lib/motion-tokens";
 import { useScrollStoryEnabled } from "./stacked-sections";
 
 function hostOf(url: string) {
@@ -98,7 +98,7 @@ export function ProjectCard({
   withStory?: boolean;
   scrollPreview?: boolean;
 }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionSafe();
 
   return (
     <motion.article

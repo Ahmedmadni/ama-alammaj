@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { motion, useInView } from "motion/react";
 import { Link } from "@tanstack/react-router";
 import { Mail, Phone } from "lucide-react";
 import ctaImage from "@/assets/cta-professional.jpg";
@@ -9,7 +9,12 @@ import { CommercialRegisterModal } from "@/components/ui/commercial-register-mod
 import { CallToActionBackground } from "@/components/ui/vectors";
 import { useLanguage } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { motionDistance, motionDuration, motionEase } from "@/lib/motion-tokens";
+import {
+  motionDistance,
+  motionDuration,
+  motionEase,
+  useReducedMotionSafe,
+} from "@/lib/motion-tokens";
 import { trackUiEvent } from "@/lib/ui-analytics";
 import { Logo } from "./navigation";
 import { useStickySectionCard } from "./stacked-sections";
@@ -24,7 +29,7 @@ const footerSocials: { key: SiteSettingsKey; label: string }[] = [
 function Counter({ value }: { value: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionSafe();
   const [n, setN] = useState(0);
   useEffect(() => {
     if (!inView) return;
@@ -50,7 +55,7 @@ export function StatsBar() {
   const isEn = language === "en";
   const sectionRef = useRef<HTMLElement>(null);
   const inView = useInView(sectionRef, { once: true, margin: "-80px" });
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionSafe();
 
   return (
     <section
@@ -144,7 +149,7 @@ export function StatsBar() {
 }
 
 export function PartnerMarquee() {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionSafe();
   const items = Array.from({ length: 8 }, (_, i) => `شريك ${i + 1}`);
   const all = [...items, ...items];
   return (
@@ -184,7 +189,7 @@ export function CTASection({ stickyCard = false }: { stickyCard?: boolean }) {
   const sectionRef = useRef<HTMLElement>(null);
   const ctaInView = useInView(sectionRef, { once: true, margin: "-35% 0px" });
   const enabled = stickyCard && state.enabled;
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionSafe();
   const reveal = (delay: number) =>
     reduceMotion ? { duration: 0 } : { duration: motionDuration.reveal, delay, ease: motionEase };
 
@@ -365,7 +370,7 @@ export function Footer() {
   const settings = useSiteSettings();
   const activeSocials = footerSocials.filter((s) => settings[s.key]);
   const phoneHref = settings.phone.replace(/[^+\d]/g, "");
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionSafe();
   const footerItem = {
     hidden: { opacity: 0, y: 16 },
     visible: {
@@ -667,7 +672,6 @@ function TrustBadgesBar() {
             href="https://www.vision2030.gov.sa/"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="رؤية المملكة العربية السعودية 2030"
             itemScope
             itemType="https://schema.org/Organization"
             className="flex items-center gap-3 opacity-90 transition-opacity hover:opacity-100"
