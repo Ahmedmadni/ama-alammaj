@@ -1,6 +1,7 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { PERMISSIONS, fetchMyPermissions } from "@/lib/permissions";
+import { IdleSessionGuard } from "@/components/masar/idle-session-guard";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -21,5 +22,10 @@ export const Route = createFileRoute("/_authenticated")({
 
     return { user: data.user, permissions };
   },
-  component: () => <Outlet />,
+  component: () => (
+    <>
+      <Outlet />
+      <IdleSessionGuard />
+    </>
+  ),
 });
