@@ -5,9 +5,7 @@
   "auth": {
     "type": "oauth",
     "issuer": "https://fhriwwdyazankbkgikwh.supabase.co/auth/v1",
-    "accepted_audiences": [
-      "authenticated"
-    ]
+    "accepted_audiences": ["authenticated"]
   },
   "mcp": {
     "server": {
@@ -75,9 +73,7 @@
               "minLength": 1
             }
           },
-          "required": [
-            "id"
-          ]
+          "required": ["id"]
         },
         "outputSchema": null
       },
@@ -190,11 +186,7 @@
               "type": "string"
             }
           },
-          "required": [
-            "slug",
-            "title",
-            "content"
-          ]
+          "required": ["slug", "title", "content"]
         },
         "outputSchema": null
       }

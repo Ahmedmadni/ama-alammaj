@@ -83,7 +83,8 @@ function Consent() {
         </span>
         <h1 className="text-2xl font-semibold text-navy">ربط {clientName} بحسابك</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          سيتمكّن {clientName} من استخدام أدوات موقع AMA BUSINESS SOLUTIONS نيابةً عنك وبنفس صلاحياتك.
+          سيتمكّن {clientName} من استخدام أدوات موقع AMA BUSINESS SOLUTIONS نيابةً عنك وبنفس
+          صلاحياتك.
         </p>
         {error && (
           <p role="alert" className="mt-4 text-sm text-primary">

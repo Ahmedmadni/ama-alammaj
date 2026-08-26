@@ -5,8 +5,7 @@ import { supabaseForUser } from "../supabase";
 export default defineTool({
   name: "create_article_draft",
   title: "Create an article draft",
-  description:
-    "Create a new unpublished AMA blog article draft. Requires admin access in the app.",
+  description: "Create a new unpublished AMA blog article draft. Requires admin access in the app.",
   inputSchema: {
     slug: z.string().trim().min(1).describe("Unique URL slug."),
     title: z.string().trim().min(1).describe("Article title."),
@@ -22,9 +21,11 @@ export default defineTool({
     if (!ctx.isAuthenticated())
       return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
     const supabase = supabaseForUser(ctx);
-    const row = Object.fromEntries(
-      Object.entries(input).filter(([, v]) => v !== undefined),
-    ) as { slug: string; title: string; content: string };
+    const row = Object.fromEntries(Object.entries(input).filter(([, v]) => v !== undefined)) as {
+      slug: string;
+      title: string;
+      content: string;
+    };
     const { data, error } = await supabase
       .from("articles")
       .insert({ ...row, published: false })
