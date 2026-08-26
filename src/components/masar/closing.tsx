@@ -98,8 +98,12 @@ export function PartnerMarquee() {
       <div className="group mt-6 overflow-hidden">
         <motion.div
           className="flex w-max items-center gap-10"
-          animate={reduceMotion ? undefined : { x: ["0%", "-50%"] }}
-          transition={reduceMotion ? undefined : { duration: 40, repeat: Infinity, ease: "linear" }}
+          {...(reduceMotion
+            ? {}
+            : {
+                animate: { x: ["0%", "-50%"] },
+                transition: { duration: 40, repeat: Infinity, ease: "linear" as const },
+              })}
         >
           {all.map((p, i) => (
             <span

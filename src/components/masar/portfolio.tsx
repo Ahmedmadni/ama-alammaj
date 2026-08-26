@@ -102,7 +102,7 @@ export function ProjectCard({
 
   return (
     <motion.article
-      whileHover={reduceMotion ? undefined : { y: -6 }}
+      {...(reduceMotion ? {} : { whileHover: { y: -6 } })}
       transition={{ duration: motionDuration.crossfade, ease: motionEase }}
       itemScope
       itemType="https://schema.org/CreativeWork"

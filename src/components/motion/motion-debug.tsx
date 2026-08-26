@@ -11,9 +11,9 @@ export function MotionDebug() {
     if (!import.meta.env.DEV) return;
     const active = new URLSearchParams(window.location.search).get("motion-debug") === "1";
     setEnabled(active);
-    if (active) document.documentElement.dataset.motionDebug = "true";
+    if (active) document.documentElement.dataset['motionDebug'] = "true";
     return () => {
-      delete document.documentElement.dataset.motionDebug;
+      delete document.documentElement.dataset['motionDebug'];
     };
   }, []);
 

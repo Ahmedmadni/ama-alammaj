@@ -305,11 +305,9 @@ function ApproachStoryStep({
   return (
     <motion.button
       variants={approachItemVariants}
-      style={
-        storyEnabled && !active
-          ? { opacity: storyOpacity, scale: storyScale, y: storyY }
-          : undefined
-      }
+      {...(storyEnabled && !active
+        ? { style: { opacity: storyOpacity, scale: storyScale, y: storyY } }
+        : {})}
       whileHover={{ y: -4 }}
       type="button"
       onClick={onToggle}
@@ -479,11 +477,9 @@ export function WhyUsGrid({
                 <motion.div
                   key={f.title}
                   variants={whyUsItemVariants}
-                  animate={
-                    spotlightEnabled
-                      ? { y: focused ? -4 : 0, opacity: emphasized ? 1 : 0.72 }
-                      : undefined
-                  }
+                  {...(spotlightEnabled
+                    ? { animate: { y: focused ? -4 : 0, opacity: emphasized ? 1 : 0.72 } }
+                    : {})}
                   whileHover={{ y: -3 }}
                   transition={{ duration: motionDuration.micro, ease: motionEase }}
                   className={cn(
