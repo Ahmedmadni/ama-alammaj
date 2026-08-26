@@ -32,10 +32,30 @@ export const navAnchors = [
 ];
 
 export const trustStrip = [
-  { title: "حلول متكاملة", desc: "منظومة واحدة بدل تعدد الجهات" },
-  { title: "تجربة مخصصة", desc: "حسب مرحلة مشروعك واحتياجه" },
-  { title: "فريق وخبرات متنوعة", desc: "تقنية وتصميم وتسويق وتشغيل" },
-  { title: "دعم مستمر للنمو", desc: "متابعة واضحة بعد التنفيذ" },
+  {
+    title: "حلول متكاملة",
+    titleEn: "Integrated solutions",
+    desc: "منظومة واحدة بدل تعدد الجهات",
+    descEn: "One system instead of scattered providers",
+  },
+  {
+    title: "تجربة مخصصة",
+    titleEn: "Tailored experience",
+    desc: "حسب مرحلة مشروعك واحتياجه",
+    descEn: "Matched to your project's stage and needs",
+  },
+  {
+    title: "فريق وخبرات متنوعة",
+    titleEn: "A multi-disciplinary team",
+    desc: "تقنية وتصميم وتسويق وتشغيل",
+    descEn: "Technology, design, marketing, and operations",
+  },
+  {
+    title: "دعم مستمر للنمو",
+    titleEn: "Ongoing growth support",
+    desc: "متابعة واضحة بعد التنفيذ",
+    descEn: "Clear follow-up after delivery",
+  },
 ];
 
 export const challenges = [
@@ -45,6 +65,15 @@ export const challenges = [
   "ضعف التنظيم",
   "تشتت الجهود التسويقية",
   "صعوبة بناء فريق مناسب",
+];
+
+export const challengesEn = [
+  "Too many separate service providers",
+  "Difficulty choosing the right solutions",
+  "Unclear priorities",
+  "Weak organization",
+  "Scattered marketing efforts",
+  "Difficulty building the right team",
 ];
 
 export type Solution = {
@@ -187,75 +216,159 @@ export const growthStages = [
 export const whyUs = [
   {
     title: "فهم شامل لرحلة المشروع",
+    titleEn: "A full understanding of your project's journey",
     metric: "من الفكرة إلى التوسع",
+    metricEn: "From idea to scale",
     description:
       "نتعامل مع مشروعك كرحلة متصلة لا كطلبات منفصلة: نبدأ بفهم مرحلتك الحالية — فكرة، انطلاق، أو توسّع — ثم نبني خطة استشارات إدارية وتنظيم أعمال تراكمية تخدم المرحلة التالية بدل حلول مؤقتة.",
+    descriptionEn:
+      "We treat your project as one continuous journey, not a set of separate requests: we start by understanding your current stage — idea, launch, or scale-up — then build a cumulative business-consulting and organization plan that serves the next stage, instead of one-off fixes.",
     benefits: [
       "تشخيص أولي لمرحلة مشروعك واحتياجاته الفعلية قبل اقتراح أي حل",
       "خطة عمل تراكمية تبني كل مرحلة على ما قبلها بدل البدء من الصفر كل مرة",
       "متابعة مستمرة مع تطوّر المشروع من فكرة إلى منشأة قائمة",
     ],
+    benefitsEn: [
+      "An initial diagnosis of your project's stage and real needs before any solution is proposed",
+      "A cumulative plan where every stage builds on the last, instead of starting from zero each time",
+      "Ongoing follow-up as your project grows from an idea into an established business",
+    ],
     keywords: ["استشارات إدارية للشركات الناشئة", "تنظيم أعمال", "مراحل نمو المشروع"],
+    keywordsEn: [
+      "management consulting for startups",
+      "business organization",
+      "project growth stages",
+    ],
   },
   {
     title: "حلول مرنة حسب المرحلة",
+    titleEn: "Flexible solutions by stage",
     metric: "بلا باقات جامدة",
+    metricEn: "No rigid packages",
     description:
       "لا نفرض باقات موحدة على كل عميل: نصمم مزيج الخدمات المناسب لحجم منشأتك ومرحلتها من بين الحلول الرقمية والهوية البصرية والتسويق ودعم التشغيل، فيدفع كل عميل لما يحتاجه فعليًا لا أكثر.",
+    descriptionEn:
+      "We don't force a one-size-fits-all package on every client: we design the mix of services that fits your business's size and stage — from digital solutions to brand identity, marketing, and operational support — so you pay only for what you actually need.",
     benefits: [
       "تسعير وخدمات مبنية على احتياجك الفعلي لا على باقة جاهزة",
       "إمكانية التوسع في الخدمات لاحقًا دون إعادة بناء ما سبق",
       "مرونة في تعديل الخطة إذا تغيّرت أولويات المشروع",
     ],
+    benefitsEn: [
+      "Pricing and services built around your real need, not a pre-set package",
+      "Room to add services later without rebuilding what came before",
+      "Flexibility to adjust the plan if your project's priorities change",
+    ],
     keywords: ["حلول رقمية للمنشآت الصغيرة", "خدمات مرنة بلا باقات", "تخصيص الخدمات حسب المرحلة"],
+    keywordsEn: [
+      "digital solutions for small businesses",
+      "flexible services without packages",
+      "services tailored by stage",
+    ],
   },
   {
     title: "فريق متعدد التخصصات",
+    titleEn: "A multi-disciplinary team",
     metric: "تقنية · تصميم · تسويق",
+    metricEn: "Technology · Design · Marketing",
     description:
       "فريق واحد يجمع الاستراتيجية والتقنية والتصميم والتسويق ودعم التشغيل، فتصل القرارات متسقة بين الهوية البصرية والموقع والحملات التسويقية بدل تضارب مخرجات جهات متعددة لا تتحدث مع بعضها.",
+    descriptionEn:
+      "One team brings together strategy, technology, design, marketing, and operational support, so decisions stay consistent across your brand identity, website, and campaigns — instead of conflicting output from multiple providers that don't talk to each other.",
     benefits: [
       "تنسيق داخلي كامل بين التصميم والتقنية والتسويق دون طرف ثالث",
       "قرار واحد متسق بدل توفيق مخرجات متضاربة من عدة مزوّدين",
       "سرعة تنفيذ أعلى لأن كل التخصصات تعمل على نفس الملف",
     ],
+    benefitsEn: [
+      "Full internal coordination between design, technology, and marketing — no third party needed",
+      "One consistent decision instead of reconciling conflicting output from several vendors",
+      "Faster delivery because every discipline works from the same file",
+    ],
     keywords: ["فريق تسويق وتصميم وتقنية", "خدمات متكاملة للأعمال", "استشارات تسويق رقمي"],
+    keywordsEn: [
+      "marketing, design and tech team",
+      "integrated business services",
+      "digital marketing consulting",
+    ],
   },
   {
     title: "تجربة موحدة",
+    titleEn: "A unified experience",
     metric: "جهة واحدة",
+    metricEn: "One point of contact",
     description:
       "جهة واحدة تتابع مشروعك من الهوية البصرية إلى الموقع إلى خطة التسويق ودعم التشغيل، فلا تحتاج للتنسيق بين عدة مزوّدين أو تكرار شرح مشروعك من جديد لكل جهة جديدة.",
+    descriptionEn:
+      "One team follows your project from brand identity to website to marketing plan and operational support, so you never have to coordinate between multiple providers or re-explain your project to a new one each time.",
     benefits: [
       "نقطة تواصل واحدة لكل احتياجات مشروعك بدل عدة جهات منفصلة",
       "توفير الوقت المستهلك في التنسيق بين مزوّدين مختلفين",
       "سجل واحد لتاريخ مشروعك يسهّل أي طلب أو تعديل لاحق",
     ],
+    benefitsEn: [
+      "A single point of contact for everything your project needs, instead of several separate providers",
+      "Save the time otherwise spent coordinating between different vendors",
+      "One record of your project's history makes any future request or change easier",
+    ],
     keywords: ["حلول أعمال متكاملة", "جهة واحدة لكل الخدمات", "شركة حلول أعمال سعودية"],
+    keywordsEn: [
+      "integrated business solutions",
+      "one provider for every service",
+      "Saudi business solutions company",
+    ],
   },
   {
     title: "ربط التقنية بالتشغيل والتسويق",
+    titleEn: "Connecting technology with operations and marketing",
     metric: "منظومة مترابطة",
+    metricEn: "One connected system",
     description:
       "الموقع أو النظام التقني لا يعمل بمعزل عن التشغيل والتسويق: نربط الحلول الرقمية بخطة التسويق وأدوات التشغيل اليومي، فتتحول الزيارات والطلبات إلى بيانات ومتابعة فعلية لا أرقام معلّقة.",
+    descriptionEn:
+      "Your website or system never operates in isolation from operations and marketing: we connect digital solutions to your marketing plan and day-to-day operational tools, turning visits and orders into real data and follow-up, not numbers left hanging.",
     benefits: [
       "أنظمة رقمية مربوطة بخطة التسويق فعليًا لا موقع منفصل عن الحملات",
       "بيانات العملاء والطلبات متاحة لفريق التشغيل مباشرة",
       "أساس تقني قابل للتوسع مع نمو حجم الطلبات والعملاء",
     ],
+    benefitsEn: [
+      "Digital systems genuinely connected to your marketing plan, not a website separate from your campaigns",
+      "Customer and order data available directly to your operations team",
+      "A technical foundation that scales as order and customer volume grows",
+    ],
     keywords: ["ربط التسويق بالتقنية", "أنظمة تشغيل الأعمال", "حلول رقمية للتسويق"],
+    keywordsEn: [
+      "connecting marketing with technology",
+      "business operations systems",
+      "digital solutions for marketing",
+    ],
   },
   {
     title: "متابعة واضحة ونتائج قابلة للقياس",
+    titleEn: "Clear follow-up and measurable results",
     metric: "تقارير دورية",
+    metricEn: "Regular reports",
     description:
       "كل مرحلة من العمل مصحوبة بتقارير دورية وأرقام واضحة، فيعرف صاحب المشروع أين وصل تنفيذ الخطة وما الأثر الفعلي لكل خدمة، بدل انتظار نتائج غير موثّقة على المدى الطويل.",
+    descriptionEn:
+      "Every stage of the work comes with regular reports and clear numbers, so you always know exactly where execution stands and what impact each service is actually having — instead of waiting on undocumented results over the long run.",
     benefits: [
       "تقارير دورية مبنية على أرقام فعلية لا تقديرات عامة",
       "وضوح كامل في مراحل التنفيذ ومواعيدها",
       "قرارات لاحقة مبنية على بيانات حقيقية من أداء الخطة",
     ],
+    benefitsEn: [
+      "Regular reports built on real numbers, not general estimates",
+      "Full clarity on execution stages and their timelines",
+      "Future decisions based on real performance data from the plan",
+    ],
     keywords: ["تقارير أداء الأعمال", "قياس نتائج التسويق", "متابعة تنفيذ خطة العمل"],
+    keywordsEn: [
+      "business performance reports",
+      "measuring marketing results",
+      "tracking plan execution",
+    ],
   },
 ];
 
@@ -350,10 +463,10 @@ export const budgetOptions = [
 ];
 
 export const stats = [
-  { value: 250, label: "عميل استفاد من خدماتنا" },
-  { value: 300, label: "مشروع تم دعمه" },
-  { value: 100, label: "شريك وخبير" },
-  { value: 5, label: "سنوات من الخبرة" },
+  { value: 250, label: "عميل استفاد من خدماتنا", labelEn: "clients served" },
+  { value: 300, label: "مشروع تم دعمه", labelEn: "projects supported" },
+  { value: 100, label: "شريك وخبير", labelEn: "partners and experts" },
+  { value: 5, label: "سنوات من الخبرة", labelEn: "years of experience" },
 ];
 
 export const assessmentQuestions = [
@@ -387,6 +500,9 @@ export const assessmentQuestions = [
 
 export const legalNote =
   "تُقدَّم خدمات الشركة ضمن نطاق حلول الأعمال والدعم التشغيلي والتقني، وتُنفَّذ الأعمال المهنية أو النظامية التي تتطلب تراخيص أو اعتمادات خاصة من خلال الجهات أو المختصين المرخصين وفق الأنظمة واللوائح المعمول بها.";
+
+export const legalNoteEn =
+  "The company's services are provided within the scope of business solutions and operational and technical support. Professional or regulated work that requires special licenses or accreditation is carried out through licensed entities or specialists in accordance with applicable laws and regulations.";
 
 /** آراء العملاء انتقلت إلى src/data/testimonials.ts (بنية بيانات مؤقتة صريحة). */
 

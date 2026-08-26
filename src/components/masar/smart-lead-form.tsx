@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { supabase } from "@/integrations/supabase/client";
 import { getDraftToken } from "@/lib/lead-draft";
 import { attachReferralIfAny } from "@/lib/referral";
+import { useLanguage } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /**
@@ -37,15 +38,20 @@ function phoneValid(raw: string) {
   return digits.length >= 9 && digits.length <= 15;
 }
 
-function fieldError(key: "name" | "phone" | "email", value: string) {
+function fieldError(key: "name" | "phone" | "email", value: string, isEn: boolean) {
   const v = value.trim();
-  if (key === "name") return v.length < 2 ? "الرجاء كتابة الاسم" : null;
-  if (key === "phone") {
-    if (!v) return "الرجاء كتابة رقم الجوال";
-    return phoneValid(v) ? null : "رقم الجوال غير صحيح";
+  if (key === "name") {
+    if (v.length >= 2) return null;
+    return isEn ? "Please enter your name" : "الرجاء كتابة الاسم";
   }
-  if (!v) return "الرجاء كتابة البريد الإلكتروني";
-  return emailRe.test(v) ? null : "صيغة البريد الإلكتروني غير صحيحة";
+  if (key === "phone") {
+    if (!v) return isEn ? "Please enter your phone number" : "الرجاء كتابة رقم الجوال";
+    if (phoneValid(v)) return null;
+    return isEn ? "Invalid phone number" : "رقم الجوال غير صحيح";
+  }
+  if (!v) return isEn ? "Please enter your email" : "الرجاء كتابة البريد الإلكتروني";
+  if (emailRe.test(v)) return null;
+  return isEn ? "Invalid email format" : "صيغة البريد الإلكتروني غير صحيحة";
 }
 
 const inputBase =
@@ -53,8 +59,8 @@ const inputBase =
 
 export function SmartLeadForm({
   context,
-  ctaLabel = "استكشف الخدمات المقترحة لحالتك",
-  intro = "شاركنا بياناتك لنفهم وضعك ونقترح عليك الخدمات المناسبة.",
+  ctaLabel,
+  intro,
   onUnlock,
   unlocked = false,
   className,
@@ -68,14 +74,23 @@ export function SmartLeadForm({
   unlocked?: boolean;
   className?: string;
 }) {
+  const { language } = useLanguage();
+  const isEn = language === "en";
+  const resolvedCtaLabel =
+    ctaLabel ?? (isEn ? "Explore the recommended services" : "استكشف الخدمات المقترحة لحالتك");
+  const resolvedIntro =
+    intro ??
+    (isEn
+      ? "Share your details so we can understand your situation and suggest the right services."
+      : "شاركنا بياناتك لنفهم وضعك ونقترح عليك الخدمات المناسبة.");
   const [values, setValues] = useState({ name: "", phone: "", email: "" });
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [saving, setSaving] = useState(false);
 
   const errors = {
-    name: fieldError("name", values.name),
-    phone: fieldError("phone", values.phone),
-    email: fieldError("email", values.email),
+    name: fieldError("name", values.name, isEn),
+    phone: fieldError("phone", values.phone, isEn),
+    email: fieldError("email", values.email, isEn),
   };
   const allValid = !errors.name && !errors.phone && !errors.email;
 
@@ -177,12 +192,12 @@ export function SmartLeadForm({
         className,
       )}
     >
-      <p className="text-sm leading-relaxed text-muted-foreground">{intro}</p>
+      <p className="text-sm leading-relaxed text-muted-foreground">{resolvedIntro}</p>
 
       <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:gap-3">
-        {field("name", "الاسم", "text", "الاسم الكامل")}
-        {field("phone", "رقم الجوال", "tel", "05xxxxxxxx")}
-        {field("email", "البريد الإلكتروني", "email", "name@example.com")}
+        {field("name", isEn ? "Name" : "الاسم", "text", isEn ? "Full name" : "الاسم الكامل")}
+        {field("phone", isEn ? "Phone number" : "رقم الجوال", "tel", "05xxxxxxxx")}
+        {field("email", isEn ? "Email" : "البريد الإلكتروني", "email", "name@example.com")}
       </div>
 
       <AnimatePresence initial={false}>
@@ -198,7 +213,7 @@ export function SmartLeadForm({
               disabled={saving}
               className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-secondary disabled:opacity-60"
             >
-              {saving ? "جارٍ الحفظ…" : ctaLabel}
+              {saving ? (isEn ? "Saving…" : "جارٍ الحفظ…") : resolvedCtaLabel}
               <span aria-hidden>←</span>
             </button>
           </motion.div>
@@ -207,7 +222,9 @@ export function SmartLeadForm({
 
       {!allValid && (
         <p className="mt-4 text-xs text-muted-foreground">
-          أكمل البيانات الثلاثة لعرض الخدمات المقترحة لحالتك.
+          {isEn
+            ? "Complete all three fields to see the services suggested for your situation."
+            : "أكمل البيانات الثلاثة لعرض الخدمات المقترحة لحالتك."}
         </p>
       )}
     </form>

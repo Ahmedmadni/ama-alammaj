@@ -4,11 +4,13 @@ import { Link } from "@tanstack/react-router";
 import { situations, LEAD_SOURCES, type Situation } from "@/data/journey";
 import type { Service } from "@/data/services";
 import { SmartLeadForm } from "./smart-lead-form";
+import { useLanguage } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { motionDistance, motionDuration, motionEase } from "@/lib/motion-tokens";
 import { trackUiEvent } from "@/lib/ui-analytics";
 
 const journeySteps = ["اختر احتياجك", "أكمل بياناتك", "استلم توصيتك"] as const;
+const journeyStepsEn = ["Pick your need", "Fill your details", "Get your recommendation"] as const;
 
 /**
  * رحلة الخدمة الذكية — جسر تحويل مختصر بين قسم الخدمات و"لماذا AMA":
@@ -17,6 +19,9 @@ const journeySteps = ["اختر احتياجك", "أكمل بياناتك", "ا�
  * لا ادعاء بوجود ذكاء اصطناعي: التوجيه قائم على ربط ثابت ومعلن.
  */
 export function SmartJourney({ services }: { services: Service[] }) {
+  const { language } = useLanguage();
+  const isEn = language === "en";
+  const steps = isEn ? journeyStepsEn : journeySteps;
   const [selected, setSelected] = useState<Situation | null>(null);
   // التوصية لا تظهر قبل أن يشاركنا الزائر بياناته، فيصل الاحتياج إلى الفريق
   // حتى لو لم يكمل الطلب.
@@ -53,21 +58,26 @@ export function SmartJourney({ services }: { services: Service[] }) {
             </span>
             <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-sky">
               <span className="h-px w-6 bg-sky" aria-hidden />
-              ابدأ من احتياجك
+              {isEn ? "Start from your need" : "ابدأ من احتياجك"}
             </span>
             <h2
               id="smart-journey-title"
               className="font-display mt-4 text-[clamp(1.65rem,3.2vw,2.5rem)] font-semibold leading-[1.28] tracking-[-0.025em] text-balance text-primary-foreground"
             >
-              ما الذي تحتاجه أعمالك؟
+              {isEn ? "What does your business need?" : "ما الذي تحتاجه أعمالك؟"}
             </h2>
             <p className="mt-4 max-w-[32rem] text-[0.95rem] leading-[1.9] text-pretty text-primary-foreground/70 sm:text-base">
-              اختر الحالة الأقرب لاحتياجك وسنوجّهك إلى الحل المناسب.
+              {isEn
+                ? "Pick the situation closest to your need and we'll point you to the right solution."
+                : "اختر الحالة الأقرب لاحتياجك وسنوجّهك إلى الحل المناسب."}
             </p>
 
-            <div className="mt-10" aria-label="تقدم رحلة اختيار الخدمة">
+            <div
+              className="mt-10"
+              aria-label={isEn ? "Service selection journey progress" : "تقدم رحلة اختيار الخدمة"}
+            >
               <div className="grid grid-cols-3 gap-2 sm:gap-3">
-                {journeySteps.map((label, index) => (
+                {steps.map((label, index) => (
                   <div key={label} className="min-w-0">
                     <div className="h-1 overflow-hidden rounded-full bg-primary-foreground/15">
                       <motion.div
@@ -95,10 +105,10 @@ export function SmartJourney({ services }: { services: Service[] }) {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <span className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
-                  لوحة التشخيص
+                  {isEn ? "Diagnosis panel" : "لوحة التشخيص"}
                 </span>
                 <h3 className="font-display mt-2 text-xl font-semibold text-navy">
-                  اختر وصفًا واحدًا للبدء
+                  {isEn ? "Choose one description to start" : "اختر وصفًا واحدًا للبدء"}
                 </h3>
               </div>
               <span
@@ -140,7 +150,7 @@ export function SmartJourney({ services }: { services: Service[] }) {
                           transition={transition}
                         />
                       )}
-                      <span className="relative">{s.label}</span>
+                      <span className="relative">{isEn ? s.labelEn : s.label}</span>
                     </motion.button>
                   );
                 })}
@@ -149,10 +159,16 @@ export function SmartJourney({ services }: { services: Service[] }) {
 
             <p className="sr-only" aria-live="polite">
               {unlocked && match
-                ? "اكتملت البيانات وظهرت التوصية المناسبة."
+                ? isEn
+                  ? "Your details are in and the right recommendation is showing."
+                  : "اكتملت البيانات وظهرت التوصية المناسبة."
                 : selected
-                  ? `تم اختيار: ${selected.label}. الخطوة التالية هي إكمال البيانات.`
-                  : "اختر الحالة الأقرب لاحتياجك للبدء."}
+                  ? isEn
+                    ? `Selected: ${selected.labelEn}. The next step is completing your details.`
+                    : `تم اختيار: ${selected.label}. الخطوة التالية هي إكمال البيانات.`
+                  : isEn
+                    ? "Choose the situation closest to your need to get started."
+                    : "اختر الحالة الأقرب لاحتياجك للبدء."}
             </p>
 
             <AnimatePresence mode="wait" initial={false}>
@@ -204,7 +220,7 @@ export function SmartJourney({ services }: { services: Service[] }) {
                     />
                     <div className="p-6 sm:p-8">
                       <span className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
-                        الحل المقترح
+                        {isEn ? "Suggested solution" : "الحل المقترح"}
                       </span>
                       <h3 className="font-display mt-3 text-xl font-bold text-navy sm:text-2xl">
                         {match.title}
@@ -222,14 +238,14 @@ export function SmartJourney({ services }: { services: Service[] }) {
                           }}
                           className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-secondary"
                         >
-                          اطلب هذه الخدمة
+                          {isEn ? "Request this service" : "اطلب هذه الخدمة"}
                         </Link>
                         <Link
                           to="/solutions/$slug"
                           params={{ slug: match.id }}
                           className="rounded-full border border-hairline px-6 py-3 text-sm font-semibold text-navy transition-colors hover:border-primary hover:text-primary"
                         >
-                          استكشف الخدمة
+                          {isEn ? "Explore the service" : "استكشف الخدمة"}
                         </Link>
                       </div>
                     </div>
