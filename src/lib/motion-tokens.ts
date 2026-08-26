@@ -8,6 +8,7 @@ export const motionDuration = {
   micro: 0.22,
   reveal: 0.55,
   crossfade: 0.36,
+  counter: 1.4,
   hero: 1.4,
 } as const;
 

@@ -147,9 +147,17 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
         <MotionConfig reducedMotion="user">
+          <a
+            href="#main-content"
+            className="fixed start-4 top-3 z-[200] -translate-y-24 rounded-xl bg-navy px-4 py-3 text-sm font-bold text-primary-foreground shadow-lift transition-transform focus:translate-y-0 motion-reduce:transition-none"
+          >
+            تخطَّ إلى المحتوى الرئيسي
+          </a>
           {isHome && <SplashScreen />}
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-          <Outlet />
+          <div id="main-content" tabIndex={-1} className="outline-none">
+            <Outlet />
+          </div>
           {!isAdminArea && <FloatingContact />}
           <Toaster position="top-center" richColors />
         </MotionConfig>

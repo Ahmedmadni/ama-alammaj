@@ -7,18 +7,22 @@ import { useLanguage } from "@/lib/i18n";
 import { ElfsightTranslator } from "@/components/ui/elfsight-translator";
 import { cn } from "@/lib/utils";
 import { motionDuration, motionEase } from "@/lib/motion-tokens";
-import lockupHorizontal from "@/assets/brand/ama-lockup-horizontal.png.asset.json";
-import wordmarkWhite from "@/assets/brand/ama-wordmark-white.svg.asset.json";
 
-/** شعار AMA الرسمي: النسخة الملوّنة على الخلفيات الفاتحة، والنسخة البيضاء
- *  على الخلفيات الداكنة. */
-export function Logo({ tone = "light" }: { tone?: "light" | "dark" }) {
-  const src = tone === "dark" ? lockupHorizontal.url : wordmarkWhite.url;
+/** شعار AMA الجديد المورّد من العميل، بنسخ مناسبة لكل درجة خلفية. */
+export function Logo({ tone = "light" }: { tone?: "light" | "dark" | "muted" }) {
+  const src =
+    tone === "dark"
+      ? "/brand/ama-mark-navy.svg"
+      : tone === "muted"
+        ? "/brand/ama-mark-slate.svg"
+        : "/brand/ama-mark-white.svg";
   return (
     <img
       src={src}
       alt="AMA BUSINESS SOLUTIONS"
-      className={cn("w-auto shrink-0 object-contain", tone === "dark" ? "h-10" : "h-7")}
+      width={512}
+      height={158}
+      className={cn("h-8 w-auto shrink-0 object-contain sm:h-9", tone === "dark" && "lg:h-10")}
       loading="eager"
       decoding="async"
     />
@@ -135,7 +139,7 @@ export function Navigation() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <ElfsightTranslator />
+            <ElfsightTranslator tone={solidHeader ? "light" : "dark"} />
 
             {isAdmin && (
               <Link

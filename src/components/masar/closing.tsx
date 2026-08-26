@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "motion/react";
 import { Link } from "@tanstack/react-router";
+import { Mail, Phone } from "lucide-react";
 import ctaImage from "@/assets/cta-professional.jpg";
 import { stats, legalNote } from "@/data/site";
 import { useSiteSettings, type SiteSettingsKey } from "@/lib/site-settings";
@@ -8,6 +9,7 @@ import { CommercialRegisterModal } from "@/components/ui/commercial-register-mod
 import { CallToActionBackground } from "@/components/ui/vectors";
 import { cn } from "@/lib/utils";
 import { motionDistance, motionDuration, motionEase } from "@/lib/motion-tokens";
+import { trackUiEvent } from "@/lib/ui-analytics";
 import { Logo } from "./navigation";
 import { useStickySectionCard } from "./stacked-sections";
 
@@ -32,7 +34,7 @@ function Counter({ value }: { value: number }) {
     let raf = 0;
     const start = performance.now();
     const tick = (t: number) => {
-      const p = Math.min((t - start) / 1400, 1);
+      const p = Math.min((t - start) / (motionDuration.counter * 1000), 1);
       setN(Math.round(value * (1 - Math.pow(1 - p, 3))));
       if (p < 1) raf = requestAnimationFrame(tick);
     };
@@ -43,17 +45,40 @@ function Counter({ value }: { value: number }) {
 }
 
 export function StatsBar() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const inView = useInView(sectionRef, { once: true, margin: "-80px" });
+  const reduceMotion = useReducedMotion();
+
   return (
-    <section className="py-8">
+    <section ref={sectionRef} className="py-8">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="grid grid-cols-2 gap-6 rounded-3xl bg-navy px-6 py-10 shadow-lift lg:grid-cols-4 lg:px-12">
-          {stats.map((s) => (
+          {stats.map((s, index) => (
             <div key={s.label} className="text-center">
               <span className="block text-3xl font-black text-primary-foreground lg:text-4xl">
                 <Counter value={s.value} />
               </span>
               <span className="mt-2 block text-xs text-primary-foreground/70 lg:text-sm">
                 {s.label}
+              </span>
+              <span
+                className="mx-auto mt-4 block h-px w-14 overflow-hidden bg-primary-foreground/15"
+                aria-hidden
+              >
+                <motion.span
+                  className="block h-full origin-right bg-secondary"
+                  initial={false}
+                  animate={{ scaleX: inView ? 1 : 0 }}
+                  transition={
+                    reduceMotion
+                      ? { duration: 0 }
+                      : {
+                          duration: motionDuration.reveal,
+                          delay: index * 0.08,
+                          ease: motionEase,
+                        }
+                  }
+                />
               </span>
             </div>
           ))}
@@ -64,6 +89,7 @@ export function StatsBar() {
 }
 
 export function PartnerMarquee() {
+  const reduceMotion = useReducedMotion();
   const items = Array.from({ length: 8 }, (_, i) => `شريك ${i + 1}`);
   const all = [...items, ...items];
   return (
@@ -72,8 +98,8 @@ export function PartnerMarquee() {
       <div className="group mt-6 overflow-hidden">
         <motion.div
           className="flex w-max items-center gap-10"
-          animate={{ x: ["0%", "-50%"] }}
-          transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
+          animate={reduceMotion ? undefined : { x: ["0%", "-50%"] }}
+          transition={reduceMotion ? undefined : { duration: 40, repeat: Infinity, ease: "linear" }}
         >
           {all.map((p, i) => (
             <span
@@ -91,7 +117,18 @@ export function PartnerMarquee() {
 
 export function CTASection({ stickyCard = false }: { stickyCard?: boolean }) {
   const state = useStickySectionCard();
+  const sectionRef = useRef<HTMLElement>(null);
+  const ctaInView = useInView(sectionRef, { once: true, margin: "-35% 0px" });
   const enabled = stickyCard && state.enabled;
+  const reduceMotion = useReducedMotion();
+  const reveal = (delay: number) =>
+    reduceMotion ? { duration: 0 } : { duration: motionDuration.reveal, delay, ease: motionEase };
+
+  useEffect(() => {
+    if (ctaInView) {
+      trackUiEvent("cta_view", { placement: "closing", path: window.location.pathname });
+    }
+  }, [ctaInView]);
 
   const inner = (
     <>
@@ -109,27 +146,69 @@ export function CTASection({ stickyCard = false }: { stickyCard?: boolean }) {
       </svg>
 
       <div className="relative grid items-center gap-10 p-8 sm:p-12 lg:grid-cols-[1.1fr_0.9fr] lg:p-16">
-        <div>
-          <h2 className="max-w-[18ch] text-[clamp(1.75rem,3.4vw,2.5rem)] font-semibold leading-[1.3] tracking-[-0.025em] text-balance text-primary-foreground">
-            هل مشروعك مستعد للمرحلة التالية؟
-          </h2>
-          <p className="mt-5 max-w-[38rem] text-[0.95rem] leading-[1.9] text-pretty text-primary-foreground/75 sm:text-base">
-            ابدأ بتقييم احتياجات مشروعك، ودعنا نساعدك على ترتيب الأولويات واختيار الخطوة المناسبة.
-          </p>
-          <a
-            href="/request"
-            className="mt-8 inline-flex rounded-full bg-primary-foreground px-7 py-3.5 text-sm font-bold text-navy transition-transform hover:-translate-y-0.5"
+        <motion.div
+          initial={reduceMotion ? false : "hidden"}
+          whileInView="visible"
+          viewport={{ once: true, margin: "-60px" }}
+        >
+          <motion.h2
+            variants={{ hidden: { opacity: 0, y: 18 }, visible: { opacity: 1, y: 0 } }}
+            transition={reveal(0)}
+            className="max-w-[18ch] text-[clamp(1.75rem,3.4vw,2.5rem)] font-semibold leading-[1.3] tracking-[-0.025em] text-balance text-primary-foreground"
           >
-            احجز جلسة تعريفية
-          </a>
-        </div>
+            هل مشروعك مستعد للمرحلة التالية؟
+          </motion.h2>
+          <motion.p
+            variants={{ hidden: { opacity: 0, y: 14 }, visible: { opacity: 1, y: 0 } }}
+            transition={reveal(0.08)}
+            className="mt-5 max-w-[38rem] text-[0.95rem] leading-[1.9] text-pretty text-primary-foreground/75 sm:text-base"
+          >
+            ابدأ بتقييم احتياجات مشروعك، ودعنا نساعدك على ترتيب الأولويات واختيار الخطوة المناسبة.
+          </motion.p>
+          <motion.div
+            variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0 } }}
+            transition={reveal(0.16)}
+            className="mt-8 flex flex-wrap gap-3"
+          >
+            <Link
+              to="/request"
+              onClick={() =>
+                trackUiEvent("cta_click", {
+                  placement: "closing",
+                  path: window.location.pathname,
+                  action: "request",
+                })
+              }
+              className="inline-flex rounded-full bg-primary-foreground px-7 py-3.5 text-sm font-bold text-navy transition-transform hover:-translate-y-0.5"
+            >
+              احجز جلسة تعريفية
+            </Link>
+            <Link
+              to="/solutions"
+              onClick={() =>
+                trackUiEvent("cta_click", {
+                  placement: "closing",
+                  path: window.location.pathname,
+                  action: "solutions",
+                })
+              }
+              className="inline-flex rounded-full border border-primary-foreground/25 bg-primary-foreground/5 px-7 py-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-foreground/10"
+            >
+              استكشف الحلول أولًا
+            </Link>
+          </motion.div>
+        </motion.div>
         <div className="overflow-hidden rounded-3xl border border-primary-foreground/10">
-          <img
+          <motion.img
             src={ctaImage}
             alt="رجل أعمال سعودي يعمل على حاسب محمول في مكتب حديث بالرياض"
             loading="lazy"
             width={1200}
             height={912}
+            initial={reduceMotion ? false : { scale: 1.045, opacity: 0.82 }}
+            whileInView={{ scale: 1, opacity: 1 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={reveal(0.08)}
             className="img-editorial h-64 w-full object-cover lg:h-80"
           />
         </div>
@@ -138,7 +217,7 @@ export function CTASection({ stickyCard = false }: { stickyCard?: boolean }) {
   );
 
   return (
-    <section id="cta" className="py-20 lg:py-28">
+    <section ref={sectionRef} id="cta" className="py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         {stickyCard ? (
           // بطاقة الرئيسية الختامية: تبقى ثابتة قليلًا ثم يعلوها الفوتر
@@ -184,20 +263,79 @@ export function CTASection({ stickyCard = false }: { stickyCard?: boolean }) {
 export function Footer() {
   const settings = useSiteSettings();
   const activeSocials = footerSocials.filter((s) => settings[s.key]);
+  const phoneHref = settings.phone.replace(/[^+\d]/g, "");
+  const reduceMotion = useReducedMotion();
+  const footerItem = {
+    hidden: { opacity: 0, y: 16 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: motionDuration.reveal, ease: motionEase },
+    },
+  };
   return (
     <>
       <TrustBadgesBar />
       <footer className="bg-navy pt-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="grid gap-10 border-b border-primary-foreground/10 pb-12 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
-            <div>
+          <motion.div
+            initial={reduceMotion ? false : "hidden"}
+            whileInView="visible"
+            viewport={{ once: true, margin: "-40px" }}
+            variants={{
+              hidden: {},
+              visible: { transition: { staggerChildren: motionDuration.micro } },
+            }}
+            className="grid gap-10 border-b border-primary-foreground/10 pb-12 lg:grid-cols-[1.4fr_repeat(4,1fr)]"
+          >
+            <motion.div variants={footerItem}>
               {/* الفوتر خلفيته داكنة (bg-navy)؛ tone="dark" مخصّص للعكس (نص داكن
                 على خلفية فاتحة) وكان يجعل اسم الشركة بلون قريب من الخلفية. */}
               <Logo tone="light" />
-              <p className="mt-4 max-w-xs text-sm leading-relaxed text-primary-foreground/65">
+              <p className="mt-4 max-w-xs text-sm leading-[1.85] text-pretty text-primary-foreground/65">
                 AMA BUSINESS SOLUTIONS تساعد الشركات الناشئة والمنشآت الصغيرة على الانطلاق والتنظيم
                 والنمو من خلال منظومة متكاملة.
               </p>
+              <div className="mt-5 grid max-w-sm gap-2.5">
+                <a
+                  href={`tel:${phoneHref}`}
+                  className="group flex min-w-0 items-center gap-3 rounded-2xl border border-primary-foreground/10 bg-primary-foreground/[0.06] px-3.5 py-3 text-start transition-[background-color,border-color,transform] hover:-translate-y-0.5 hover:border-primary-foreground/20 hover:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/70"
+                >
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-secondary/20 text-secondary transition-colors group-hover:bg-secondary group-hover:text-primary-foreground">
+                    <Phone className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[11px] font-medium text-primary-foreground/50">
+                      اتصل بنا
+                    </span>
+                    <span
+                      dir="ltr"
+                      className="mt-0.5 block truncate text-sm font-semibold text-primary-foreground"
+                    >
+                      {settings.phone}
+                    </span>
+                  </span>
+                </a>
+                <a
+                  href={`mailto:${settings.email}`}
+                  className="group flex min-w-0 items-center gap-3 rounded-2xl border border-primary-foreground/10 bg-primary-foreground/[0.06] px-3.5 py-3 text-start transition-[background-color,border-color,transform] hover:-translate-y-0.5 hover:border-primary-foreground/20 hover:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/70"
+                >
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-secondary/20 text-secondary transition-colors group-hover:bg-secondary group-hover:text-primary-foreground">
+                    <Mail className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[11px] font-medium text-primary-foreground/50">
+                      البريد الإلكتروني
+                    </span>
+                    <span
+                      dir="ltr"
+                      className="mt-0.5 block truncate text-sm font-semibold text-primary-foreground"
+                    >
+                      {settings.email}
+                    </span>
+                  </span>
+                </a>
+              </div>
               {activeSocials.length > 0 && (
                 <div className="mt-5 flex gap-2">
                   {activeSocials.map((s) => (
@@ -214,9 +352,9 @@ export function Footer() {
                   ))}
                 </div>
               )}
-            </div>
+            </motion.div>
 
-            <div>
+            <motion.div variants={footerItem}>
               <h3 className="text-sm font-bold text-primary-foreground">الشركة</h3>
               <ul className="mt-4 space-y-2.5">
                 <li>
@@ -252,9 +390,9 @@ export function Footer() {
                   </Link>
                 </li>
               </ul>
-            </div>
+            </motion.div>
 
-            <div>
+            <motion.div variants={footerItem}>
               <h3 className="text-sm font-bold text-primary-foreground">الحلول</h3>
               <ul className="mt-4 space-y-2.5">
                 {(
@@ -275,9 +413,9 @@ export function Footer() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </motion.div>
 
-            <div>
+            <motion.div variants={footerItem}>
               <h3 className="text-sm font-bold text-primary-foreground">البرامج والأنظمة</h3>
               <ul className="mt-4 space-y-2.5">
                 <li>
@@ -297,9 +435,9 @@ export function Footer() {
                   </Link>
                 </li>
               </ul>
-            </div>
+            </motion.div>
 
-            <div>
+            <motion.div variants={footerItem}>
               <h3 className="text-sm font-bold text-primary-foreground">قانوني</h3>
               <ul className="mt-4 space-y-2.5">
                 <li>
@@ -327,8 +465,8 @@ export function Footer() {
                   </Link>
                 </li>
               </ul>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
 
           <div className="flex flex-col gap-6 py-8">
             <p className="text-xs leading-relaxed text-primary-foreground/45">{legalNote}</p>

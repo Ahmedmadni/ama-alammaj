@@ -59,6 +59,7 @@ export function Testimonials({ items: source }: { items?: Testimonial[] }) {
           <article
             key={t.id}
             data-slide
+            aria-label={`رأي ${index + 1} من ${list.length}`}
             className="relative w-[84vw] max-w-[42rem] shrink-0 snap-start overflow-hidden rounded-3xl border border-hairline/80 bg-gradient-to-br from-background to-sky/40 p-6 shadow-soft transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lift sm:w-[68vw] sm:p-8 lg:w-[40rem]"
           >
             {/* علامة اقتباس زخرفية داخل كل بطاقة */}
@@ -89,6 +90,9 @@ export function Testimonials({ items: source }: { items?: Testimonial[] }) {
           </article>
         ))}
       </div>
+      <p className="sr-only" aria-live="polite" aria-atomic="true">
+        رأي العميل {Math.min(carousel.activeIndex + 1, list.length)} من {list.length}
+      </p>
     </section>
   );
 }

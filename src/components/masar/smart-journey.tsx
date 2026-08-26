@@ -6,6 +6,7 @@ import type { Service } from "@/data/services";
 import { SmartLeadForm } from "./smart-lead-form";
 import { cn } from "@/lib/utils";
 import { motionDistance, motionDuration, motionEase } from "@/lib/motion-tokens";
+import { trackUiEvent } from "@/lib/ui-analytics";
 
 const journeySteps = ["اختر احتياجك", "أكمل بياناتك", "استلم توصيتك"] as const;
 
@@ -87,9 +88,10 @@ export function SmartJourney({ services }: { services: Service[] }) {
                   onClick={() => {
                     setSelected(active ? null : s);
                     setUnlocked(false);
+                    if (!active) trackUiEvent("smart_journey_select", { situation: s.id });
                   }}
                   aria-pressed={active}
-                  whileTap={reduceMotion ? {} : { scale: 0.98 }}
+                  whileTap={reduceMotion ? undefined : { scale: 0.98 }}
                   className={cn(
                     "relative isolate overflow-hidden rounded-2xl border px-4 py-3 text-start text-sm transition-colors",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
@@ -137,7 +139,13 @@ export function SmartJourney({ services }: { services: Service[] }) {
                   source: LEAD_SOURCES.smartJourney,
                   step: "smart-journey",
                 }}
-                onUnlock={() => setUnlocked(true)}
+                onUnlock={() => {
+                  setUnlocked(true);
+                  trackUiEvent("smart_journey_recommendation", {
+                    situation: selected.id,
+                    service: selected.serviceSlug,
+                  });
+                }}
                 unlocked={unlocked}
               />
             </motion.div>
