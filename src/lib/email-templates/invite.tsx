@@ -1,24 +1,20 @@
-import * as React from 'react'
+import * as React from "react";
 
-import { Button, Link, Text } from '@react-email/components'
+import { Button, Link, Text } from "@react-email/components";
 
-import { EmailLayout, button, h1, link, muted, text } from './brand'
+import { EmailLayout, button, h1, link, muted, text } from "./brand";
 
 interface InviteEmailProps {
-  siteName: string
-  siteUrl: string
-  confirmationUrl: string
+  siteName: string;
+  siteUrl: string;
+  confirmationUrl: string;
 }
 
-export const InviteEmail = ({
-  siteName,
-  siteUrl,
-  confirmationUrl,
-}: InviteEmailProps) => (
+export const InviteEmail = ({ siteName, siteUrl, confirmationUrl }: InviteEmailProps) => (
   <EmailLayout preview={`دعوة للانضمام إلى ${siteName}`}>
     <Text style={h1}>لقد تمت دعوتك</Text>
     <Text style={text}>
-      تمت دعوتك للانضمام إلى{' '}
+      تمت دعوتك للانضمام إلى{" "}
       <Link href={siteUrl} style={link}>
         <strong>{siteName}</strong>
       </Link>
@@ -29,6 +25,6 @@ export const InviteEmail = ({
     </Button>
     <Text style={muted}>إذا لم تكن تتوقع هذه الدعوة، يمكنك تجاهل الرسالة.</Text>
   </EmailLayout>
-)
+);
 
-export default InviteEmail
+export default InviteEmail;

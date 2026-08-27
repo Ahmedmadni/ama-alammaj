@@ -1,11 +1,11 @@
-import * as React from 'react'
+import * as React from "react";
 
-import { Text } from '@react-email/components'
+import { Text } from "@react-email/components";
 
-import { EmailLayout, codeBox, h1, muted, text } from './brand'
+import { EmailLayout, codeBox, h1, muted, text } from "./brand";
 
 interface ReauthenticationEmailProps {
-  token: string
+  token: string;
 }
 
 export const ReauthenticationEmail = ({ token }: ReauthenticationEmailProps) => (
@@ -15,6 +15,6 @@ export const ReauthenticationEmail = ({ token }: ReauthenticationEmailProps) => 
     <Text style={codeBox}>{token}</Text>
     <Text style={muted}>لا تشارك هذا الرمز مع أي شخص. صلاحيته محدودة.</Text>
   </EmailLayout>
-)
+);
 
-export default ReauthenticationEmail
+export default ReauthenticationEmail;
