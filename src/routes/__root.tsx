@@ -111,16 +111,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800;900&display=swap",
       },
-      { rel: "icon", href: "/favicon.png", type: "image/png" },
-      { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
+      // ?v=2 لكسر ذاكرة تخزين المتصفح المؤقتة للفافيكون القديمة — المتصفحات
+      // تُبقي الفافيكون في ذاكرة تخزين طويلة الأمد خاصة بها لا يُبطلها حتى
+      // إعادة النشر بمحتوى مطابق للمسار نفسه؛ تغيير الرابط فعليًا هو الطريقة
+      // الموثوقة الوحيدة لإجبار جلب النسخة الحالية من الشعار المعتمد.
+      { rel: "icon", href: "/favicon.png?v=2", type: "image/png" },
+      { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png?v=2" },
       { rel: "manifest", href: "/manifest.webmanifest" },
     ],
-    scripts: [
-      // أداة الترجمة الخارجية Elfsight — تُحمَّل مرة واحدة على مستوى الموقع
-      // وتُركِّب نفسها في أي عنصر يحمل الـ class المطابق (انظر
-      // ElfsightTranslator في navigation.tsx).
-      { src: "https://elfsightcdn.com/platform.js", async: true },
-    ],
+    // ملاحظة: سكربت أداة الترجمة الخارجية Elfsight لم يعد يُحمَّل هنا عالميًا
+    // على مستوى الموقع. كان تحميله لكل زائر على كل صفحة يمنحه فرصة ترجمة
+    // الصفحة تلقائيًا من تلقاء نفسه (سلوك تكتشفه/تُفعّله منصتهم عن بُعد ولا
+    // نملك تحكمًا بردّه) قبل أي تفاعل فعلي من المستخدم — وهذا ما كان يُنتج
+    // تبديل لغة صامتًا. يُحمَّل الآن حصرًا وبشكل كسول من ElfsightTranslator،
+    // فقط حين يختار المستخدم الإنجليزية صراحة أو عند استئناف اختيار محفوظ
+    // مسبقًا لها (راجع src/components/ui/elfsight-translator.tsx).
   }),
   shellComponent: RootShell,
   component: RootComponent,

@@ -1,11 +1,51 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { Mail, Phone } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { Logo } from "@/components/masar/navigation";
 import { fetchMyPermissions, PERMISSIONS } from "@/lib/permissions";
 import { normalizePhone, resolvePostAuthDestination, sanitizeNext } from "@/lib/auth-redirect";
 import { cn } from "@/lib/utils";
+
+/**
+ * علامتا Google وMicrosoft التجاريتان بألوانهما الرسمية — لا يجوز تحويل علامة
+ * Google إلى الأزرق الكحلي أو تبسيط مربعات Microsoft الأربعة. أيقونتان مضمّنتان
+ * فقط (SVG صغير) بدل حزمة أيقونات كاملة لعلامتين تجاريتين اثنتين فقط.
+ */
+function GoogleIcon() {
+  return (
+    <svg viewBox="0 0 48 48" className="h-5 w-5 shrink-0" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M45.12 24.5c0-1.56-.14-3.06-.4-4.5H24v8.51h11.84c-.51 2.75-2.06 5.08-4.39 6.64v5.52h7.11c4.16-3.83 6.56-9.47 6.56-16.17z"
+      />
+      <path
+        fill="#34A853"
+        d="M24 46c5.94 0 10.92-1.97 14.56-5.33l-7.11-5.52c-1.97 1.32-4.49 2.11-7.45 2.11-5.73 0-10.58-3.87-12.31-9.07H4.34v5.7C7.96 41.07 15.4 46 24 46z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M11.69 28.18C11.25 26.86 11 25.45 11 24s.25-2.86.69-4.18v-5.7H4.34C2.85 17.09 2 20.45 2 24s.85 6.91 2.34 9.88l7.35-5.7z"
+      />
+      <path
+        fill="#EA4335"
+        d="M24 10.75c3.23 0 6.13 1.11 8.41 3.29l6.31-6.31C34.91 4.18 29.93 2 24 2 15.4 2 7.96 6.93 4.34 14.12l7.35 5.7c1.73-5.2 6.58-9.07 12.31-9.07z"
+      />
+    </svg>
+  );
+}
+
+function MicrosoftIcon() {
+  return (
+    <svg viewBox="0 0 23 23" className="h-5 w-5 shrink-0" aria-hidden="true">
+      <rect x="1" y="1" width="10" height="10" fill="#F25022" />
+      <rect x="12" y="1" width="10" height="10" fill="#7FBA00" />
+      <rect x="1" y="12" width="10" height="10" fill="#00A4EF" />
+      <rect x="12" y="12" width="10" height="10" fill="#FFB900" />
+    </svg>
+  );
+}
 
 const title = "تسجيل الدخول | AMA BUSINESS SOLUTIONS";
 const description = "سجّل الدخول إلى حسابك في AMA BUSINESS SOLUTIONS أو أنشئ حسابًا جديدًا.";
@@ -711,12 +751,17 @@ function AuthPage() {
                         setOtp("");
                       }}
                       className={cn(
-                        "min-h-10 flex-1 rounded-xl border px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                        "flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                         method === m
                           ? "border-primary bg-sky text-primary"
                           : "border-hairline text-muted-foreground hover:border-primary hover:text-primary",
                       )}
                     >
+                      {m === "email" ? (
+                        <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      ) : (
+                        <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      )}
                       {m === "email" ? "البريد الإلكتروني" : "رقم الجوال"}
                     </button>
                   ))}
@@ -879,6 +924,7 @@ function AuthPage() {
                     onClick={() => void onOAuth("google")}
                     className={ghostBtn}
                   >
+                    <GoogleIcon />
                     {loading === "oauth-google" ? "جارٍ التحويل…" : "المتابعة باستخدام Google"}
                   </button>
                   <button
@@ -887,6 +933,7 @@ function AuthPage() {
                     onClick={() => void onOAuth("microsoft")}
                     className={ghostBtn}
                   >
+                    <MicrosoftIcon />
                     {loading === "oauth-microsoft"
                       ? "جارٍ التحويل…"
                       : "المتابعة باستخدام Microsoft"}

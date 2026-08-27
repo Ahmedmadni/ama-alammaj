@@ -1,16 +1,57 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Link } from "@tanstack/react-router";
 import { useSiteSettings } from "@/lib/site-settings";
+
+/**
+ * يرفع الزر العائم فوق حافة <footer> العلوية بمسافة أمان بمجرد دخول الفوتر
+ * الشاشة، حتى لا يتداخل مع دعوته للعمل أو أيقونات التواصل بداخله — بصرف
+ * النظر عن طول أي صفحة أو ترتيب عناصر الفوتر الداخلي (لا حاجة لمعرفة تلك
+ * التفاصيل هنا). خارج نطاق الفوتر يعود للمسافة الافتراضية من أسفل الشاشة.
+ */
+function useFooterClearance() {
+  const [bottom, setBottom] = useState(20);
+
+  useEffect(() => {
+    const footer = document.querySelector("footer");
+    if (!footer) return;
+
+    const SAFE_GAP = 20;
+    const DEFAULT_BOTTOM = 20;
+
+    const update = () => {
+      const rect = footer.getBoundingClientRect();
+      if (rect.top < window.innerHeight) {
+        setBottom(Math.max(DEFAULT_BOTTOM, window.innerHeight - rect.top + SAFE_GAP));
+      } else {
+        setBottom(DEFAULT_BOTTOM);
+      }
+    };
+
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
+  return bottom;
+}
 
 /** أزرار تواصل عائمة (واتساب وبريد) تظهر في كل الصفحات. الأرقام تُقرأ من
  *  إعدادات الموقع القابلة للتحرير من لوحة التحكم. */
 export function FloatingContact() {
   const [open, setOpen] = useState(false);
   const settings = useSiteSettings();
+  const bottom = useFooterClearance();
 
   return (
-    <div className="fixed bottom-5 end-5 z-50 flex flex-col items-end gap-3 print:hidden">
+    <div
+      style={{ bottom }}
+      className="fixed end-5 z-50 flex flex-col items-end gap-3 transition-[bottom] duration-200 ease-out motion-reduce:transition-none print:hidden"
+    >
       <AnimatePresence>
         {open && (
           <motion.div
@@ -25,7 +66,7 @@ export function FloatingContact() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="تواصل عبر واتساب"
-              className="flex items-center gap-2 rounded-full bg-growth px-4 py-3 text-sm font-semibold text-white shadow-lift transition-transform hover:-translate-y-0.5"
+              className="flex items-center gap-2 rounded-full bg-whatsapp px-4 py-3 text-sm font-semibold text-whatsapp-foreground shadow-lift transition-transform hover:-translate-y-0.5 motion-safe:hover:scale-[1.03]"
             >
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden>
                 <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.28-1.38a9.9 9.9 0 004.76 1.21h.01c5.46 0 9.91-4.45 9.91-9.92C21.96 6.45 17.5 2 12.04 2zm5.8 14.14c-.24.68-1.4 1.3-1.94 1.34-.5.05-.98.23-3.3-.69-2.77-1.09-4.53-3.92-4.67-4.1-.14-.18-1.12-1.49-1.12-2.84s.71-2.02.96-2.29c.25-.27.55-.34.73-.34h.52c.17 0 .4-.06.62.48.24.57.8 1.97.87 2.11.07.14.12.31.02.5-.1.18-.15.3-.29.46-.14.16-.3.36-.43.49-.14.14-.29.29-.13.57.17.27.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.29 1.41.28.14.44.12.6-.07.17-.2.7-.81.88-1.09.18-.27.36-.23.61-.14.25.09 1.6.75 1.87.89.27.14.45.2.52.32.07.11.07.66-.17 1.34z" />

@@ -1,12 +1,29 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
-import type { Language } from "@/lib/i18n";
+import { readStoredLanguage, type Language } from "@/lib/i18n";
+
+const PLATFORM_SRC = "https://elfsightcdn.com/platform.js";
+
+/**
+ * يحمّل سكربت Elfsight مرة واحدة فقط، وحصرًا عند الحاجة الفعلية للترجمة —
+ * لا في تحميل كل صفحة لكل زائر كما كان سابقًا. تحميله عالميًا في __root.tsx
+ * كان يمنح منصتهم فرصة اكتشاف/ترجمة الصفحة تلقائيًا من تلقاء نفسها (سلوك
+ * تُهيّئه لوحتهم البعيدة ولا نملك عليه تحكمًا من الكود) قبل أي نقرة فعلية من
+ * المستخدم — وهذا كان يُنتج تبديل لغة صامتًا. تحميله كسولًا هنا يُغلق هذه
+ * الفجوة تمامًا: السكربت غير موجود في الصفحة إطلاقًا حتى نطلبه نحن صراحةً.
+ */
+function loadElfsightScript() {
+  if (document.querySelector(`script[src="${PLATFORM_SRC}"]`)) return;
+  const script = document.createElement("script");
+  script.src = PLATFORM_SRC;
+  script.async = true;
+  document.head.appendChild(script);
+}
 
 /**
  * محرّك الترجمة الخارجي (Elfsight Website Translator) ما زال هو ما يترجم
- * محتوى الصفحة فعليًا — سكربت platform.js (يُحمَّل مرة واحدة على مستوى
- * الموقع في __root.tsx) يمسح DOM بحثًا عن هذا الـ class تحديدًا ويُركِّب
- * واجهته بنفسه داخل Shadow Root مفتوح. الـ class نفسه معرّف من Elfsight
- * ويجب أن يبقى كما هو حرفيًا.
+ * محتوى الصفحة فعليًا — سكربت platform.js يمسح DOM بحثًا عن هذا الـ class
+ * تحديدًا ويُركِّب واجهته بنفسه داخل Shadow Root مفتوح. الـ class نفسه معرّف
+ * من Elfsight ويجب أن يبقى كما هو حرفيًا.
  *
  * واجهتهم لم تعد تُعرض للمستخدم إطلاقًا — LanguageSwitcher في
  * navigation.tsx هو الزر الوحيد الظاهر. هذا المكوّن يبقى مركّبًا (فمحرّك
@@ -60,6 +77,9 @@ export const ElfsightTranslator = forwardRef<ElfsightTranslatorHandle>(
     const pendingRef = useRef<Language | null>(null);
 
     const trigger = (lang: Language) => {
+      // لا حاجة لتحميل السكربت لعرض العربية إن لم يسبق تحميله أصلًا — الصفحة
+      // عربية افتراضيًا من الخادم، فلا شيء لعكسه.
+      if (lang === "en") loadElfsightScript();
       const root = shadowRootRef.current;
       if (!root) {
         pendingRef.current = lang;
@@ -85,6 +105,10 @@ export const ElfsightTranslator = forwardRef<ElfsightTranslatorHandle>(
     useEffect(() => {
       const container = hostRef.current;
       if (!container) return;
+
+      // استئناف اختيار إنجليزي محفوظ من زيارة سابقة — امتداد صريح لاختيار
+      // المستخدم نفسه، وليس اكتشافًا تلقائيًا من طرف ثالث.
+      if (readStoredLanguage() === "en") trigger("en");
 
       const attach = (root: ShadowRoot) => {
         if (shadowRootRef.current === root) return;
