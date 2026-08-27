@@ -46,7 +46,12 @@ export const Route = createFileRoute("/solutions/$slug")({
       };
     }
     const title = `${loaderData.service.title} | AMA BUSINESS SOLUTIONS`;
-    const description = loaderData.service.intro.slice(0, 155);
+    // وصف الميتا من intro المطوَّل: قصّ عند حد كلمة كاملة بدل تقطيع منتصف
+    // كلمة، وإلا فالنص الكامل إن كان أقصر أصلًا من الحد.
+    const description =
+      loaderData.service.intro.length <= 155
+        ? loaderData.service.intro
+        : `${loaderData.service.intro.slice(0, 155).replace(/\s+\S*$/, "")}…`;
     const canonical = `${SITE_URL}/solutions/${params.slug}`;
     return {
       meta: [

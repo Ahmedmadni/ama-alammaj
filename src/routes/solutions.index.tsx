@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Navigation } from "@/components/masar/navigation";
 import { Footer, CTASection } from "@/components/masar/closing";
-import { SolutionCard } from "@/components/masar/sections";
+import { ServicePillarBrowser } from "@/components/masar/service-pillar-browser";
 import { listPublicServices } from "@/lib/services.functions";
 import { SITE_URL } from "@/data/site";
 import type { Service } from "@/data/services";
@@ -74,21 +74,8 @@ export const Route = createFileRoute("/solutions/")({
   ),
 });
 
-/** يجمّع الخدمات حسب الفئة مع الحفاظ على ترتيب ظهور كل فئة أول مرة. */
-function groupByCategory(services: Service[]): [string, Service[]][] {
-  const groups = new Map<string, Service[]>();
-  for (const s of services) {
-    const key = s.category || "خدمات أخرى";
-    const bucket = groups.get(key);
-    if (bucket) bucket.push(s);
-    else groups.set(key, [s]);
-  }
-  return [...groups.entries()];
-}
-
 function SolutionsPage() {
   const services = Route.useLoaderData() as Service[];
-  const grouped = groupByCategory(services);
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
@@ -102,26 +89,15 @@ function SolutionsPage() {
               حلول مترابطة تغطي رحلة مشروعك كاملة
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
-              كل حل له صفحة مستقلة توضح ما يشمله والنتائج المتوقعة منه.
+              كل حل له صفحة مستقلة توضح ما يشمله والنتائج المتوقعة منه. اختر الفئة الرئيسية أدناه
+              لعرض الخدمات المتاحة ضمنها.
             </p>
           </div>
         </section>
 
         <section className="py-14 lg:py-20">
-          <div className="mx-auto max-w-7xl space-y-14 px-4 sm:px-6">
-            {grouped.map(([category, items]) => (
-              <div key={category}>
-                <div className="mb-6 flex items-center gap-3">
-                  <span className="h-px w-6 bg-primary" aria-hidden />
-                  <h2 className="text-2xl font-semibold text-navy sm:text-3xl">{category}</h2>
-                </div>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {items.map((s, i) => (
-                    <SolutionCard key={s.id} s={s} index={i} />
-                  ))}
-                </div>
-              </div>
-            ))}
+          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            <ServicePillarBrowser services={services} />
           </div>
         </section>
 

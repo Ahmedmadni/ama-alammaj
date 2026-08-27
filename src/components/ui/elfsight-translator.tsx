@@ -1,12 +1,29 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
-import type { Language } from "@/lib/i18n";
+import { readStoredLanguage, type Language } from "@/lib/i18n";
+
+const PLATFORM_SRC = "https://elfsightcdn.com/platform.js";
+
+/**
+ * يحمّل سكربت Elfsight مرة واحدة فقط، وحصرًا عند الحاجة الفعلية للترجمة —
+ * لا في تحميل كل صفحة لكل زائر كما كان سابقًا. تحميله عالميًا في __root.tsx
+ * كان يمنح منصتهم فرصة اكتشاف/ترجمة الصفحة تلقائيًا من تلقاء نفسها (سلوك
+ * تُهيّئه لوحتهم البعيدة ولا نملك عليه تحكمًا من الكود) قبل أي نقرة فعلية من
+ * المستخدم — وهذا كان يُنتج تبديل لغة صامتًا. تحميله كسولًا هنا يُغلق هذه
+ * الفجوة تمامًا: السكربت غير موجود في الصفحة إطلاقًا حتى نطلبه نحن صراحةً.
+ */
+function loadElfsightScript() {
+  if (document.querySelector(`script[src="${PLATFORM_SRC}"]`)) return;
+  const script = document.createElement("script");
+  script.src = PLATFORM_SRC;
+  script.async = true;
+  document.head.appendChild(script);
+}
 
 /**
  * محرّك الترجمة الخارجي (Elfsight Website Translator) ما زال هو ما يترجم
- * محتوى الصفحة فعليًا — سكربت platform.js (يُحمَّل مرة واحدة على مستوى
- * الموقع في __root.tsx) يمسح DOM بحثًا عن هذا الـ class تحديدًا ويُركِّب
- * واجهته بنفسه داخل Shadow Root مفتوح. الـ class نفسه معرّف من Elfsight
- * ويجب أن يبقى كما هو حرفيًا.
+ * محتوى الصفحة فعليًا — سكربت platform.js يمسح DOM بحثًا عن هذا الـ class
+ * تحديدًا ويُركِّب واجهته بنفسه داخل Shadow Root مفتوح. الـ class نفسه معرّف
+ * من Elfsight ويجب أن يبقى كما هو حرفيًا.
  *
  * واجهتهم لم تعد تُعرض للمستخدم إطلاقًا — LanguageSwitcher في
  * navigation.tsx هو الزر الوحيد الظاهر. هذا المكوّن يبقى مركّبًا (فمحرّك
@@ -53,13 +70,16 @@ function clickMatchingOption(root: ShadowRoot, lang: Language): boolean {
   return false;
 }
 
-export const ElfsightTranslator = forwardRef<ElfsightTranslatorHandle>(
-  function ElfsightTranslator(_props, ref) {
+export const ElfsightTranslator = forwardRef<ElfsightTranslatorHandle, { language: Language }>(
+  function ElfsightTranslator({ language }, ref) {
     const hostRef = useRef<HTMLDivElement>(null);
     const shadowRootRef = useRef<ShadowRoot | null>(null);
     const pendingRef = useRef<Language | null>(null);
 
     const trigger = (lang: Language) => {
+      // لا حاجة لتحميل السكربت لعرض العربية إن لم يسبق تحميله أصلًا — الصفحة
+      // عربية افتراضيًا من الخادم، فلا شيء لعكسه.
+      if (lang === "en") loadElfsightScript();
       const root = shadowRootRef.current;
       if (!root) {
         pendingRef.current = lang;
@@ -86,6 +106,10 @@ export const ElfsightTranslator = forwardRef<ElfsightTranslatorHandle>(
       const container = hostRef.current;
       if (!container) return;
 
+      // استئناف اختيار إنجليزي محفوظ من زيارة سابقة — امتداد صريح لاختيار
+      // المستخدم نفسه، وليس اكتشافًا تلقائيًا من طرف ثالث.
+      if (readStoredLanguage() === "en") trigger("en");
+
       const attach = (root: ShadowRoot) => {
         if (shadowRootRef.current === root) return;
         shadowRootRef.current = root;
@@ -106,6 +130,25 @@ export const ElfsightTranslator = forwardRef<ElfsightTranslatorHandle>(
       observer.observe(container, { childList: true, subtree: true });
       return () => observer.disconnect();
     }, []);
+
+    // دفاع فعّال (لا تبنٍّ): لا نقرأ حالة Elfsight لنجعلها حالتنا (هذا كان
+    // سبب التبديل الصامت أصلًا)، لكن إن حاول محرّكهم — من تلقاء نفسه، بعد
+    // تحميله لأي سبب — فرض ترجمة تخالف لغة المستخدم الصريحة الحالية، نطلب
+    // منه العودة فورًا إلى ما اختاره المستخدم. هذا لا يمنح Elfsight أي تأثير
+    // على language في React؛ يمنعه فقط من تثبيت حالة عرض تخالف الاختيار.
+    useEffect(() => {
+      const el = document.documentElement;
+      const oppositeClass = language === "en" ? "translated-rtl" : "translated-ltr";
+      const reassert = () => {
+        if (el.classList.contains(oppositeClass)) trigger(language);
+      };
+      const observer = new MutationObserver(reassert);
+      observer.observe(el, { attributes: true, attributeFilter: ["class"] });
+      return () => observer.disconnect();
+      // trigger يُعاد إنشاؤه كل تصيير عمدًا (يقرأ shadowRootRef الحالي)؛ نعتمد
+      // فقط على language لإعادة تسجيل المراقب عند تغيّر الاختيار الصريح.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [language]);
 
     return (
       <div ref={hostRef} aria-hidden="true" inert className="sr-only" style={{ contain: "paint" }}>

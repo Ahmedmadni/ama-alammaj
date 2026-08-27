@@ -6,21 +6,34 @@ import { forwardLeadToSheet } from "@/lib/leads.functions";
 import { attachReferralIfAny } from "@/lib/referral";
 import { LEAD_SOURCES } from "@/data/journey";
 import {
-  serviceOptions,
+  solutions,
   budgetOptions,
   projectStages,
   contact,
   assessmentQuestions,
   serviceExtraFields,
 } from "@/data/site";
+import { SERVICE_PILLARS, pillarForService } from "@/data/service-pillars";
 import { SectionHeader } from "./section";
 import { cn } from "@/lib/utils";
+
+/** الخدمة الفرعية الفعلية — الوحدة القابلة للطلب فعليًا، لا الفئة التنظيمية. */
+const subServiceTitles = solutions.map((s) => s.title);
+
+function firstServiceOfPillar(pillarId: string): string {
+  const pillar = SERVICE_PILLARS.find((p) => p.id === pillarId);
+  const match = solutions.find((s) => pillar?.slugs.includes(s.id));
+  return match?.title ?? subServiceTitles[0] ?? "";
+}
 
 type FormState = {
   name: string;
   phone: string;
   email: string;
   company: string;
+  /** الفئة التنظيمية الرئيسية (تصفية العرض فقط) — لا تُرسَل كخدمة الطلب نفسها. */
+  pillarId: string;
+  /** الخدمة الفرعية الفعلية المطلوبة — القيمة التي تُرسَل وتُخزَّن مع الطلب. */
   service: string;
   stage: string;
   budget: string;
@@ -32,7 +45,8 @@ const empty: FormState = {
   phone: "",
   email: "",
   company: "",
-  service: serviceOptions[0] ?? "",
+  pillarId: SERVICE_PILLARS[0]?.id ?? "",
+  service: firstServiceOfPillar(SERVICE_PILLARS[0]?.id ?? ""),
   stage: projectStages[0]?.title ?? "",
   budget: budgetOptions[0] ?? "",
   message: "",
@@ -78,11 +92,18 @@ export function ServiceRequestForm({
   situation?: string | undefined;
   source?: string | undefined;
 } = {}) {
-  const [form, setForm] = useState<FormState>(() =>
-    presetService && serviceOptions.includes(presetService)
-      ? { ...empty, service: presetService }
-      : empty,
-  );
+  const [form, setForm] = useState<FormState>(() => {
+    // القادم من صفحة خدمة فرعية محددة (؟service=<عنوان الخدمة الفعلي>) يُثبَّت
+    // في الحقلين معًا: الخدمة نفسها، وفئتها الرئيسية المطابقة تلقائيًا.
+    if (presetService && subServiceTitles.includes(presetService)) {
+      const matchedSolution = solutions.find((s) => s.title === presetService);
+      const pillarId = matchedSolution
+        ? (pillarForService(matchedSolution.id)?.id ?? empty.pillarId)
+        : empty.pillarId;
+      return { ...empty, pillarId, service: presetService };
+    }
+    return empty;
+  });
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [extras, setExtras] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
@@ -372,6 +393,25 @@ export function ServiceRequestForm({
                 />
               </label>
               <label className="block">
+                <span className="text-sm font-semibold text-navy">الفئة</span>
+                <select
+                  value={form.pillarId}
+                  onChange={(e) => {
+                    const pillarId = e.target.value;
+                    setForm((f) => ({ ...f, pillarId, service: firstServiceOfPillar(pillarId) }));
+                    setExtras({});
+                    setTimeout(onFieldBlur, 0);
+                  }}
+                  className={cn(fieldClass, "mt-2")}
+                >
+                  {SERVICE_PILLARS.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block">
                 <span className="text-sm font-semibold text-navy">الخدمة المطلوبة</span>
                 <select
                   value={form.service}
@@ -382,9 +422,13 @@ export function ServiceRequestForm({
                   }}
                   className={cn(fieldClass, "mt-2")}
                 >
-                  {serviceOptions.map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
+                  {solutions
+                    .filter((s) => pillarForService(s.id)?.id === form.pillarId)
+                    .map((s) => (
+                      <option key={s.id} value={s.title}>
+                        {s.title}
+                      </option>
+                    ))}
                 </select>
               </label>
               <label className="block">

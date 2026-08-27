@@ -43,52 +43,49 @@ type LanguageContextValue = {
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
-function readStoredLanguage(): Language {
+export function readStoredLanguage(): Language {
   if (typeof window === "undefined") return "ar";
   const stored = window.localStorage.getItem(STORAGE_KEY);
   return stored === "en" ? "en" : "ar";
-}
-
-/**
- * أداة الترجمة الخارجية (Elfsight/Google) لا تعدّل سمة dir، بل تضيف
- * class="translated-ltr" أو "translated-rtl" على <html> وتغيّر lang. نقرأ
- * هذه العلامات لنعرف اللغة المعروضة فعليًا ونقلب الاتجاه بأنفسنا.
- */
-function detectTranslatedLanguage(): Language | null {
-  const el = document.documentElement;
-  if (el.classList.contains("translated-ltr")) return "en";
-  if (el.classList.contains("translated-rtl")) return "ar";
-  const lang = el.lang?.toLowerCase() ?? "";
-  if (lang.startsWith("ar")) return "ar";
-  if (lang) return "en";
-  return null;
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>("ar");
 
   // القيمة المخزَّنة تُقرأ بعد mount فقط، لتطابق الشحنة الأولى من SSR
-  // (عربية دائمًا) وتفادي أي تعارض hydration.
+  // (عربية دائمًا) وتفادي أي تعارض hydration. هذا هو المصدر الوحيد للغة —
+  // لا مراقبة لتغيّرات <html class/lang> بعد الآن: كانت أداة الترجمة
+  // الخارجية (Elfsight) قادرة على قلب لغة الموقع بأكملها من تلقاء نفسها
+  // بمجرد أن تضيف class="translated-ltr/rtl" على <html> (سلوك ترجمة تلقائي
+  // من جهتهم لا نتحكم به)، لأن أي observer كان يتبنّى فورًا أي تغيير خارجي
+  // على تلك السمات كأنه اختيار المستخدم. اللغة الآن تتغيّر فقط عبر
+  // setLanguage الصريحة (نقرة المستخدم، أو استئناف اختيار محفوظ سابقًا).
   useEffect(() => {
-    setLanguageState(detectTranslatedLanguage() ?? readStoredLanguage());
-
-    const el = document.documentElement;
-    const observer = new MutationObserver(() => {
-      const detected = detectTranslatedLanguage();
-      if (detected) setLanguageState((prev) => (prev === detected ? prev : detected));
-    });
-    observer.observe(el, { attributes: true, attributeFilter: ["class", "lang"] });
-    return () => observer.disconnect();
+    setLanguageState(readStoredLanguage());
   }, []);
 
-  // الاتجاه دائمًا تابع للغة المعروضة. لا نلمس سمة lang حين تكون أداة
-  // الترجمة هي من ضبطتها، حتى لا ندخل في حلقة مع محرّك الترجمة.
+  // الاتجاه واللغة المعروضان دائمًا تابعان لحالتنا الصريحة فقط — لا استثناء
+  // حين تكون أداة الترجمة نشطة، حتى لا تملك القدرة على تغيير هذه السمات
+  // بصمت. محرّك Elfsight يُستدعى الآن فقط عبر ElfsightTranslator بعد اختيار
+  // المستخدم أو استئناف لغة محفوظة، فلا تعارض معه.
   useEffect(() => {
     const el = document.documentElement;
-    el.dir = language === "ar" ? "rtl" : "ltr";
-    const translatorActive =
-      el.classList.contains("translated-ltr") || el.classList.contains("translated-rtl");
-    if (!translatorActive) el.lang = language;
+    const applied = { dir: language === "ar" ? "rtl" : "ltr", lang: language };
+    el.dir = applied.dir;
+    el.lang = applied.lang;
+
+    // دفاع فعّال بلا تبنٍّ: أي محاولة خارجية (من Elfsight أو غيره) لتغيير
+    // dir/lang بعد هذه اللحظة تُعاد فورًا إلى ما تفرضه حالتنا — بلا قراءة
+    // القيمة الخارجية إلى language مطلقًا (هذا بالضبط ما كان يسبب التبديل
+    // الصامت سابقًا). النطاق هنا محصور بـ dir/lang فقط؛ استعادة "النسخة
+    // المرئية" الفعلية من الترجمة (نص Elfsight نفسه) مسؤولية
+    // ElfsightTranslator، لأنها تتطلب التفاعل مع واجهته لا مجرد سمة DOM.
+    const observer = new MutationObserver(() => {
+      if (el.dir !== applied.dir) el.dir = applied.dir;
+      if (el.lang !== applied.lang) el.lang = applied.lang;
+    });
+    observer.observe(el, { attributes: true, attributeFilter: ["dir", "lang"] });
+    return () => observer.disconnect();
   }, [language]);
 
   function setLanguage(lang: Language) {

@@ -30,83 +30,12 @@ import {
   ApproachConnectors,
   WhyUsIcon,
   whyUsIconOrder,
-  type WhyUsIconName,
 } from "@/components/ui/vectors";
 import { cn } from "@/lib/utils";
-import { motionDistance, motionDuration, motionEase, motionStagger } from "@/lib/motion-tokens";
+import { motionDistance, motionDuration, motionEase } from "@/lib/motion-tokens";
 import { brandColors } from "@/lib/brand-colors";
-
-// أسماء أيقونات مكتبة WhyUsIcons المتّجهة. أي خدمة يحمل حقل icon فيها أحد
-// هذه الأسماء يُرسَم من المكتبة الأحدث؛ وإلا يعود للأيقونات القديمة أدناه
-// (فتبقى الخدمات الأصلية بأيقوناتها كما هي).
-const WHY_US_ICON_NAMES = [
-  "strategy",
-  "layers",
-  "team",
-  "rocket",
-  "screen",
-  "gear",
-  "grid",
-  "star",
-  "network",
-] as const satisfies readonly WhyUsIconName[];
-
-function ServiceGlyph({ name }: { name: string }) {
-  if ((WHY_US_ICON_NAMES as readonly string[]).includes(name)) {
-    return <WhyUsIcon name={name as WhyUsIconName} />;
-  }
-  return <Icon name={name} />;
-}
-
-const icons: Record<string, string> = {
-  rocket: "M5 19l3-1 8-8a3 3 0 10-4-4l-8 8-1 3 2 2z",
-  monitor: "M3 5h18v11H3zM8 20h8",
-  trending: "M3 17l6-6 4 4 8-8M21 7v5h-5",
-  settings: "M12 15a3 3 0 100-6 3 3 0 000 6zM4 12h2m12 0h2M12 4v2m0 12v2",
-  layers: "M12 3l9 5-9 5-9-5 9-5zM3 14l9 5 9-5",
-  users:
-    "M16 19v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M9.5 7a3 3 0 100 6 3 3 0 000-6zM21 19v-1a4 4 0 00-3-3.9",
-};
-
-export function Icon({ name }: { name: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-5 w-5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-    >
-      <path d={icons[name] ?? icons["layers"]} strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-export function SolutionCard({ s, index = 0 }: { s: (typeof solutions)[number]; index?: number }) {
-  return (
-    <Reveal delay={(index % 3) * 0.05} className="h-full">
-      <motion.div whileHover={{ y: -6 }} className="h-full">
-        <Link
-          to="/solutions/$slug"
-          params={{ slug: s.id }}
-          className="group flex h-full flex-col rounded-3xl border border-hairline bg-background p-6 shadow-soft transition-shadow hover:shadow-lift"
-        >
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-sky text-primary">
-            <ServiceGlyph name={s.icon} />
-          </span>
-          <h3 className="mt-4 text-lg font-bold text-navy">{s.title}</h3>
-          <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
-          <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">
-            تفاصيل الحل
-            <span className="transition-transform group-hover:-translate-x-1" aria-hidden>
-              ←
-            </span>
-          </span>
-        </Link>
-      </motion.div>
-    </Reveal>
-  );
-}
+import { ServicePillarBrowser } from "@/components/masar/service-pillar-browser";
+import { SolutionCard } from "@/components/masar/solution-card";
 
 export function Solutions() {
   return (
@@ -571,34 +500,18 @@ export function WhyUsGrid({
   return <StickySectionCardShell state={state}>{section}</StickySectionCardShell>;
 }
 
-/** تدرّج ظهور بطاقات الخدمات — نمط خاص بهذه البطاقة لا يتكرّر في غيرها. */
-const servicesContainerVariants: Variants = {
-  hidden: {},
-  visible: {
-    transition: { staggerChildren: motionStagger.default, delayChildren: motionStagger.fast },
-  },
-};
-
-const servicesItemVariants: Variants = {
-  hidden: { y: motionDistance.reveal, opacity: 0 },
-  visible: {
-    y: 0,
-    opacity: 1,
-    transition: { duration: motionDuration.reveal, ease: motionEase },
-  },
-};
-
 /**
  * خدماتنا الرئيسية — البطاقة الأولى في مكدّس الرئيسية.
  *
  * ترويسة القسم ومحتواه يعيشان داخل نفس العنصر اللاصق (البطاقة) في
- * StackedSection، فلا ينفصل العنوان عن الخدمات أبدًا أثناء التمرير. الخدمات
- * الثلاث الرئيسية تُعرض دفعةً واحدة في صفّ واحد ليرى الزائر أنها تنتمي
- * لقسم واحد، بلا تمرير داخلي إضافي.
+ * StackedSection، فلا ينفصل العنوان عن الخدمات أبدًا أثناء التمرير.
  *
  * تُقرأ من قاعدة البيانات (الخدمات النشطة والمخصصة للرئيسية) عبر
- * src/lib/services.functions.ts — بطاقات أيقونية لا صُورية: الخدمات الثلاث
- * الحالية لا تحمل صورًا خاصة بها، فاستخدام الصور كان سيكرّر صورة واحدة.
+ * src/lib/services.functions.ts، وتُعرض عبر نفس تبويبات الفئات الثلاث
+ * المستخدمة في /solutions (ServicePillarBrowser) — حتى لا تُوحي الرئيسية بأن
+ * AMA تقدّم ثلاث خدمات فقط، فيما هي في الواقع ثلاث فئات تنظّم خدمات فرعية
+ * فعلية أكثر. maxPerPillar يحدّ العدد المعروض هنا فقط؛ "كل الخدمات" يقود
+ * لصفحة /solutions الكاملة.
  */
 export function HomeServices({
   services,
@@ -610,8 +523,7 @@ export function HomeServices({
   const { language } = useLanguage();
   const isEn = language === "en";
   const state = useStickySectionCard();
-  const items = services.slice(0, 3);
-  if (items.length === 0) return null;
+  if (services.length === 0) return null;
 
   const section = (
     <section id="solutions" className={compact ? "py-10 lg:py-12" : "py-20 lg:py-28"}>
@@ -640,39 +552,9 @@ export function HomeServices({
           }
         />
 
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-60px" }}
-          variants={servicesContainerVariants}
-          className="mt-8 grid gap-5 md:grid-cols-3"
-        >
-          {items.map((s) => (
-            <motion.div key={s.id} variants={servicesItemVariants} className="h-full">
-              <Link
-                to="/solutions/$slug"
-                params={{ slug: s.id }}
-                className="group flex h-full flex-col rounded-2xl border border-hairline bg-background p-6 shadow-soft transition-all duration-300 hover:border-primary hover:shadow-lift"
-              >
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-sky text-primary transition-transform duration-300 group-hover:scale-105">
-                  <ServiceGlyph name={s.icon} />
-                </span>
-                <h3 className="font-display mt-5 text-lg font-semibold leading-[1.2] text-navy">
-                  {s.title}
-                </h3>
-                <p className="mt-3 line-clamp-4 flex-1 text-sm leading-[1.85] text-pretty text-muted-foreground">
-                  {s.desc}
-                </p>
-                <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">
-                  {isEn ? "Discover the service" : "اكتشف الخدمة"}
-                  <span className="transition-transform group-hover:-translate-x-1" aria-hidden>
-                    ←
-                  </span>
-                </span>
-              </Link>
-            </motion.div>
-          ))}
-        </motion.div>
+        <div className="mt-8">
+          <ServicePillarBrowser services={services} maxPerPillar={3} />
+        </div>
       </div>
     </section>
   );

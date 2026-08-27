@@ -25,7 +25,7 @@ export type ServiceRow = {
 };
 
 /** الشكل الذي تستهلكه واجهات العرض (متوافق مع بطاقة/صفحة الحل الحالية). */
-export type Service = Solution & {
+export type Service = Omit<Solution, "defaultCtaLabel"> & {
   dbId: string;
   category: string;
   order: number;
@@ -53,7 +53,7 @@ export function mergeService(row: ServiceRow): Service {
     category: row.category,
     order: row.sort_order,
     showHomepage: row.show_homepage,
-    ctaLabel: row.cta_label,
+    ctaLabel: row.cta_label || base?.defaultCtaLabel || null,
     ctaUrl: row.cta_url,
   };
 }
@@ -70,7 +70,7 @@ export function staticServices(): Service[] {
     category: "",
     order: i + 1,
     showHomepage: true,
-    ctaLabel: null,
+    ctaLabel: s.defaultCtaLabel,
     ctaUrl: null,
   }));
 }

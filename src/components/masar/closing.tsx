@@ -403,38 +403,36 @@ export function Footer() {
                   ? "AMA BUSINESS SOLUTIONS helps startups and small businesses launch, get organized, and grow through an integrated system."
                   : "AMA BUSINESS SOLUTIONS تساعد الشركات الناشئة والمنشآت الصغيرة على الانطلاق والتنظيم والنمو من خلال منظومة متكاملة."}
               </p>
-              <div className="mt-5 flex max-w-sm flex-col gap-2">
+              {/* صف تواصل مدمج: أيقونة + القيمة مباشرة بلا صناديق حدود/خلفية
+                  منفصلة وبلا تسمية نصية مكرّرة (الأيقونة تكفي) — أخف وزنًا
+                  وأقل ارتفاعًا رأسيًا من التصميم السابق (شارتان منفصلتان)،
+                  ويلتف تلقائيًا على الشاشات الضيقة بلا تراكب. ≥44px ارتفاع
+                  لمسة فعلي عبر min-h-11 رغم الشكل المدمج بصريًا. */}
+              <div className="mt-5 -ms-2 flex flex-wrap items-center gap-x-1 gap-y-1">
                 <a
                   href={`tel:${phoneHref}`}
-                  className="group flex min-w-0 items-center gap-2.5 rounded-xl border border-primary-foreground/10 bg-primary-foreground/[0.05] px-3 py-2 text-start transition-colors hover:border-primary-foreground/20 hover:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/70"
+                  aria-label={isEn ? `Call us: ${settings.phone}` : `اتصل بنا: ${settings.phone}`}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-primary-foreground/80 transition-colors hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/70"
                 >
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-secondary/20 text-secondary transition-colors group-hover:bg-secondary group-hover:text-primary-foreground">
-                    <Phone className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden />
-                  </span>
-                  <span className="flex min-w-0 items-baseline gap-1.5">
-                    <span className="shrink-0 text-[11px] font-medium text-primary-foreground/45">
-                      {isEn ? "Call us" : "اتصل بنا"}
-                    </span>
-                    <span dir="ltr" className="text-[12.5px] font-semibold text-primary-foreground">
-                      {settings.phone}
-                    </span>
+                  <Phone
+                    className="h-4 w-4 shrink-0 text-secondary"
+                    strokeWidth={1.8}
+                    aria-hidden
+                  />
+                  <span dir="ltr" className="text-[13px] font-semibold">
+                    {settings.phone}
                   </span>
                 </a>
                 <a
                   href={`mailto:${settings.email}`}
-                  title={settings.email}
-                  className="group flex min-w-0 items-center gap-2.5 rounded-xl border border-primary-foreground/10 bg-primary-foreground/[0.05] px-3 py-2 text-start transition-colors hover:border-primary-foreground/20 hover:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/70"
+                  aria-label={
+                    isEn ? `Email: ${settings.email}` : `البريد الإلكتروني: ${settings.email}`
+                  }
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-primary-foreground/80 transition-colors hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/70"
                 >
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-secondary/20 text-secondary transition-colors group-hover:bg-secondary group-hover:text-primary-foreground">
-                    <Mail className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden />
-                  </span>
-                  <span className="flex min-w-0 items-baseline gap-1.5">
-                    <span className="shrink-0 text-[11px] font-medium text-primary-foreground/45">
-                      {isEn ? "Email" : "البريد"}
-                    </span>
-                    <span dir="ltr" className="text-[12.5px] font-semibold text-primary-foreground">
-                      {settings.email}
-                    </span>
+                  <Mail className="h-4 w-4 shrink-0 text-secondary" strokeWidth={1.8} aria-hidden />
+                  <span dir="ltr" className="text-[13px] font-semibold">
+                    {settings.email}
                   </span>
                 </a>
               </div>
