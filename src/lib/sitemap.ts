@@ -20,11 +20,22 @@ const staticPaths = [
   "/blog",
 ];
 
-function escapeXml(value: string) {
+export function escapeXml(value: string) {
   return value.replace(
     /[<>&'"]/g,
     (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[c] ?? c,
   );
+}
+
+/**
+ * وسم <url> واحد لخريطة الموقع. lastmod يُدرَج فقط عندما يتوفر تاريخ حقيقي —
+ * لا يُختلَق تاريخ لمسار لا نملك له تاريخ تعديل موثوقًا (صفحات ثابتة، خدمات،
+ * أرشيف تصنيف يجمع مقالات متعددة التواريخ).
+ */
+export function buildSitemapUrlEntry(path: string, lastmod?: string | null): string {
+  const loc = `  <url>\n    <loc>${escapeXml(`${SITE_URL}${path}`)}</loc>`;
+  const lastmodTag = lastmod ? `\n    <lastmod>${escapeXml(lastmod)}</lastmod>` : "";
+  return `${loc}${lastmodTag}\n  </url>`;
 }
 
 /**
@@ -46,15 +57,25 @@ export async function buildSitemapXml(): Promise<string> {
     ),
   ];
 
-  const urls = [
+  // مسارات بلا تاريخ تعديل موثوق (لا نستنبطه): الصفحات الثابتة، الخدمات،
+  // وأرشيف التصنيفات (يجمع مقالات بتواريخ مختلفة، فلا تاريخ واحد يمثّله).
+  const staticUrls = [
     ...staticPaths,
     ...services.map((s) => `/solutions/${s.id}`),
     ...categorySlugs.map((slug) => `/blog/category/${slug}`),
-    ...articles.map((a) => `/blog/${a.slug}`),
   ];
-  const entries = urls
-    .map((path) => `  <url>\n    <loc>${escapeXml(`${SITE_URL}${path}`)}</loc>\n  </url>`)
-    .join("\n");
+  // المقالات فقط تحمل lastmod، من تاريخ حقيقي مأخوذ من القاعدة (لا يُختلَق):
+  // آخر تعديل إن وُجد، وإلا تاريخ النشر.
+  const articleUrls = articles.map((a) => ({
+    path: `/blog/${a.slug}`,
+    lastmod: a.updatedAt ?? a.publishedAt,
+  }));
+
+  const staticEntries = staticUrls.map((path) => buildSitemapUrlEntry(path));
+  const articleEntries = articleUrls.map(({ path, lastmod }) =>
+    buildSitemapUrlEntry(path, lastmod),
+  );
+  const entries = [...staticEntries, ...articleEntries].join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
 }
 
