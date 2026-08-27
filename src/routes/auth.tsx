@@ -1,17 +1,38 @@
-import { useEffect, useState } from "react";
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { Logo } from "@/components/masar/navigation";
+import { fetchMyPermissions, PERMISSIONS } from "@/lib/permissions";
+import { normalizePhone, resolvePostAuthDestination, sanitizeNext } from "@/lib/auth-redirect";
+import { cn } from "@/lib/utils";
 
 const title = "تسجيل الدخول | AMA BUSINESS SOLUTIONS";
-const description = "تسجيل دخول فريق AMA BUSINESS SOLUTIONS لإدارة الأعمال والمحتوى.";
+const description = "سجّل الدخول إلى حسابك في AMA BUSINESS SOLUTIONS أو أنشئ حسابًا جديدًا.";
+
+type Mode = "signin" | "signup" | "forgot" | "reset" | "confirmed";
+
+type AuthSearch = {
+  next?: string;
+  mode?: Mode;
+  error?: string;
+};
+
+const MODES: Mode[] = ["signin", "signup", "forgot", "reset", "confirmed"];
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
-  validateSearch: (s: Record<string, unknown>): { next?: string } => {
-    const raw = s["next"];
-    return typeof raw === "string" && raw.startsWith("/") ? { next: raw } : {};
+  validateSearch: (s: Record<string, unknown>): AuthSearch => {
+    const out: AuthSearch = {};
+    // إعادة التوجيه لا تُقبل إلا لمسار داخلي — الحماية في sanitizeNext.
+    const next = sanitizeNext(s["next"]);
+    if (next) out.next = next;
+    const mode = s["mode"];
+    if (typeof mode === "string" && (MODES as string[]).includes(mode)) out.mode = mode as Mode;
+    // مزوّد المصادقة قد يعيد التوجيه بوصف خطأ؛ نقبله كإشارة فقط ولا نعرضه كما هو.
+    const err = s["error"] ?? s["error_code"];
+    if (typeof err === "string" && err) out.error = err.slice(0, 64);
+    return out;
   },
   head: () => ({
     meta: [
@@ -27,111 +48,872 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
+/* ------------------------------------------------------------------ */
+/* رسائل الخطأ — لا يُعرض نص الخادم الخام للمستخدم أبدًا.               */
+/* ------------------------------------------------------------------ */
+
+function friendlyError(raw: string | undefined, fallback: string): string {
+  const m = (raw ?? "").toLowerCase();
+  if (!m) return fallback;
+  if (m.includes("invalid login credentials") || m.includes("invalid_credentials"))
+    return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+  if (m.includes("email not confirmed") || m.includes("email_not_confirmed"))
+    return "لم يتم تأكيد بريدك الإلكتروني بعد. افتح رسالة التأكيد المرسلة إليك.";
+  if (m.includes("user already registered") || m.includes("already registered"))
+    return "هذا البريد مسجّل لدينا. جرّب تسجيل الدخول أو استعادة كلمة المرور.";
+  if (
+    m.includes("password should be") ||
+    m.includes("weak password") ||
+    m.includes("weak_password")
+  )
+    return "كلمة المرور قصيرة أو ضعيفة. اختر كلمة أطول وأقوى.";
+  if (m.includes("rate limit") || m.includes("too many") || m.includes("over_request_rate"))
+    return "تجاوزت عدد المحاولات المسموح بها. انتظر قليلًا ثم أعد المحاولة.";
+  if (m.includes("token has expired") || m.includes("expired") || m.includes("otp_expired"))
+    return "انتهت صلاحية الرمز. اطلب رمزًا جديدًا.";
+  if (m.includes("invalid token") || m.includes("token is invalid") || m.includes("invalid otp"))
+    return "الرمز الذي أدخلته غير صحيح. تأكد منه وأعد المحاولة.";
+  if (m.includes("invalid phone") || m.includes("phone"))
+    return "رقم الجوال غير صالح. تأكد من الرقم ورمز الدولة.";
+  if (m.includes("same password") || m.includes("should be different"))
+    return "كلمة المرور الجديدة يجب أن تختلف عن الحالية.";
+  if (m.includes("network") || m.includes("fetch"))
+    return "تعذّر الاتصال بالخادم. تحقق من اتصالك وأعد المحاولة.";
+  return fallback;
+}
+
+/* ------------------------------------------------------------------ */
+/* عناصر واجهة مشتركة                                                   */
+/* ------------------------------------------------------------------ */
+
+const fieldClass =
+  "w-full rounded-xl border border-hairline bg-background px-4 py-3 text-sm text-navy outline-none transition-colors focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/40";
+
+const primaryBtn =
+  "inline-flex w-full min-h-12 items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
+
+const ghostBtn =
+  "inline-flex w-full min-h-12 items-center justify-center gap-2 rounded-full border border-hairline bg-background px-6 py-3 text-sm font-semibold text-navy transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
+
+// أزرار نصية مستقلة (ليست ضمن جملة): تُمنح ارتفاعًا يتجاوز الحد الأدنى
+// لمساحة اللمس في WCAG 2.5.8، بخلاف الروابط داخل نص متصل المستثناة منه.
+const linkBtn =
+  "inline-flex min-h-9 items-center rounded py-1.5 text-sm font-semibold text-primary underline underline-offset-4 transition-colors hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+
+function Field({
+  id,
+  label,
+  hint,
+  children,
+}: {
+  id: string;
+  label: string;
+  hint?: string | undefined;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-navy">
+        {label}
+      </label>
+      {children}
+      {hint && (
+        <p id={`${id}-hint`} className="mt-1.5 text-xs text-muted-foreground">
+          {hint}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** حقل كلمة مرور مع زر إظهار/إخفاء يمكن الوصول إليه بلوحة المفاتيح. */
+function PasswordField({
+  id,
+  label,
+  value,
+  onChange,
+  autoComplete,
+  hint,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  autoComplete: "current-password" | "new-password";
+  hint?: string;
+}) {
+  const [shown, setShown] = useState(false);
+  return (
+    <Field id={id} label={label} hint={hint}>
+      <div className="relative">
+        <input
+          id={id}
+          type={shown ? "text" : "password"}
+          required
+          minLength={8}
+          dir="ltr"
+          autoComplete={autoComplete}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          aria-describedby={hint ? `${id}-hint` : undefined}
+          className={cn(fieldClass, "pe-24")}
+        />
+        <button
+          type="button"
+          onClick={() => setShown((v) => !v)}
+          aria-pressed={shown}
+          className="absolute inset-y-0 end-0 flex items-center rounded-e-xl px-3 text-xs font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          {shown ? "إخفاء" : "إظهار"}
+        </button>
+      </div>
+    </Field>
+  );
+}
+
+/** رسالة حالة — تعتمد على أيقونة ونص لا على اللون وحده. */
+function Notice({
+  kind,
+  children,
+}: {
+  kind: "error" | "success" | "info";
+  children: React.ReactNode;
+}) {
+  const mark = kind === "error" ? "!" : kind === "success" ? "✓" : "i";
+  return (
+    <div
+      role={kind === "error" ? "alert" : "status"}
+      className={cn(
+        "flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm",
+        kind === "error" && "border-destructive/40 bg-destructive/5 text-destructive",
+        kind === "success" && "border-growth/40 bg-growth/5 text-growth",
+        kind === "info" && "border-hairline bg-mist text-navy",
+      )}
+    >
+      <span
+        aria-hidden
+        className={cn(
+          "mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px] font-bold",
+          kind === "error" && "bg-destructive text-primary-foreground",
+          kind === "success" && "bg-growth text-primary-foreground",
+          kind === "info" && "bg-navy text-primary-foreground",
+        )}
+      >
+        {mark}
+      </span>
+      <span>{children}</span>
+    </div>
+  );
+}
+
+function Divider() {
+  return (
+    <div className="my-5 flex items-center gap-3" aria-hidden>
+      <span className="h-px flex-1 bg-hairline" />
+      <span className="text-xs text-muted-foreground">أو</span>
+      <span className="h-px flex-1 bg-hairline" />
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+
+const OTP_COOLDOWN_SECONDS = 60;
+
 function AuthPage() {
-  const navigate = useNavigate();
-  const { next } = Route.useSearch();
-  const goNext = () => {
-    if (next) {
-      window.location.href = next;
-      return;
-    }
-    navigate({ to: "/admin", replace: true });
-  };
+  const search = Route.useSearch();
+  const next = search.next;
+
+  const [view, setView] = useState<Mode>(search.mode ?? "signin");
+  const [method, setMethod] = useState<"email" | "phone">("email");
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [msg, setMsg] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [phone, setPhone] = useState("");
+  const [otp, setOtp] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
 
+  const [loading, setLoading] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const [checkingSession, setCheckingSession] = useState(true);
+
+  // وضع استعادة كلمة المرور: الجلسة تُنشأ فعليًا عند فتح رابط الاستعادة،
+  // فيجب ألا يعيد التوجيه التلقائي المستخدم قبل أن يحدّد كلمة مروره.
+  const recoveryRef = useRef(search.mode === "reset");
+  const [isRecovery, setIsRecovery] = useState(search.mode === "reset");
+
+  const resetFeedback = () => {
+    setError(null);
+    setSuccess(null);
+  };
+
+  /** يقرأ الصلاحيات من قاعدة البيانات ثم ينتقل — لا استنتاج للصلاحية في المتصفح. */
+  const goAfterAuth = useCallback(async () => {
+    let canAccessDashboard = false;
+    try {
+      const perms = await fetchMyPermissions();
+      canAccessDashboard = perms.has(PERMISSIONS.dashboardAccess);
+    } catch {
+      canAccessDashboard = false;
+    }
+    const dest = resolvePostAuthDestination({ next, canAccessDashboard });
+    window.location.assign(dest);
+  }, [next]);
+
+  // حالة الجلسة عند الفتح + التقاط حدث الاستعادة.
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) goNext();
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") {
+        recoveryRef.current = true;
+        setIsRecovery(true);
+        setView("reset");
+        setCheckingSession(false);
+      }
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [navigate, next]);
 
-  async function onSubmit(e: React.FormEvent) {
+    void (async () => {
+      try {
+        // لا تُحتجز الصفحة على شاشة التحقق إن تعذّر الوصول إلى خدمة المصادقة:
+        // بعد مهلة قصيرة يُعرض النموذج، ويظهر الخطأ عند أول محاولة فعلية.
+        const { data } = await Promise.race([
+          supabase.auth.getSession(),
+          new Promise<{ data: { session: null } }>((resolve) =>
+            setTimeout(() => resolve({ data: { session: null } }), 3000),
+          ),
+        ]);
+        if (!data.session) {
+          setCheckingSession(false);
+          return;
+        }
+        // جلسة قائمة: لا نغادر إن كنا في مسار استعادة كلمة المرور، أو إن كان
+        // على المستخدم أن يرى تأكيد بريده أولًا.
+        if (recoveryRef.current || search.mode === "reset") {
+          setIsRecovery(true);
+          setView("reset");
+          setCheckingSession(false);
+          return;
+        }
+        if (search.mode === "confirmed") {
+          setCheckingSession(false);
+          return;
+        }
+        await goAfterAuth();
+      } catch {
+        // تعذّر الوصول إلى خدمة المصادقة: تُعرض الصفحة بشكل طبيعي بدل أن
+        // تبقى عالقة على شاشة التحقق، ويظهر الخطأ عند أول محاولة فعلية.
+        setCheckingSession(false);
+      }
+    })();
+
+    return () => sub.subscription.unsubscribe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // عدّاد إعادة إرسال رمز التحقق.
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [cooldown]);
+
+  // خطأ قادم من مزوّد خارجي عبر معامل العنوان.
+  useEffect(() => {
+    if (search.error) {
+      setError(
+        friendlyError(search.error, "تعذّر إكمال العملية. حاول مرة أخرى أو استخدم طريقة أخرى."),
+      );
+    }
+  }, [search.error]);
+
+  /* ---------------------------- بريد + كلمة مرور ---------------------------- */
+
+  async function onEmailSignIn(e: React.FormEvent) {
     e.preventDefault();
-    setLoading(true);
-    setMsg(null);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
-    if (error) return setMsg("تعذّر تسجيل الدخول: تحقق من البريد وكلمة المرور.");
-    goNext();
+    resetFeedback();
+    setLoading("signin");
+    const { error: err } = await supabase.auth.signInWithPassword({ email, password });
+    setLoading(null);
+    if (err) {
+      setError(friendlyError(err.message, "تعذّر تسجيل الدخول. تحقق من البيانات وأعد المحاولة."));
+      return;
+    }
+    await goAfterAuth();
   }
 
-  async function onGoogle() {
-    setMsg(null);
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri:
-        window.location.origin + "/auth" + (next ? `?next=${encodeURIComponent(next)}` : ""),
+  async function onEmailSignUp(e: React.FormEvent) {
+    e.preventDefault();
+    resetFeedback();
+    if (password !== confirmPassword) {
+      setError("كلمتا المرور غير متطابقتين.");
+      return;
+    }
+    setLoading("signup");
+    const { data, error: err } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        // رسائل التأكيد يرسلها نظام Lovable Cloud المهيّأ مسبقًا؛ هنا نمرّر
+        // وجهة العودة فقط ولا نستبدل أي بنية إرسال.
+        emailRedirectTo: `${window.location.origin}/auth?mode=confirmed${
+          next ? `&next=${encodeURIComponent(next)}` : ""
+        }`,
+      },
     });
-    if (result.error) return setMsg("تعذّر تسجيل الدخول عبر Google.");
+    setLoading(null);
+    if (err) {
+      setError(friendlyError(err.message, "تعذّر إنشاء الحساب. حاول مرة أخرى."));
+      return;
+    }
+    if (data.session) {
+      await goAfterAuth();
+      return;
+    }
+    setSuccess("تم إنشاء الحساب. أرسلنا رسالة لتأكيد بريدك الإلكتروني.");
+    setPassword("");
+    setConfirmPassword("");
+  }
+
+  async function onForgot(e: React.FormEvent) {
+    e.preventDefault();
+    resetFeedback();
+    setLoading("forgot");
+    // الاستجابة محايدة دائمًا حتى لا يُستدل على وجود الحساب من عدمه.
+    await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/auth?mode=reset`,
+    });
+    setLoading(null);
+    setSuccess(
+      "إذا كان هذا البريد مرتبطًا بحساب، ستصلك رسالة لإعادة تعيين كلمة المرور خلال دقائق.",
+    );
+  }
+
+  async function onResetPassword(e: React.FormEvent) {
+    e.preventDefault();
+    resetFeedback();
+    if (password !== confirmPassword) {
+      setError("كلمتا المرور غير متطابقتين.");
+      return;
+    }
+    setLoading("reset");
+    const { error: err } = await supabase.auth.updateUser({ password });
+    setLoading(null);
+    if (err) {
+      setError(friendlyError(err.message, "تعذّر تحديث كلمة المرور. اطلب رابطًا جديدًا."));
+      return;
+    }
+    recoveryRef.current = false;
+    setIsRecovery(false);
+    setPassword("");
+    setConfirmPassword("");
+    setSuccess("تم تحديث كلمة المرور بنجاح.");
+  }
+
+  /* ------------------------------- الجوال ------------------------------- */
+
+  async function onSendOtp(e: React.FormEvent) {
+    e.preventDefault();
+    resetFeedback();
+    const e164 = normalizePhone(phone);
+    if (!e164) {
+      setError("رقم الجوال غير صالح. اكتبه بصيغة 05xxxxxxxx أو ‎+9665xxxxxxxx.");
+      return;
+    }
+    setLoading("otp-send");
+    const { error: err } = await supabase.auth.signInWithOtp({ phone: e164 });
+    setLoading(null);
+    if (err) {
+      setError(friendlyError(err.message, "تعذّر إرسال رمز التحقق. حاول مرة أخرى."));
+      return;
+    }
+    setOtpSent(true);
+    setCooldown(OTP_COOLDOWN_SECONDS);
+    setSuccess(`أرسلنا رمز تحقق إلى ${e164}.`);
+  }
+
+  async function onVerifyOtp(e: React.FormEvent) {
+    e.preventDefault();
+    resetFeedback();
+    const e164 = normalizePhone(phone);
+    if (!e164) {
+      setError("رقم الجوال غير صالح.");
+      return;
+    }
+    setLoading("otp-verify");
+    const { error: err } = await supabase.auth.verifyOtp({
+      phone: e164,
+      token: otp.trim(),
+      type: "sms",
+    });
+    setLoading(null);
+    if (err) {
+      setError(friendlyError(err.message, "الرمز غير صحيح أو انتهت صلاحيته."));
+      return;
+    }
+    await goAfterAuth();
+  }
+
+  /* -------------------------------- OAuth -------------------------------- */
+
+  async function onOAuth(provider: "google" | "microsoft") {
+    resetFeedback();
+    setLoading(`oauth-${provider}`);
+    const result = await lovable.auth.signInWithOAuth(provider, {
+      // `next` مُطهَّر مسبقًا، فلا يمكن أن يحمل وجهة خارجية عبر الرحلة.
+      redirect_uri: `${window.location.origin}/auth${
+        next ? `?next=${encodeURIComponent(next)}` : ""
+      }`,
+    });
     if (result.redirected) return;
-    goNext();
+    setLoading(null);
+    if (result.error) {
+      setError(
+        provider === "google"
+          ? "تعذّر المتابعة عبر Google. حاول مرة أخرى."
+          : "تعذّر المتابعة عبر Microsoft. حاول مرة أخرى.",
+      );
+      return;
+    }
+    await goAfterAuth();
+  }
+
+  /* -------------------------------- العرض -------------------------------- */
+
+  const busy = loading !== null;
+  const isSignup = view === "signup";
+
+  if (checkingSession) {
+    return (
+      <div className="mesh-blue grid min-h-screen place-items-center px-4">
+        <p className="text-sm text-navy" role="status">
+          جارٍ التحقق من الجلسة…
+        </p>
+      </div>
+    );
   }
 
   return (
-    <div className="mesh-blue grid min-h-screen place-items-center px-4 py-16">
-      <div className="w-full max-w-md rounded-3xl border border-hairline bg-background p-8 shadow-lift">
-        <Link to="/" className="mb-6 inline-flex">
-          <Logo />
-        </Link>
-        <h1 className="text-2xl font-semibold text-navy">تسجيل الدخول</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          الدخول مخصص لفريق AMA BUSINESS SOLUTIONS لإدارة الأعمال المعروضة في الموقع.
-        </p>
-
-        <form onSubmit={onSubmit} className="mt-6 space-y-4">
+    <div className="mesh-blue min-h-screen px-4 py-10 sm:py-16">
+      <div className="mx-auto w-full max-w-5xl lg:grid lg:grid-cols-[1fr_1.1fr] lg:items-stretch lg:gap-8">
+        {/* لوحة العلامة — تظهر على الشاشات الكبيرة فقط */}
+        <aside className="hidden rounded-3xl bg-navy p-10 text-primary-foreground lg:flex lg:flex-col lg:justify-between">
+          <Link to="/" className="inline-flex">
+            <Logo tone="light" />
+          </Link>
           <div>
-            <label htmlFor="email" className="mb-1.5 block text-sm font-semibold text-navy">
-              البريد الإلكتروني
-            </label>
-            <input
-              id="email"
-              type="email"
-              required
-              dir="ltr"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl border border-hairline bg-background px-4 py-3 text-sm outline-none focus:border-primary"
-            />
+            <h2 className="font-display text-2xl font-semibold leading-snug text-balance">
+              حسابك في AMA BUSINESS SOLUTIONS
+            </h2>
+            <p className="mt-4 text-sm leading-[1.9] text-primary-foreground/75">
+              أنشئ حسابًا لمتابعة طلباتك والوصول إلى خدماتك في مكان واحد.
+            </p>
           </div>
-          <div>
-            <label htmlFor="password" className="mb-1.5 block text-sm font-semibold text-navy">
-              كلمة المرور
-            </label>
-            <input
-              id="password"
-              type="password"
-              required
-              minLength={6}
-              dir="ltr"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-xl border border-hairline bg-background px-4 py-3 text-sm outline-none focus:border-primary"
-            />
+          <p className="text-xs text-primary-foreground/60">
+            بياناتك محفوظة ولا تُشارك مع أي جهة خارجية.
+          </p>
+        </aside>
+
+        <main className="w-full">
+          <div className="mx-auto w-full max-w-md rounded-3xl border border-hairline bg-background p-6 shadow-lift sm:p-8 lg:max-w-none">
+            <Link to="/" className="mb-6 inline-flex lg:hidden">
+              <Logo />
+            </Link>
+
+            {/* ---------------- تأكيد البريد ---------------- */}
+            {view === "confirmed" ? (
+              <>
+                <h1 className="font-display text-2xl font-semibold text-navy">تأكيد البريد</h1>
+                <div className="mt-5 space-y-4">
+                  {search.error ? (
+                    <Notice kind="error">
+                      تعذّر تأكيد البريد الإلكتروني — قد يكون الرابط منتهي الصلاحية أو مستخدمًا من
+                      قبل. أنشئ الحساب مرة أخرى أو اطلب رابطًا جديدًا.
+                    </Notice>
+                  ) : (
+                    <Notice kind="success">
+                      تم تأكيد بريدك الإلكتروني. يمكنك تسجيل الدخول الآن.
+                    </Notice>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetFeedback();
+                      setView("signin");
+                    }}
+                    className={primaryBtn}
+                  >
+                    الانتقال إلى تسجيل الدخول
+                  </button>
+                </div>
+              </>
+            ) : view === "reset" ? (
+              /* ---------------- تعيين كلمة مرور جديدة ---------------- */
+              <>
+                <h1 className="font-display text-2xl font-semibold text-navy">
+                  تعيين كلمة مرور جديدة
+                </h1>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  اختر كلمة مرور جديدة لحسابك.
+                </p>
+
+                <div aria-live="polite" className="mt-5 space-y-3 empty:mt-0">
+                  {error && <Notice kind="error">{error}</Notice>}
+                  {success && <Notice kind="success">{success}</Notice>}
+                </div>
+
+                {success ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetFeedback();
+                      setView("signin");
+                    }}
+                    className={cn(primaryBtn, "mt-5")}
+                  >
+                    تسجيل الدخول
+                  </button>
+                ) : isRecovery ? (
+                  <form onSubmit={onResetPassword} className="mt-5 space-y-4">
+                    <PasswordField
+                      id="new-password"
+                      label="كلمة المرور الجديدة"
+                      value={password}
+                      onChange={setPassword}
+                      autoComplete="new-password"
+                      hint="٨ أحرف على الأقل."
+                    />
+                    <PasswordField
+                      id="confirm-new-password"
+                      label="تأكيد كلمة المرور"
+                      value={confirmPassword}
+                      onChange={setConfirmPassword}
+                      autoComplete="new-password"
+                    />
+                    <button type="submit" disabled={busy} className={primaryBtn}>
+                      {loading === "reset" ? "جارٍ الحفظ…" : "حفظ كلمة المرور"}
+                    </button>
+                  </form>
+                ) : (
+                  <div className="mt-5 space-y-4">
+                    <Notice kind="info">
+                      رابط إعادة التعيين غير صالح أو انتهت صلاحيته. اطلب رابطًا جديدًا.
+                    </Notice>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        resetFeedback();
+                        setView("forgot");
+                      }}
+                      className={primaryBtn}
+                    >
+                      طلب رابط جديد
+                    </button>
+                  </div>
+                )}
+              </>
+            ) : view === "forgot" ? (
+              /* ---------------- نسيت كلمة المرور ---------------- */
+              <>
+                <h1 className="font-display text-2xl font-semibold text-navy">
+                  استعادة كلمة المرور
+                </h1>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  أدخل بريدك الإلكتروني وسنرسل لك رابطًا لإعادة تعيين كلمة المرور.
+                </p>
+
+                <div aria-live="polite" className="mt-5 space-y-3 empty:mt-0">
+                  {error && <Notice kind="error">{error}</Notice>}
+                  {success && <Notice kind="success">{success}</Notice>}
+                </div>
+
+                <form onSubmit={onForgot} className="mt-5 space-y-4">
+                  <Field id="forgot-email" label="البريد الإلكتروني">
+                    <input
+                      id="forgot-email"
+                      type="email"
+                      required
+                      dir="ltr"
+                      autoComplete="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className={fieldClass}
+                    />
+                  </Field>
+                  <button type="submit" disabled={busy} className={primaryBtn}>
+                    {loading === "forgot" ? "جارٍ الإرسال…" : "إرسال رابط الاستعادة"}
+                  </button>
+                </form>
+
+                <p className="mt-6 text-center">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetFeedback();
+                      setView("signin");
+                    }}
+                    className={linkBtn}
+                  >
+                    العودة إلى تسجيل الدخول
+                  </button>
+                </p>
+              </>
+            ) : (
+              /* ---------------- تسجيل الدخول / إنشاء حساب ---------------- */
+              <>
+                <h1 className="font-display text-2xl font-semibold text-navy">
+                  {isSignup ? "إنشاء حساب" : "تسجيل الدخول"}
+                </h1>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  سجّل الدخول إلى حسابك أو أنشئ حسابًا جديدًا للمتابعة.
+                </p>
+
+                {/* تبديل بين تسجيل الدخول وإنشاء حساب */}
+                <div
+                  role="tablist"
+                  aria-label="نوع العملية"
+                  className="mt-6 grid grid-cols-2 gap-1 rounded-full bg-mist p-1"
+                >
+                  {(["signin", "signup"] as const).map((v) => (
+                    <button
+                      key={v}
+                      role="tab"
+                      type="button"
+                      aria-selected={view === v}
+                      onClick={() => {
+                        resetFeedback();
+                        setView(v);
+                      }}
+                      className={cn(
+                        "min-h-11 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                        view === v
+                          ? "bg-background text-navy shadow-soft"
+                          : "text-muted-foreground hover:text-navy",
+                      )}
+                    >
+                      {v === "signin" ? "تسجيل الدخول" : "إنشاء حساب"}
+                    </button>
+                  ))}
+                </div>
+
+                {/* تبديل بين البريد والجوال */}
+                <div className="mt-4 flex gap-2" role="group" aria-label="طريقة المصادقة">
+                  {(["email", "phone"] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      aria-pressed={method === m}
+                      onClick={() => {
+                        resetFeedback();
+                        setMethod(m);
+                        setOtpSent(false);
+                        setOtp("");
+                      }}
+                      className={cn(
+                        "min-h-10 flex-1 rounded-xl border px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                        method === m
+                          ? "border-primary bg-sky text-primary"
+                          : "border-hairline text-muted-foreground hover:border-primary hover:text-primary",
+                      )}
+                    >
+                      {m === "email" ? "البريد الإلكتروني" : "رقم الجوال"}
+                    </button>
+                  ))}
+                </div>
+
+                <div aria-live="polite" className="mt-5 space-y-3 empty:mt-0">
+                  {error && <Notice kind="error">{error}</Notice>}
+                  {success && <Notice kind="success">{success}</Notice>}
+                </div>
+
+                {method === "email" ? (
+                  <form
+                    onSubmit={isSignup ? onEmailSignUp : onEmailSignIn}
+                    className="mt-5 space-y-4"
+                  >
+                    <Field id="email" label="البريد الإلكتروني">
+                      <input
+                        id="email"
+                        type="email"
+                        required
+                        dir="ltr"
+                        autoComplete="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className={fieldClass}
+                      />
+                    </Field>
+
+                    <PasswordField
+                      id="password"
+                      label="كلمة المرور"
+                      value={password}
+                      onChange={setPassword}
+                      autoComplete={isSignup ? "new-password" : "current-password"}
+                      {...(isSignup ? { hint: "٨ أحرف على الأقل." } : {})}
+                    />
+
+                    {isSignup && (
+                      <PasswordField
+                        id="confirm-password"
+                        label="تأكيد كلمة المرور"
+                        value={confirmPassword}
+                        onChange={setConfirmPassword}
+                        autoComplete="new-password"
+                      />
+                    )}
+
+                    {!isSignup && (
+                      <p className="text-start">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            resetFeedback();
+                            setView("forgot");
+                          }}
+                          className={linkBtn}
+                        >
+                          نسيت كلمة المرور؟
+                        </button>
+                      </p>
+                    )}
+
+                    <button type="submit" disabled={busy} className={primaryBtn}>
+                      {loading === "signin" || loading === "signup"
+                        ? "جارٍ المعالجة…"
+                        : isSignup
+                          ? "إنشاء الحساب"
+                          : "تسجيل الدخول"}
+                    </button>
+                  </form>
+                ) : (
+                  /* ------------------------ الجوال + رمز التحقق ------------------------ */
+                  <div className="mt-5 space-y-4">
+                    <form onSubmit={otpSent ? onVerifyOtp : onSendOtp} className="space-y-4">
+                      <Field
+                        id="phone"
+                        label="رقم الجوال"
+                        hint="مثال: 0501234567 أو ‎+966501234567"
+                      >
+                        <input
+                          id="phone"
+                          type="tel"
+                          required
+                          dir="ltr"
+                          inputMode="tel"
+                          autoComplete="tel"
+                          placeholder="+966 5X XXX XXXX"
+                          disabled={otpSent}
+                          value={phone}
+                          onChange={(e) => setPhone(e.target.value)}
+                          aria-describedby="phone-hint"
+                          className={cn(fieldClass, otpSent && "opacity-70")}
+                        />
+                      </Field>
+
+                      {otpSent && (
+                        <Field id="otp" label="رمز التحقق" hint="أدخل الرمز المكوّن من ٦ أرقام.">
+                          <input
+                            id="otp"
+                            type="text"
+                            required
+                            dir="ltr"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                            maxLength={8}
+                            autoComplete="one-time-code"
+                            value={otp}
+                            onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+                            aria-describedby="otp-hint"
+                            className={cn(fieldClass, "tracking-[0.4em]")}
+                          />
+                        </Field>
+                      )}
+
+                      <button type="submit" disabled={busy} className={primaryBtn}>
+                        {loading === "otp-send"
+                          ? "جارٍ الإرسال…"
+                          : loading === "otp-verify"
+                            ? "جارٍ التحقق…"
+                            : otpSent
+                              ? "تحقق"
+                              : "إرسال رمز التحقق"}
+                      </button>
+                    </form>
+
+                    {otpSent && (
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <button
+                          type="button"
+                          disabled={busy || cooldown > 0}
+                          onClick={(e) => void onSendOtp(e as unknown as React.FormEvent)}
+                          className={linkBtn + " disabled:cursor-not-allowed disabled:opacity-60"}
+                        >
+                          {cooldown > 0
+                            ? `إعادة إرسال الرمز خلال ${cooldown}s`
+                            : "إعادة إرسال الرمز"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            resetFeedback();
+                            setOtpSent(false);
+                            setOtp("");
+                          }}
+                          className={linkBtn}
+                        >
+                          تعديل الرقم
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <Divider />
+
+                <div className="space-y-3">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void onOAuth("google")}
+                    className={ghostBtn}
+                  >
+                    {loading === "oauth-google" ? "جارٍ التحويل…" : "المتابعة باستخدام Google"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void onOAuth("microsoft")}
+                    className={ghostBtn}
+                  >
+                    {loading === "oauth-microsoft"
+                      ? "جارٍ التحويل…"
+                      : "المتابعة باستخدام Microsoft"}
+                  </button>
+                </div>
+
+                <p className="mt-6 text-center text-xs leading-relaxed text-muted-foreground">
+                  بمتابعتك فإنك توافق على{" "}
+                  <Link
+                    to="/terms"
+                    className="font-semibold text-primary underline underline-offset-2"
+                  >
+                    الشروط والأحكام
+                  </Link>{" "}
+                  و
+                  <Link
+                    to="/privacy"
+                    className="font-semibold text-primary underline underline-offset-2"
+                  >
+                    سياسة الخصوصية
+                  </Link>
+                  .
+                </p>
+              </>
+            )}
           </div>
-          {msg && <p className="text-sm text-primary">{msg}</p>}
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60"
-          >
-            {loading ? "جارٍ المعالجة…" : "دخول"}
-          </button>
-        </form>
-
-        <button
-          type="button"
-          onClick={onGoogle}
-          className="mt-3 w-full rounded-full border border-hairline px-6 py-3 text-sm font-semibold text-navy transition-colors hover:border-primary hover:text-primary"
-        >
-          المتابعة عبر Google
-        </button>
-
-        <p className="mt-6 text-center text-xs text-muted-foreground">
-          الحسابات تُمنح من قبل مسؤول النظام فقط.
-        </p>
+        </main>
       </div>
     </div>
   );
