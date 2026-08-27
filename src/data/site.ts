@@ -85,6 +85,8 @@ export type Solution = {
   intro: string;
   includes: string[];
   outcomes: string[];
+  /** نص دعوة العمل الافتراضي الخاص بهذا الحل تحديدًا (تكمله لوحة التحكم عبر cta_label عند وجوده). */
+  defaultCtaLabel: string;
 };
 
 export const solutions: Solution[] = [
@@ -103,11 +105,12 @@ export const solutions: Solution[] = [
       "خطة الانطلاق للأشهر الأولى",
     ],
     outcomes: ["وضوح في الخطوة التالية", "حضور رقمي احترافي مبكر", "إنفاق مدروس بلا تشتت"],
+    defaultCtaLabel: "ابدأ رحلة مشروعك",
   },
   {
     id: "digital",
     title: "الحلول الرقمية",
-    desc: "مواقع ومتاجر ومنصات بتجربة استخدام واضحة وأداء سريع.",
+    desc: "موقع أو متجر إلكتروني يُترجم الزيارات فعليًا إلى نتائج، بتجربة استخدام واضحة وأداء سريع.",
     icon: "monitor",
     image: solutionDigital,
     intro:
@@ -119,6 +122,7 @@ export const solutions: Solution[] = [
       "تهيئة السيو الأساسية والربط بالتحليلات",
     ],
     outcomes: ["تجربة زائر أوضح", "معدل تحويل أعلى", "قابلية توسّع لاحقة"],
+    defaultCtaLabel: "اطلب موقعك أو متجرك",
   },
   {
     id: "marketing",
@@ -135,6 +139,7 @@ export const solutions: Solution[] = [
       "تقارير أداء دورية",
     ],
     outcomes: ["عملاء محتملون أكثر جودة", "تكلفة اكتساب أقل", "قرارات مبنية على أرقام"],
+    defaultCtaLabel: "اطلب خطة تسويقية",
   },
   {
     id: "ops",
@@ -151,6 +156,7 @@ export const solutions: Solution[] = [
       "مؤشرات متابعة تشغيلية",
     ],
     outcomes: ["وقت أقل في المتابعة", "أخطاء تشغيلية أقل", "جاهزية أفضل للتوسع"],
+    defaultCtaLabel: "اطلب تنظيم عملياتك",
   },
   {
     id: "systems",
@@ -167,6 +173,7 @@ export const solutions: Solution[] = [
       "تدريب الفريق والدعم",
     ],
     outcomes: ["اشتراكات أقل وأجدى", "بيانات منظمة", "اعتماد فعلي من الفريق"],
+    defaultCtaLabel: "اطلب استشارة الأنظمة",
   },
   {
     id: "teams",
@@ -183,6 +190,7 @@ export const solutions: Solution[] = [
       "ترتيب نمط التعاون",
     ],
     outcomes: ["فريق مناسب للمرحلة", "توظيف أقل مخاطرة", "إنتاجية أسرع"],
+    defaultCtaLabel: "اطلب الكفاءة المناسبة",
   },
 ];
 

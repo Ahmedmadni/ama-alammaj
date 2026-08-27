@@ -70,8 +70,22 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   // المستخدم أو استئناف لغة محفوظة، فلا تعارض معه.
   useEffect(() => {
     const el = document.documentElement;
-    el.dir = language === "ar" ? "rtl" : "ltr";
-    el.lang = language;
+    const applied = { dir: language === "ar" ? "rtl" : "ltr", lang: language };
+    el.dir = applied.dir;
+    el.lang = applied.lang;
+
+    // دفاع فعّال بلا تبنٍّ: أي محاولة خارجية (من Elfsight أو غيره) لتغيير
+    // dir/lang بعد هذه اللحظة تُعاد فورًا إلى ما تفرضه حالتنا — بلا قراءة
+    // القيمة الخارجية إلى language مطلقًا (هذا بالضبط ما كان يسبب التبديل
+    // الصامت سابقًا). النطاق هنا محصور بـ dir/lang فقط؛ استعادة "النسخة
+    // المرئية" الفعلية من الترجمة (نص Elfsight نفسه) مسؤولية
+    // ElfsightTranslator، لأنها تتطلب التفاعل مع واجهته لا مجرد سمة DOM.
+    const observer = new MutationObserver(() => {
+      if (el.dir !== applied.dir) el.dir = applied.dir;
+      if (el.lang !== applied.lang) el.lang = applied.lang;
+    });
+    observer.observe(el, { attributes: true, attributeFilter: ["dir", "lang"] });
+    return () => observer.disconnect();
   }, [language]);
 
   function setLanguage(lang: Language) {

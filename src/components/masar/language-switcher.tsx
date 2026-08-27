@@ -68,7 +68,7 @@ export function LanguageSwitcher({ tone = "light" }: { tone?: "light" | "dark" }
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <ElfsightTranslator ref={translatorRef} />
+      <ElfsightTranslator ref={translatorRef} language={language} />
     </>
   );
 }

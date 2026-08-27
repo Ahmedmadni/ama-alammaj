@@ -70,8 +70,8 @@ function clickMatchingOption(root: ShadowRoot, lang: Language): boolean {
   return false;
 }
 
-export const ElfsightTranslator = forwardRef<ElfsightTranslatorHandle>(
-  function ElfsightTranslator(_props, ref) {
+export const ElfsightTranslator = forwardRef<ElfsightTranslatorHandle, { language: Language }>(
+  function ElfsightTranslator({ language }, ref) {
     const hostRef = useRef<HTMLDivElement>(null);
     const shadowRootRef = useRef<ShadowRoot | null>(null);
     const pendingRef = useRef<Language | null>(null);
@@ -130,6 +130,25 @@ export const ElfsightTranslator = forwardRef<ElfsightTranslatorHandle>(
       observer.observe(container, { childList: true, subtree: true });
       return () => observer.disconnect();
     }, []);
+
+    // دفاع فعّال (لا تبنٍّ): لا نقرأ حالة Elfsight لنجعلها حالتنا (هذا كان
+    // سبب التبديل الصامت أصلًا)، لكن إن حاول محرّكهم — من تلقاء نفسه، بعد
+    // تحميله لأي سبب — فرض ترجمة تخالف لغة المستخدم الصريحة الحالية، نطلب
+    // منه العودة فورًا إلى ما اختاره المستخدم. هذا لا يمنح Elfsight أي تأثير
+    // على language في React؛ يمنعه فقط من تثبيت حالة عرض تخالف الاختيار.
+    useEffect(() => {
+      const el = document.documentElement;
+      const oppositeClass = language === "en" ? "translated-rtl" : "translated-ltr";
+      const reassert = () => {
+        if (el.classList.contains(oppositeClass)) trigger(language);
+      };
+      const observer = new MutationObserver(reassert);
+      observer.observe(el, { attributes: true, attributeFilter: ["class"] });
+      return () => observer.disconnect();
+      // trigger يُعاد إنشاؤه كل تصيير عمدًا (يقرأ shadowRootRef الحالي)؛ نعتمد
+      // فقط على language لإعادة تسجيل المراقب عند تغيّر الاختيار الصريح.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [language]);
 
     return (
       <div ref={hostRef} aria-hidden="true" inert className="sr-only" style={{ contain: "paint" }}>

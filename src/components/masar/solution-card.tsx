@@ -1,9 +1,12 @@
 import { motion } from "motion/react";
 import { Link } from "@tanstack/react-router";
-import type { solutions } from "@/data/site";
+import type { Solution } from "@/data/site";
 import { WhyUsIcon, type WhyUsIconName } from "@/components/ui/vectors";
 import { cn } from "@/lib/utils";
 import { motionDistance, motionDuration, motionEase } from "@/lib/motion-tokens";
+
+/** أدنى شكل تحتاجه البطاقة — يقبل Solution الثابتة أو Service المدمجة من القاعدة معًا. */
+type SolutionCardData = Pick<Solution, "id" | "title" | "desc" | "icon" | "image">;
 
 // أسماء أيقونات مكتبة WhyUsIcons المتّجهة. أي خدمة يحمل حقل icon فيها أحد
 // هذه الأسماء يُرسَم من المكتبة الأحدث؛ وإلا يعود للأيقونات القديمة أدناه
@@ -56,7 +59,7 @@ export function SolutionCard({
   index = 0,
   accentChip = "bg-sky text-primary",
 }: {
-  s: (typeof solutions)[number];
+  s: SolutionCardData;
   index?: number;
   /** شارة تمييز الفئة (لون خلفية/نص الأيقونة) — تُمرَّر من الفئة الرئيسية الحالية في /solutions. */
   accentChip?: string;
