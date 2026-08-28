@@ -11,6 +11,7 @@ import {
   fetchMyCustomerProfile,
   isProfileComplete,
   saveMyCustomerProfile,
+  type SaveProfileFailureReason,
 } from "@/lib/customer-profile";
 import { useLanguage } from "@/lib/i18n";
 import {
@@ -804,21 +805,58 @@ function CreateAccountDialog({
   );
 }
 
+/** يحوّل فئة فشل الحفظ إلى رسالة آمنة ثنائية اللغة — لا نص خام من القاعدة أبدًا. */
+function profileSaveErrorMessage(reason: SaveProfileFailureReason, isEn: boolean): string {
+  if (reason === "unauthenticated")
+    return isEn
+      ? "Your session has expired. Sign in again."
+      : "انتهت صلاحية جلستك. سجّل الدخول مرة أخرى.";
+  if (reason === "network")
+    return isEn
+      ? "Couldn't reach the server. Check your connection and try again."
+      : "تعذّر الاتصال بالخادم. تحقق من اتصالك وأعد المحاولة.";
+  return isEn ? "Couldn't save your details. Try again." : "تعذّر حفظ بياناتك. حاول مرة أخرى.";
+}
+
 /**
  * نافذة إكمال الملف التعريفي — إلزامية، لا زر إغلاق ولا إغلاق بـEsc أو
- * النقر خارجها: يجب حفظ الاسم ورقم الجوال قبل المتابعة إلى الوجهة بعد
- * المصادقة. تُبنى مباشرة من DialogPrimitive (لا من ui/dialog.tsx المشترك)
- * لأن ذاك المكوّن يضيف دومًا زر إغلاق ظاهرًا، وهنا يجب ألا يظهر أي بديل
- * للمتابعة سوى الحفظ.
+ * النقر خارجها، ولا تجاوز إلى الوجهة بعد المصادقة دون حفظ: يجب حفظ الاسم
+ * ورقم الجوال قبل المتابعة. البديل الوحيد هو "إلغاء وتسجيل الخروج" —
+ * تسجيل خروج فعلي وعودة لشاشة الدخول العادية، لا تجاوز صامت. تُبنى مباشرة
+ * من DialogPrimitive (لا من ui/dialog.tsx المشترك) لأن ذاك المكوّن يضيف
+ * دومًا زر إغلاق ظاهرًا، وهنا يجب ألا يظهر أي بديل للمتابعة سوى الحفظ أو
+ * الإلغاء الصريح.
  */
-function ProfileCompletionDialog({ onSaved }: { onSaved: () => void | Promise<void> }) {
+function ProfileCompletionDialog({
+  onSaved,
+  onCancel,
+}: {
+  onSaved: () => void | Promise<void>;
+  onCancel: () => void | Promise<void>;
+}) {
   const { language } = useLanguage();
   const isEn = language === "en";
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [company, setCompany] = useState("");
   const [saving, setSaving] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // تعبئة مسبقة لرقم جوال المستخدم المصادَق (مثلًا من تسجيل الدخول بالجوال)
+  // إن توفّر — يبقى الحقل قابلًا للتعديل، ليست قيمة إلزامية نهائية.
+  useEffect(() => {
+    let cancelled = false;
+    void supabase.auth.getUser().then(({ data }) => {
+      const authPhone = data.user?.phone;
+      if (!cancelled && authPhone) {
+        setPhone((p) => p || (authPhone.startsWith("+") ? authPhone : `+${authPhone}`));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -828,20 +866,26 @@ function ProfileCompletionDialog({ onSaved }: { onSaved: () => void | Promise<vo
     }
     setSaving(true);
     setError(null);
-    const ok = await saveMyCustomerProfile({
+    const result = await saveMyCustomerProfile({
       fullName,
       phone,
       company: company || null,
     });
     setSaving(false);
-    if (!ok) {
-      setError(
-        isEn ? "Couldn't save your details. Try again." : "تعذّر حفظ بياناتك. حاول مرة أخرى.",
-      );
+    if (!result.ok) {
+      setError(profileSaveErrorMessage(result.reason, isEn));
       return;
     }
     await onSaved();
   };
+
+  const onCancelClick = async () => {
+    setCancelling(true);
+    await onCancel();
+    setCancelling(false);
+  };
+
+  const busy = saving || cancelling;
 
   return (
     <DialogPrimitive.Root open modal>
@@ -901,8 +945,25 @@ function ProfileCompletionDialog({ onSaved }: { onSaved: () => void | Promise<vo
                 className={fieldClass}
               />
             </Field>
-            <button type="submit" disabled={saving} className={primaryBtn}>
+            <button type="submit" disabled={busy} className={primaryBtn}>
               {saving ? (isEn ? "Saving…" : "جارٍ الحفظ…") : isEn ? "Continue" : "متابعة"}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void onCancelClick()}
+              className={cn(
+                linkBtn,
+                "block w-full text-center disabled:cursor-not-allowed disabled:opacity-60",
+              )}
+            >
+              {cancelling
+                ? isEn
+                  ? "Signing out…"
+                  : "جارٍ تسجيل الخروج…"
+                : isEn
+                  ? "Cancel and sign out"
+                  : "إلغاء وتسجيل الخروج"}
             </button>
           </form>
         </DialogPrimitive.Content>
@@ -972,6 +1033,17 @@ function AuthPage() {
     }
     await goAfterAuth();
   }, [goAfterAuth]);
+
+  /**
+   * إلغاء إكمال الملف التعريفي — لا تجاوز صامت إلى الوجهة: تسجيل خروج فعلي
+   * ثم عودة لشاشة الدخول العادية، حتى لا تبقى جلسة نصف-مكتملة عالقة.
+   */
+  const onCancelProfileCompletion = useCallback(async () => {
+    await supabase.auth.signOut();
+    setNeedsProfile(false);
+    setView("signin");
+    resetFeedback();
+  }, []);
 
   // حالة الجلسة عند الفتح + التقاط حدث الاستعادة.
   useEffect(() => {
@@ -1099,7 +1171,9 @@ function AuthPage() {
 
   return (
     <div className="mesh-blue min-h-screen px-4 py-10 sm:py-16">
-      {needsProfile && <ProfileCompletionDialog onSaved={goAfterAuth} />}
+      {needsProfile && (
+        <ProfileCompletionDialog onSaved={goAfterAuth} onCancel={onCancelProfileCompletion} />
+      )}
       <div className="mx-auto w-full max-w-5xl lg:grid lg:grid-cols-[1fr_1.1fr] lg:items-stretch lg:gap-8">
         {/* لوحة العلامة — تظهر على الشاشات الكبيرة فقط */}
         <aside className="hidden rounded-3xl bg-navy p-10 text-primary-foreground lg:flex lg:flex-col lg:justify-between">

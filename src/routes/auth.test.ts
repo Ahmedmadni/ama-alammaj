@@ -48,10 +48,48 @@ describe("auth.tsx invariants", () => {
 
   it("the mandatory profile dialog cannot be dismissed without saving", () => {
     const dialogIdx = source.indexOf("function ProfileCompletionDialog");
-    const dialogBody = source.slice(dialogIdx, dialogIdx + 1500);
+    const nextFnIdx = source.indexOf("function AuthPage");
+    const dialogBody = source.slice(dialogIdx, nextFnIdx);
     expect(dialogBody).toContain("onEscapeKeyDown={(e) => e.preventDefault()}");
     expect(dialogBody).toContain("onPointerDownOutside={(e) => e.preventDefault()}");
     expect(dialogBody).not.toContain("DialogPrimitive.Close");
+  });
+
+  it("the mandatory profile dialog offers only one bypass: cancel and sign out (no silent skip)", () => {
+    const dialogIdx = source.indexOf("function ProfileCompletionDialog");
+    const nextFnIdx = source.indexOf("function AuthPage");
+    const dialogBody = source.slice(dialogIdx, nextFnIdx);
+    expect(dialogBody).toContain("Cancel and sign out");
+    expect(dialogBody).toContain("إلغاء وتسجيل الخروج");
+    expect(dialogBody).toContain("onCancel");
+    expect(dialogBody).not.toContain("Skip");
+  });
+
+  it("cancelling profile completion signs out and returns to the normal sign-in view, never to the post-auth destination", () => {
+    const idx = source.indexOf("onCancelProfileCompletion = useCallback");
+    expect(idx).toBeGreaterThan(-1);
+    const body = source.slice(idx, idx + 400);
+    expect(body).toContain("supabase.auth.signOut()");
+    expect(body).toContain('setView("signin")');
+    expect(body).not.toContain("goAfterAuth()");
+  });
+
+  it("prefills the phone field from the authenticated user when available", () => {
+    const dialogIdx = source.indexOf("function ProfileCompletionDialog");
+    const nextFnIdx = source.indexOf("function AuthPage");
+    const dialogBody = source.slice(dialogIdx, nextFnIdx);
+    expect(dialogBody).toContain("data.user?.phone");
+    expect(dialogBody).toContain("setPhone");
+  });
+
+  it("profile save failures are mapped to safe messages, never raw Supabase text", () => {
+    const idx = source.indexOf("function profileSaveErrorMessage");
+    expect(idx).toBeGreaterThan(-1);
+    const body = source.slice(idx, idx + 700);
+    expect(body).toContain('"unauthenticated"');
+    expect(body).toContain('"network"');
+    expect(body).not.toContain("err.message");
+    expect(body).not.toContain("error.message");
   });
 
   it("existing users with a complete profile are not interrupted (session-check path also goes through proceedAfterAuth)", () => {
