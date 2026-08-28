@@ -297,37 +297,54 @@ CREATE INDEX IF NOT EXISTS service_requests_sub_service_idx
 CREATE INDEX IF NOT EXISTS service_requests_sub_service_id_idx
   ON public.service_requests (sub_service_id) WHERE sub_service_id IS NOT NULL;
 
--- Resolves (pillar_slug, service_group_slug, sub_service_slug) to real
--- relational IDs, enforcing the hierarchy server-side instead of trusting
--- whatever the client sent: a group slug is only honored if it actually
--- belongs to the resolved pillar, and a sub-service slug only if it actually
--- belongs to the resolved group. Any mismatch or unknown slug silently
--- resolves to NULL for that level and everything below it, rather than
--- persisting an inconsistent hierarchy.
+-- Resolves (pillar_slug, service_group_slug, sub_service_slug) — already
+-- merged with whatever parent-change reset logic the caller needed — to
+-- real relational IDs, enforcing the hierarchy server-side instead of
+-- trusting whatever was passed in: a group slug is only honored if it
+-- actually belongs to the resolved pillar, and a sub-service slug only if it
+-- actually belongs to the resolved group. Any mismatch or unknown slug
+-- resolves that level AND everything below it to NULL — both the id and the
+-- echoed slug — so the persisted slug/id pair can never drift apart and the
+-- hierarchy can never land on an inconsistent combination.
 CREATE OR REPLACE FUNCTION public.resolve_taxonomy_selection(
   _pillar_slug text,
   _service_group_slug text,
   _sub_service_slug text,
   OUT _pillar_id uuid,
   OUT _service_group_id uuid,
-  OUT _sub_service_id uuid
+  OUT _sub_service_id uuid,
+  OUT _resolved_pillar_slug text,
+  OUT _resolved_service_group_slug text,
+  OUT _resolved_sub_service_slug text
 )
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
 BEGIN
   IF _pillar_slug IS NOT NULL THEN
     SELECT id INTO _pillar_id FROM public.service_pillars WHERE slug = _pillar_slug;
+    IF _pillar_id IS NOT NULL THEN _resolved_pillar_slug := _pillar_slug; END IF;
   END IF;
   IF _pillar_id IS NOT NULL AND _service_group_slug IS NOT NULL THEN
     SELECT id INTO _service_group_id FROM public.service_groups
     WHERE slug = _service_group_slug AND pillar_id = _pillar_id;
+    IF _service_group_id IS NOT NULL THEN _resolved_service_group_slug := _service_group_slug; END IF;
   END IF;
   IF _service_group_id IS NOT NULL AND _sub_service_slug IS NOT NULL THEN
     SELECT id INTO _sub_service_id FROM public.sub_services
     WHERE slug = _sub_service_slug AND group_id = _service_group_id;
+    IF _sub_service_id IS NOT NULL THEN _resolved_sub_service_slug := _sub_service_slug; END IF;
   END IF;
 END;
 $$;
 REVOKE ALL ON FUNCTION public.resolve_taxonomy_selection(text, text, text) FROM PUBLIC;
+
+-- Sentinel used only to tell "caller omitted this parameter" (keep whatever
+-- is already stored) apart from "caller passed NULL/empty on purpose" (clear
+-- this level and everything below it). A bare NULL default cannot carry that
+-- distinction, since Supabase RPC calls simply drop an omitted named
+-- parameter from the request and it arrives as the SQL default — which must
+-- therefore be this sentinel, never NULL, for the 3 taxonomy parameters
+-- below. It can never collide with a real slug (our slugs are lowercase
+-- kebab-case taxonomy identifiers only).
 
 -- The pre-existing save_lead_draft/submit_lead_draft signatures (10 and 11
 -- text/uuid arguments respectively) must be dropped before re-creating them
@@ -356,15 +373,30 @@ CREATE OR REPLACE FUNCTION public.save_lead_draft(
   _message text,
   _source text,
   _step text,
-  _pillar_slug text DEFAULT NULL,
-  _service_group_slug text DEFAULT NULL,
-  _sub_service_slug text DEFAULT NULL
+  -- '__AMA_TAXONOMY_UNSET__' (never a real slug): distinguishes "this
+  -- named parameter was omitted by the caller" from "the caller explicitly
+  -- passed NULL/empty to clear this level". See the sentinel note above.
+  _pillar_slug text DEFAULT '__AMA_TAXONOMY_UNSET__',
+  _service_group_slug text DEFAULT '__AMA_TAXONOMY_UNSET__',
+  _sub_service_slug text DEFAULT '__AMA_TAXONOMY_UNSET__'
 )
 RETURNS uuid
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
   _existing_id uuid;
   _existing_status text;
+  _existing_pillar_slug text;
+  _existing_group_slug text;
+  _existing_sub_slug text;
+  _pillar_given boolean := _pillar_slug IS DISTINCT FROM '__AMA_TAXONOMY_UNSET__';
+  _group_given boolean := _service_group_slug IS DISTINCT FROM '__AMA_TAXONOMY_UNSET__';
+  _sub_given boolean := _sub_service_slug IS DISTINCT FROM '__AMA_TAXONOMY_UNSET__';
+  _in_pillar text := CASE WHEN _pillar_given THEN nullif(trim(_pillar_slug), '') END;
+  _in_group text := CASE WHEN _group_given THEN nullif(trim(_service_group_slug), '') END;
+  _in_sub text := CASE WHEN _sub_given THEN nullif(trim(_sub_service_slug), '') END;
+  _merged_pillar text;
+  _merged_group text;
+  _merged_sub text;
   _resolved record;
 BEGIN
   IF coalesce(trim(_name), '') = ''
@@ -376,13 +408,27 @@ BEGIN
     RETURN NULL;
   END IF;
 
-  SELECT * INTO _resolved FROM public.resolve_taxonomy_selection(
-    nullif(trim(_pillar_slug), ''), nullif(trim(_service_group_slug), ''), nullif(trim(_sub_service_slug), '')
-  );
-
-  SELECT id, status INTO _existing_id, _existing_status
+  SELECT id, status, pillar_slug, service_group_slug, sub_service_slug
+  INTO _existing_id, _existing_status, _existing_pillar_slug, _existing_group_slug, _existing_sub_slug
   FROM public.service_requests
   WHERE draft_token = _token;
+
+  -- Merge: an omitted level keeps whatever this draft already had; a level
+  -- whose PARENT changed (or was cleared) and that was not itself explicitly
+  -- re-supplied resets to NULL instead of carrying a now-stale child forward.
+  _merged_pillar := CASE WHEN _pillar_given THEN _in_pillar ELSE _existing_pillar_slug END;
+  _merged_group := CASE
+    WHEN _group_given THEN _in_group
+    WHEN _pillar_given THEN NULL
+    ELSE _existing_group_slug
+  END;
+  _merged_sub := CASE
+    WHEN _sub_given THEN _in_sub
+    WHEN _group_given OR _pillar_given THEN NULL
+    ELSE _existing_sub_slug
+  END;
+
+  SELECT * INTO _resolved FROM public.resolve_taxonomy_selection(_merged_pillar, _merged_group, _merged_sub);
 
   IF _existing_id IS NULL THEN
     INSERT INTO public.service_requests
@@ -396,7 +442,7 @@ BEGIN
        nullif(trim(_situation), ''), nullif(trim(_message), ''),
        coalesce(nullif(trim(_source), ''), 'unknown'),
        _step, 'incomplete', _token, now(),
-       nullif(trim(_pillar_slug), ''), nullif(trim(_service_group_slug), ''), nullif(trim(_sub_service_slug), ''),
+       _resolved._resolved_pillar_slug, _resolved._resolved_service_group_slug, _resolved._resolved_sub_service_slug,
        _resolved._pillar_id, _resolved._service_group_id, _resolved._sub_service_id)
     RETURNING id INTO _existing_id;
     RETURN _existing_id;
@@ -415,12 +461,12 @@ BEGIN
     situation = coalesce(nullif(trim(_situation), ''), situation),
     message = coalesce(nullif(trim(_message), ''), message),
     current_step = coalesce(_step, current_step),
-    pillar_slug = coalesce(nullif(trim(_pillar_slug), ''), pillar_slug),
-    service_group_slug = coalesce(nullif(trim(_service_group_slug), ''), service_group_slug),
-    sub_service_slug = coalesce(nullif(trim(_sub_service_slug), ''), sub_service_slug),
-    pillar_id = coalesce(_resolved._pillar_id, pillar_id),
-    service_group_id = coalesce(_resolved._service_group_id, service_group_id),
-    sub_service_id = coalesce(_resolved._sub_service_id, sub_service_id),
+    pillar_slug = _resolved._resolved_pillar_slug,
+    service_group_slug = _resolved._resolved_service_group_slug,
+    sub_service_slug = _resolved._resolved_sub_service_slug,
+    pillar_id = _resolved._pillar_id,
+    service_group_id = _resolved._service_group_id,
+    sub_service_id = _resolved._sub_service_id,
     last_activity_at = now()
   WHERE id = _existing_id;
 
@@ -443,24 +489,52 @@ CREATE OR REPLACE FUNCTION public.submit_lead_draft(
   _budget text,
   _message text,
   _source text,
-  _pillar_slug text DEFAULT NULL,
-  _service_group_slug text DEFAULT NULL,
-  _sub_service_slug text DEFAULT NULL
+  _pillar_slug text DEFAULT '__AMA_TAXONOMY_UNSET__',
+  _service_group_slug text DEFAULT '__AMA_TAXONOMY_UNSET__',
+  _sub_service_slug text DEFAULT '__AMA_TAXONOMY_UNSET__'
 )
 RETURNS uuid
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
   _id uuid;
+  _existing_pillar_slug text;
+  _existing_group_slug text;
+  _existing_sub_slug text;
+  _pillar_given boolean := _pillar_slug IS DISTINCT FROM '__AMA_TAXONOMY_UNSET__';
+  _group_given boolean := _service_group_slug IS DISTINCT FROM '__AMA_TAXONOMY_UNSET__';
+  _sub_given boolean := _sub_service_slug IS DISTINCT FROM '__AMA_TAXONOMY_UNSET__';
+  _in_pillar text := CASE WHEN _pillar_given THEN nullif(trim(_pillar_slug), '') END;
+  _in_group text := CASE WHEN _group_given THEN nullif(trim(_service_group_slug), '') END;
+  _in_sub text := CASE WHEN _sub_given THEN nullif(trim(_sub_service_slug), '') END;
+  _merged_pillar text;
+  _merged_group text;
+  _merged_sub text;
   _resolved record;
 BEGIN
-  SELECT * INTO _resolved FROM public.resolve_taxonomy_selection(
-    nullif(trim(_pillar_slug), ''), nullif(trim(_service_group_slug), ''), nullif(trim(_sub_service_slug), '')
-  );
-
   IF _token IS NOT NULL THEN
-    SELECT id INTO _id FROM public.service_requests
+    SELECT id, pillar_slug, service_group_slug, sub_service_slug
+    INTO _id, _existing_pillar_slug, _existing_group_slug, _existing_sub_slug
+    FROM public.service_requests
     WHERE draft_token = _token AND status = 'incomplete';
   END IF;
+
+  -- Same merge as save_lead_draft: an omitted level keeps whatever this
+  -- draft already had; a level whose PARENT changed (or was cleared) and
+  -- that was not itself explicitly re-supplied resets to NULL instead of
+  -- carrying a now-stale child forward.
+  _merged_pillar := CASE WHEN _pillar_given THEN _in_pillar ELSE _existing_pillar_slug END;
+  _merged_group := CASE
+    WHEN _group_given THEN _in_group
+    WHEN _pillar_given THEN NULL
+    ELSE _existing_group_slug
+  END;
+  _merged_sub := CASE
+    WHEN _sub_given THEN _in_sub
+    WHEN _group_given OR _pillar_given THEN NULL
+    ELSE _existing_sub_slug
+  END;
+
+  SELECT * INTO _resolved FROM public.resolve_taxonomy_selection(_merged_pillar, _merged_group, _merged_sub);
 
   IF _id IS NULL THEN
     INSERT INTO public.service_requests
@@ -473,7 +547,7 @@ BEGIN
        nullif(trim(_situation), ''), nullif(trim(_stage), ''), nullif(trim(_budget), ''),
        nullif(trim(_message), ''), coalesce(nullif(trim(_source), ''), 'direct-request'),
        'new', 'submitted', _token, now(),
-       nullif(trim(_pillar_slug), ''), nullif(trim(_service_group_slug), ''), nullif(trim(_sub_service_slug), ''),
+       _resolved._resolved_pillar_slug, _resolved._resolved_service_group_slug, _resolved._resolved_sub_service_slug,
        _resolved._pillar_id, _resolved._service_group_id, _resolved._sub_service_id)
     RETURNING id INTO _id;
     RETURN _id;
@@ -491,12 +565,12 @@ BEGIN
     message = nullif(trim(_message), ''),
     status = 'new',
     current_step = 'submitted',
-    pillar_slug = coalesce(nullif(trim(_pillar_slug), ''), pillar_slug),
-    service_group_slug = coalesce(nullif(trim(_service_group_slug), ''), service_group_slug),
-    sub_service_slug = coalesce(nullif(trim(_sub_service_slug), ''), sub_service_slug),
-    pillar_id = coalesce(_resolved._pillar_id, pillar_id),
-    service_group_id = coalesce(_resolved._service_group_id, service_group_id),
-    sub_service_id = coalesce(_resolved._sub_service_id, sub_service_id),
+    pillar_slug = _resolved._resolved_pillar_slug,
+    service_group_slug = _resolved._resolved_service_group_slug,
+    sub_service_slug = _resolved._resolved_sub_service_slug,
+    pillar_id = _resolved._pillar_id,
+    service_group_id = _resolved._service_group_id,
+    sub_service_id = _resolved._sub_service_id,
     last_activity_at = now()
   WHERE id = _id;
 

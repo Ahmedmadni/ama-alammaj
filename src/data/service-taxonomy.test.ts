@@ -6,6 +6,8 @@ import {
   subServiceBySlug,
   findSubServiceAnywhere,
   resolveSelection,
+  mergeTaxonomySelection,
+  type TaxonomySelectionSlugs,
 } from "./service-taxonomy";
 
 describe("SERVICE_TAXONOMY counts", () => {
@@ -170,5 +172,92 @@ describe("resolveSelection", () => {
     expect(r?.pillar.slug).toBe("admin-operations-support");
     expect(r?.group).toBeUndefined();
     expect(r?.subService).toBeUndefined();
+  });
+});
+
+/**
+ * يُطابق حرفيًا دلالة resolve_taxonomy_selection واستخدامه داخل
+ * save_lead_draft/submit_lead_draft (نفس المنطق، لغتان مختلفتان): دمج ثم
+ * تحليل — حتى مع اختلاف مستوى (الطلب الخادمي لا يملك محرك تنفيذ SQL في هذه
+ * البيئة)، يُثبت هذا أن دلالة "لم يُرسَل" مقابل "أُرسل لمسحه عمدًا" ومسح كل ما
+ * تحت مستوى تغيّر فعليًا صحيحة، وأن أي علاقة خاطئة تُمسح لا تُحفَظ.
+ */
+function mergeAndResolve(
+  input: {
+    pillarSlug?: string | null | undefined;
+    groupSlug?: string | null | undefined;
+    subServiceSlug?: string | null | undefined;
+  },
+  existing: TaxonomySelectionSlugs,
+) {
+  const merged = mergeTaxonomySelection(input, existing);
+  if (!merged.pillarSlug) return { pillar: undefined, group: undefined, subService: undefined };
+  return resolveSelection(
+    SERVICE_TAXONOMY,
+    merged.pillarSlug,
+    merged.groupSlug ?? undefined,
+    merged.subServiceSlug ?? undefined,
+  );
+}
+
+describe("mergeTaxonomySelection (cascading reset semantics)", () => {
+  const existingAAA: TaxonomySelectionSlugs = {
+    pillarSlug: "admin-operations-support",
+    groupSlug: "institutional-structuring",
+    subServiceSlug: "process-restructuring",
+  };
+
+  it("changing the pillar clears the existing group and sub-service", () => {
+    const r = mergeAndResolve({ pillarSlug: "marketing-market-research" }, existingAAA);
+    expect(r?.pillar?.slug).toBe("marketing-market-research");
+    expect(r?.group).toBeUndefined();
+    expect(r?.subService).toBeUndefined();
+  });
+
+  it("changing the group (pillar omitted) clears the existing sub-service", () => {
+    const r = mergeAndResolve({ groupSlug: "office-admin-support" }, existingAAA);
+    expect(r?.pillar?.slug).toBe("admin-operations-support");
+    expect(r?.group?.slug).toBe("office-admin-support");
+    expect(r?.subService).toBeUndefined();
+  });
+
+  it("a legacy caller omitting all taxonomy params leaves the existing selection unchanged", () => {
+    const r = mergeAndResolve({}, existingAAA);
+    expect(r?.pillar?.slug).toBe("admin-operations-support");
+    expect(r?.group?.slug).toBe("institutional-structuring");
+    expect(r?.subService?.slug).toBe("process-restructuring");
+  });
+
+  it("a new valid full selection replaces all 3 levels together", () => {
+    const r = mergeAndResolve(
+      {
+        pillarSlug: "ai-digital-solutions",
+        groupSlug: "ai-automation",
+        subServiceSlug: "business-process-automation",
+      },
+      existingAAA,
+    );
+    expect(r?.pillar?.slug).toBe("ai-digital-solutions");
+    expect(r?.group?.slug).toBe("ai-automation");
+    expect(r?.subService?.slug).toBe("business-process-automation");
+  });
+
+  it("a mismatched child (sub-service from a different group) is cleared, not persisted", () => {
+    const r = mergeAndResolve(
+      {
+        pillarSlug: "ai-digital-solutions",
+        groupSlug: "ai-automation",
+        subServiceSlug: "campaign-management", // belongs to marketing-execution, not ai-automation
+      },
+      existingAAA,
+    );
+    expect(r?.pillar?.slug).toBe("ai-digital-solutions");
+    expect(r?.group?.slug).toBe("ai-automation");
+    expect(r?.subService).toBeUndefined();
+  });
+
+  it("explicitly clearing the pillar (null) also clears group and sub-service", () => {
+    const merged = mergeTaxonomySelection({ pillarSlug: null }, existingAAA);
+    expect(merged).toEqual({ pillarSlug: null, groupSlug: null, subServiceSlug: null });
   });
 });

@@ -379,3 +379,42 @@ export function resolveSelection(
     group && subServiceSlug ? group.subServices.find((s) => s.slug === subServiceSlug) : undefined;
   return { pillar, group, subService };
 }
+
+export type TaxonomySelectionSlugs = {
+  pillarSlug: string | null;
+  groupSlug: string | null;
+  subServiceSlug: string | null;
+};
+
+/**
+ * يُطابق (ويُختبَر بما يُطابق) حرفيًا معنى الدمج داخل resolve_taxonomy_selection
+ * ومُستدعيَيه save_lead_draft/submit_lead_draft
+ * (supabase/migrations/20260827235009_service_taxonomy.sql): قيمة `undefined`
+ * تعني "لم يُرسل هذا المستوى" فتبقى القيمة الحالية كما هي، أما `null`/"" فتعني
+ * "أُرسل عمدًا لمسح هذا المستوى" — ومسح أي قطاع/مجموعة يمسح أيضًا كل ما تحته لم
+ * يُرسَل صريحًا مع الطلب نفسه، حتى لا تبقى علاقة قديمة غير متوافقة مع الأصل
+ * الجديد. لا تتحقق هذه الدالة وحدها من الانتماء الفعلي (ذاك عمل
+ * resolve_taxonomy_selection/resolveSelection)، فقط من دلالة "أُرسل أم لا".
+ */
+export function mergeTaxonomySelection(
+  input: {
+    pillarSlug?: string | null | undefined;
+    groupSlug?: string | null | undefined;
+    subServiceSlug?: string | null | undefined;
+  },
+  existing: TaxonomySelectionSlugs,
+): TaxonomySelectionSlugs {
+  const pillarGiven = input.pillarSlug !== undefined;
+  const groupGiven = input.groupSlug !== undefined;
+  const subGiven = input.subServiceSlug !== undefined;
+
+  const pillarSlug = pillarGiven ? input.pillarSlug || null : existing.pillarSlug;
+  const groupSlug = groupGiven ? input.groupSlug || null : pillarGiven ? null : existing.groupSlug;
+  const subServiceSlug = subGiven
+    ? input.subServiceSlug || null
+    : groupGiven || pillarGiven
+      ? null
+      : existing.subServiceSlug;
+
+  return { pillarSlug, groupSlug, subServiceSlug };
+}
