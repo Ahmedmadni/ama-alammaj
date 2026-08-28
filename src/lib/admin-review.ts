@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
  */
 
 export const PENDING_STATUS = "new";
+export const REVIEW_STATUSES = ["incomplete", PENDING_STATUS] as const;
 const REFRESH_EVENT = "ama:pending-requests-changed";
 
 export async function isCurrentUserAdmin(): Promise<boolean> {
@@ -27,7 +28,7 @@ export async function fetchPendingReviewCount(): Promise<number> {
   const { count, error } = await supabase
     .from("service_requests")
     .select("id", { count: "exact", head: true })
-    .eq("status", PENDING_STATUS);
+    .in("status", [...REVIEW_STATUSES]);
   if (error) return 0;
   return count ?? 0;
 }

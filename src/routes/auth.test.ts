@@ -12,8 +12,25 @@ const source = readFileSync(join(here, "auth.tsx"), "utf-8");
  * تصيير المكوّن فعليًا.
  */
 describe("auth.tsx invariants", () => {
-  it("defaults the authentication method to phone, not email", () => {
-    expect(source).toContain('useState<"email" | "phone">("phone")');
+  it("offers email/password authentication without a phone method switcher", () => {
+    expect(source).toContain("supabase.auth.signInWithPassword");
+    expect(source).toContain("supabase.auth.signUp");
+    expect(source).not.toContain('useState<"email" | "phone">');
+    expect(source).not.toContain("Authentication method");
+  });
+
+  it("does not expose phone OTP authentication UI or handlers", () => {
+    expect(source).not.toContain("signInWithOtp");
+    expect(source).not.toContain("verifyOtp");
+    expect(source).not.toContain("onSendOtp");
+    expect(source).not.toContain("onVerifyOtp");
+    expect(source).not.toContain("one-time-code");
+    expect(source).not.toContain("Send verification code");
+  });
+
+  it("keeps the currently configured Google and Microsoft OAuth options", () => {
+    expect(source).toContain('onOAuth("google")');
+    expect(source).toContain('onOAuth("microsoft")');
   });
 
   it("does not render a persistent top signin/signup tablist", () => {
@@ -29,10 +46,6 @@ describe("auth.tsx invariants", () => {
   it("create account opens a modal dialog, not a route navigation", () => {
     expect(source).toContain("<CreateAccountDialog");
     expect(source).toContain("DialogPrimitive.Root");
-  });
-
-  it("sign-in OTP does not implicitly create a new user (shouldCreateUser tied to signup intent)", () => {
-    expect(source).toContain("shouldCreateUser: isSignup");
   });
 
   it("gates post-auth navigation on profile completeness before redirecting", () => {

@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Mail, Phone } from "lucide-react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { Logo } from "@/components/masar/navigation";
 import { fetchMyPermissions, PERMISSIONS } from "@/lib/permissions";
-import { normalizePhone, resolvePostAuthDestination, sanitizeNext } from "@/lib/auth-redirect";
+import { resolvePostAuthDestination, sanitizeNext } from "@/lib/auth-redirect";
 import {
   fetchMyCustomerProfile,
   isProfileComplete,
@@ -132,27 +131,6 @@ function friendlyError(raw: string | undefined, fallback: string, isEn: boolean)
     return isEn
       ? "You've exceeded the allowed number of attempts. Wait a bit and try again."
       : "تجاوزت عدد المحاولات المسموح بها. انتظر قليلًا ثم أعد المحاولة.";
-  if (m.includes("token has expired") || m.includes("expired") || m.includes("otp_expired"))
-    return isEn
-      ? "The code has expired. Request a new one."
-      : "انتهت صلاحية الرمز. اطلب رمزًا جديدًا.";
-  if (m.includes("invalid token") || m.includes("token is invalid") || m.includes("invalid otp"))
-    return isEn
-      ? "The code you entered is incorrect. Check it and try again."
-      : "الرمز الذي أدخلته غير صحيح. تأكد منه وأعد المحاولة.";
-  if (
-    m.includes("signups not allowed") ||
-    m.includes("user not found") ||
-    m.includes("otp not found") ||
-    (m.includes("phone") && m.includes("not found"))
-  )
-    return isEn
-      ? 'No account found with this number. Use "Create account" instead.'
-      : "لا يوجد حساب بهذا الرقم. استخدم «إنشاء حساب» بدلًا من ذلك.";
-  if (m.includes("invalid phone") || m.includes("phone"))
-    return isEn
-      ? "Invalid phone number. Check the number and country code."
-      : "رقم الجوال غير صالح. تأكد من الرقم ورمز الدولة.";
   if (m.includes("same password") || m.includes("should be different"))
     return isEn
       ? "The new password must differ from the current one."
@@ -302,22 +280,15 @@ function Divider({ isEn }: { isEn: boolean }) {
 
 /* ------------------------------------------------------------------ */
 
-const OTP_COOLDOWN_SECONDS = 60;
-
 type AuthMode = "signin" | "signup";
 
 /**
- * كتلة النموذج الكاملة (تبديل بريد/جوال + النموذج المناسب + OAuth) — تُستخدم
+ * كتلة نموذج البريد الإلكتروني وOAuth — تُستخدم
  * حرفيًا مرتين: في بطاقة تسجيل الدخول الرئيسية (mode="signin")، وداخل نافذة
  * إنشاء الحساب (mode="signup") — نفس المنطق، حالة مستقلة لكل استخدام (كل
  * تركيب لهذا المكوّن يملك useState الخاص به)، لا كودًا مكرَّرًا يدويًا ولا
  * حالة مشتركة قد تُسرّب بيانات جلسة توقيع الدخول إلى نافذة إنشاء الحساب أو
  * العكس.
- *
- * الجوال هو الطريقة الافتراضية في كلا السياقين. لتسجيل الدخول:
- * shouldCreateUser:false يمنع إنشاء حساب جديد ضمنيًا برقم غير معروف — رقم
- * غير مسجَّل يُعطي خطأً واضحًا يوجّه لإنشاء حساب بدل إنشائه صمتًا. لإنشاء
- * الحساب: shouldCreateUser:true صريح.
  */
 function AuthMethodForms({
   mode,
@@ -332,14 +303,9 @@ function AuthMethodForms({
   const isEn = language === "en";
   const isSignup = mode === "signup";
 
-  const [method, setMethod] = useState<"email" | "phone">("phone");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [phone, setPhone] = useState("");
-  const [otp, setOtp] = useState("");
-  const [otpSent, setOtpSent] = useState(false);
-  const [cooldown, setCooldown] = useState(0);
   const [loading, setLoading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -348,12 +314,6 @@ function AuthMethodForms({
     setError(null);
     setSuccess(null);
   };
-
-  useEffect(() => {
-    if (cooldown <= 0) return;
-    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
-    return () => clearTimeout(t);
-  }, [cooldown]);
 
   const busy = loading !== null;
 
@@ -419,69 +379,6 @@ function AuthMethodForms({
     setConfirmPassword("");
   }
 
-  async function onSendOtp(e: React.FormEvent) {
-    e.preventDefault();
-    resetFeedback();
-    const e164 = normalizePhone(phone);
-    if (!e164) {
-      setError(
-        isEn
-          ? "Invalid phone number. Use the format 05xxxxxxxx or +9665xxxxxxxx."
-          : "رقم الجوال غير صالح. اكتبه بصيغة 05xxxxxxxx أو ‎+9665xxxxxxxx.",
-      );
-      return;
-    }
-    setLoading("otp-send");
-    const { error: err } = await supabase.auth.signInWithOtp({
-      phone: e164,
-      options: { shouldCreateUser: isSignup },
-    });
-    setLoading(null);
-    if (err) {
-      setError(
-        friendlyError(
-          err.message,
-          isEn
-            ? "Couldn't send the verification code. Try again."
-            : "تعذّر إرسال رمز التحقق. حاول مرة أخرى.",
-          isEn,
-        ),
-      );
-      return;
-    }
-    setOtpSent(true);
-    setCooldown(OTP_COOLDOWN_SECONDS);
-    setSuccess(isEn ? `We sent a verification code to ${e164}.` : `أرسلنا رمز تحقق إلى ${e164}.`);
-  }
-
-  async function onVerifyOtp(e: React.FormEvent) {
-    e.preventDefault();
-    resetFeedback();
-    const e164 = normalizePhone(phone);
-    if (!e164) {
-      setError(isEn ? "Invalid phone number." : "رقم الجوال غير صالح.");
-      return;
-    }
-    setLoading("otp-verify");
-    const { error: err } = await supabase.auth.verifyOtp({
-      phone: e164,
-      token: otp.trim(),
-      type: "sms",
-    });
-    setLoading(null);
-    if (err) {
-      setError(
-        friendlyError(
-          err.message,
-          isEn ? "The code is incorrect or has expired." : "الرمز غير صحيح أو انتهت صلاحيته.",
-          isEn,
-        ),
-      );
-      return;
-    }
-    await onAuthed();
-  }
-
   async function onOAuth(provider: "google" | "microsoft") {
     resetFeedback();
     setLoading(`oauth-${provider}`);
@@ -489,6 +386,7 @@ function AuthMethodForms({
       redirect_uri: `${window.location.origin}/auth${
         next ? `?next=${encodeURIComponent(next)}` : ""
       }`,
+      ...(provider === "google" ? { extraParams: { prompt: "select_account" } } : {}),
     });
     if (result.redirected) return;
     setLoading(null);
@@ -509,200 +407,60 @@ function AuthMethodForms({
 
   return (
     <div>
-      {/* تبديل بين البريد والجوال — الجوال افتراضيًا */}
-      <div
-        className="flex gap-2"
-        role="group"
-        aria-label={isEn ? "Authentication method" : "طريقة المصادقة"}
-      >
-        {(["phone", "email"] as const).map((m) => (
-          <button
-            key={m}
-            type="button"
-            aria-pressed={method === m}
-            onClick={() => {
-              resetFeedback();
-              setMethod(m);
-              setOtpSent(false);
-              setOtp("");
-            }}
-            className={cn(
-              "flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-              method === m
-                ? "border-primary bg-sky text-primary"
-                : "border-hairline text-muted-foreground hover:border-primary hover:text-primary",
-            )}
-          >
-            {m === "email" ? (
-              <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
-            ) : (
-              <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
-            )}
-            {m === "email"
-              ? isEn
-                ? "Email"
-                : "البريد الإلكتروني"
-              : isEn
-                ? "Phone number"
-                : "رقم الجوال"}
-          </button>
-        ))}
-      </div>
-
-      <div aria-live="polite" className="mt-5 space-y-3 empty:mt-0">
+      <div aria-live="polite" className="space-y-3 empty:hidden">
         {error && <Notice kind="error">{error}</Notice>}
         {success && <Notice kind="success">{success}</Notice>}
       </div>
 
-      {method === "email" ? (
-        <form onSubmit={isSignup ? onEmailSignUp : onEmailSignIn} className="mt-5 space-y-4">
-          <Field id={`${mode}-email`} label={isEn ? "Email" : "البريد الإلكتروني"}>
-            <input
-              id={`${mode}-email`}
-              type="email"
-              required
-              dir="ltr"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className={fieldClass}
-            />
-          </Field>
-
-          <PasswordField
-            id={`${mode}-password`}
-            label={isEn ? "Password" : "كلمة المرور"}
-            value={password}
-            onChange={setPassword}
-            autoComplete={isSignup ? "new-password" : "current-password"}
-            isEn={isEn}
-            {...(isSignup ? { hint: isEn ? "At least 8 characters." : "٨ أحرف على الأقل." } : {})}
+      <form onSubmit={isSignup ? onEmailSignUp : onEmailSignIn} className="mt-5 space-y-4">
+        <Field id={`${mode}-email`} label={isEn ? "Email" : "البريد الإلكتروني"}>
+          <input
+            id={`${mode}-email`}
+            type="email"
+            required
+            dir="ltr"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className={fieldClass}
           />
+        </Field>
 
-          {isSignup && (
-            <PasswordField
-              id={`${mode}-confirm-password`}
-              label={isEn ? "Confirm password" : "تأكيد كلمة المرور"}
-              value={confirmPassword}
-              onChange={setConfirmPassword}
-              autoComplete="new-password"
-              isEn={isEn}
-            />
-          )}
+        <PasswordField
+          id={`${mode}-password`}
+          label={isEn ? "Password" : "كلمة المرور"}
+          value={password}
+          onChange={setPassword}
+          autoComplete={isSignup ? "new-password" : "current-password"}
+          isEn={isEn}
+          {...(isSignup ? { hint: isEn ? "At least 8 characters." : "٨ أحرف على الأقل." } : {})}
+        />
 
-          <button type="submit" disabled={busy} className={primaryBtn}>
-            {loading === "signin" || loading === "signup"
+        {isSignup && (
+          <PasswordField
+            id={`${mode}-confirm-password`}
+            label={isEn ? "Confirm password" : "تأكيد كلمة المرور"}
+            value={confirmPassword}
+            onChange={setConfirmPassword}
+            autoComplete="new-password"
+            isEn={isEn}
+          />
+        )}
+
+        <button type="submit" disabled={busy} className={primaryBtn}>
+          {loading === "signin" || loading === "signup"
+            ? isEn
+              ? "Processing…"
+              : "جارٍ المعالجة…"
+            : isSignup
               ? isEn
-                ? "Processing…"
-                : "جارٍ المعالجة…"
-              : isSignup
-                ? isEn
-                  ? "Create account"
-                  : "إنشاء الحساب"
-                : isEn
-                  ? "Sign in"
-                  : "تسجيل الدخول"}
-          </button>
-        </form>
-      ) : (
-        <div className="mt-5 space-y-4">
-          <form onSubmit={otpSent ? onVerifyOtp : onSendOtp} className="space-y-4">
-            <Field
-              id={`${mode}-phone`}
-              label={isEn ? "Phone number" : "رقم الجوال"}
-              hint={
-                isEn ? "Example: 0501234567 or +966501234567" : "مثال: 0501234567 أو ‎+966501234567"
-              }
-            >
-              <input
-                id={`${mode}-phone`}
-                type="tel"
-                required
-                dir="ltr"
-                inputMode="tel"
-                autoComplete="tel"
-                placeholder="+966 5X XXX XXXX"
-                disabled={otpSent}
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                aria-describedby={`${mode}-phone-hint`}
-                className={cn(fieldClass, otpSent && "opacity-70")}
-              />
-            </Field>
-
-            {otpSent && (
-              <Field
-                id={`${mode}-otp`}
-                label={isEn ? "Verification code" : "رمز التحقق"}
-                hint={isEn ? "Enter the 6-digit code." : "أدخل الرمز المكوّن من ٦ أرقام."}
-              >
-                <input
-                  id={`${mode}-otp`}
-                  type="text"
-                  required
-                  dir="ltr"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  maxLength={8}
-                  autoComplete="one-time-code"
-                  value={otp}
-                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-                  aria-describedby={`${mode}-otp-hint`}
-                  className={cn(fieldClass, "tracking-[0.4em]")}
-                />
-              </Field>
-            )}
-
-            <button type="submit" disabled={busy} className={primaryBtn}>
-              {loading === "otp-send"
-                ? isEn
-                  ? "Sending…"
-                  : "جارٍ الإرسال…"
-                : loading === "otp-verify"
-                  ? isEn
-                    ? "Verifying…"
-                    : "جارٍ التحقق…"
-                  : otpSent
-                    ? isEn
-                      ? "Verify"
-                      : "تحقق"
-                    : isEn
-                      ? "Send verification code"
-                      : "إرسال رمز التحقق"}
-            </button>
-          </form>
-
-          {otpSent && (
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <button
-                type="button"
-                disabled={busy || cooldown > 0}
-                onClick={(e) => void onSendOtp(e as unknown as React.FormEvent)}
-                className={linkBtn + " disabled:cursor-not-allowed disabled:opacity-60"}
-              >
-                {cooldown > 0
-                  ? isEn
-                    ? `Resend code in ${cooldown}s`
-                    : `إعادة إرسال الرمز خلال ${cooldown}s`
-                  : isEn
-                    ? "Resend code"
-                    : "إعادة إرسال الرمز"}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  resetFeedback();
-                  setOtpSent(false);
-                  setOtp("");
-                }}
-                className={linkBtn}
-              >
-                {isEn ? "Edit number" : "تعديل الرقم"}
-              </button>
-            </div>
-          )}
-        </div>
-      )}
+                ? "Create account"
+                : "إنشاء الحساب"
+              : isEn
+                ? "Sign in"
+                : "تسجيل الدخول"}
+        </button>
+      </form>
 
       <Divider isEn={isEn} />
 

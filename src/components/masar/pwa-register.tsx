@@ -1,12 +1,11 @@
 import { useEffect } from "react";
-import { toast } from "sonner";
 
 const SW_URL = "/sw.js";
 
 /**
- * يسجّل عامل الخدمة (public/sw.js) بعد التحميل. عند توفر نسخة جديدة يُعرض
- * toast بسيط لإعادة التحميل بدل استبدال الصفحة تلقائيًا تحت المستخدم أثناء
- * استخدامه — تحديث بلا واجهة معقّدة، لكن أيضًا بلا بقاء طويل على نسخة قديمة.
+ * يسجّل عامل الخدمة بلا الاستعانة بكاش المتصفح لملف العامل نفسه. العامل
+ * الجديد يتفعّل فورًا، وcontrollerchange يعيد تحميل المستند مرة واحدة كي لا
+ * تبقى تبويبات Firefox/PWA على حزمة مصادقة قديمة بعد النشر.
  */
 export function PwaRegister() {
   useEffect(() => {
@@ -20,32 +19,10 @@ export function PwaRegister() {
     };
     navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
 
-    const promptUpdate = (worker: ServiceWorker) => {
-      toast("يتوفر تحديث جديد للموقع", {
-        description: "أعد تحميل الصفحة للحصول على أحدث نسخة.",
-        action: {
-          label: "تحديث",
-          onClick: () => worker.postMessage({ type: "SKIP_WAITING" }),
-        },
-        duration: Infinity,
-      });
-    };
-
     navigator.serviceWorker
-      .register(SW_URL)
+      .register(SW_URL, { updateViaCache: "none" })
       .then((registration) => {
-        if (registration.waiting && registration.active) {
-          promptUpdate(registration.waiting);
-        }
-        registration.addEventListener("updatefound", () => {
-          const installing = registration.installing;
-          if (!installing) return;
-          installing.addEventListener("statechange", () => {
-            if (installing.state === "installed" && navigator.serviceWorker.controller) {
-              promptUpdate(installing);
-            }
-          });
-        });
+        void registration.update();
       })
       .catch(() => {
         // فشل التسجيل تحسين تدريجي فقط — لا يجب أن يكسر الموقع.
