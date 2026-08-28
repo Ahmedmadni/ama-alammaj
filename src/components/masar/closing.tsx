@@ -637,6 +637,8 @@ export function Footer() {
  * اتجاهها الصحيح عبر dir="rtl" محلي.
  */
 function TrustBadgesBar() {
+  const { language } = useLanguage();
+  const isEn = language === "en";
   return (
     <section className="relative border-t border-hairline bg-background py-10">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -707,11 +709,16 @@ function TrustBadgesBar() {
               className="h-8 w-auto object-contain sm:h-9"
             />
             <span
-              dir="rtl"
+              dir={isEn ? "ltr" : "rtl"}
               itemProp="description"
-              className="max-w-[220px] text-right text-xs leading-snug text-muted-foreground"
+              className={cn(
+                "max-w-[220px] text-xs leading-snug text-muted-foreground",
+                isEn ? "text-left" : "text-right",
+              )}
             >
-              رؤية المملكة 2030 - شريك في تحقيق التنمية المستدامة
+              {isEn
+                ? "Saudi Vision 2030 - Partner in achieving sustainable development"
+                : "رؤية المملكة 2030 - شريك في تحقيق التنمية المستدامة"}
             </span>
             <meta itemProp="name" content="رؤية السعودية 2030" />
             <meta itemProp="url" content="https://www.vision2030.gov.sa/" />

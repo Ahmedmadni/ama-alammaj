@@ -27,6 +27,7 @@ export function PrivacyConsent() {
 
   return (
     <section
+      id="ama-privacy-consent"
       role="dialog"
       aria-modal="false"
       aria-labelledby="privacy-consent-title"
