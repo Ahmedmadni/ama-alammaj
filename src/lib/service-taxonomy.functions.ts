@@ -37,6 +37,43 @@ type SubServiceRow = {
   sort_order: number;
 };
 
+/**
+ * صورة القطاع النهائية: قيمة القاعدة فقط إن كانت رابطًا عامًا فعليًا
+ * (http/https) — أي مسار زائف من نوع "/assets/..." (لم يُعد يُطابق شيئًا
+ * حقيقيًا بعد تجميع Vite) يُرفض — وإلا صورة هذا القطاع المجمَّعة بالـ slug
+ * نفسه تحديدًا، لا صورة قطاع آخر مطلقًا.
+ */
+export function resolvedPillarImage(dbImage: string | null | undefined, slug: string): string {
+  const fallback = SERVICE_TAXONOMY.find((sp) => sp.slug === slug)?.image ?? "";
+  if (dbImage && /^https?:\/\//.test(dbImage.trim())) return dbImage.trim();
+  return fallback;
+}
+
+/**
+ * يتحقق أن التصنيف المُجمَّع من القاعدة يطابق الشكل المعتمد تمامًا (نفس عدد
+ * ونفس أسماء القطاعات/المجموعات/الخدمات الفرعية ونفس علاقة الانتماء)،
+ * بالمقارنة مع SERVICE_TAXONOMY نفسه — لا أعداد مكرَّرة يدويًا. أي هجرة
+ * جزئية أو علاقة خاطئة (مجموعة تحت قطاع خطأ، خدمة فرعية تحت مجموعة خطأ)
+ * تفشل هذا الفحص، فلا يُعرض كتالوج منقوص أو مشوَّه أبدًا.
+ */
+export function isCompleteTaxonomy(assembled: readonly ServicePillarTaxonomy[]): boolean {
+  if (assembled.length !== SERVICE_TAXONOMY.length) return false;
+  for (const expectedPillar of SERVICE_TAXONOMY) {
+    const actualPillar = assembled.find((p) => p.slug === expectedPillar.slug);
+    if (!actualPillar) return false;
+    if (actualPillar.groups.length !== expectedPillar.groups.length) return false;
+    for (const expectedGroup of expectedPillar.groups) {
+      const actualGroup = actualPillar.groups.find((g) => g.slug === expectedGroup.slug);
+      if (!actualGroup) return false;
+      if (actualGroup.subServices.length !== expectedGroup.subServices.length) return false;
+      for (const expectedSub of expectedGroup.subServices) {
+        if (!actualGroup.subServices.some((s) => s.slug === expectedSub.slug)) return false;
+      }
+    }
+  }
+  return true;
+}
+
 function publicClient() {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
   return createClient(process.env["SUPABASE_URL"]!, key, {
@@ -89,7 +126,6 @@ export async function fetchServiceTaxonomy(): Promise<readonly ServicePillarTaxo
     const pillarRows = (pillarsRes.data ?? []) as PillarRow[];
     const groupRows = (groupsRes.data ?? []) as GroupRow[];
     const subRows = (subServicesRes.data ?? []) as SubServiceRow[];
-    if (pillarRows.length !== 3) return SERVICE_TAXONOMY;
 
     const assembled: ServicePillarTaxonomy[] = pillarRows.map((p) => {
       const groups: ServiceGroupTaxonomy[] = groupRows
@@ -120,20 +156,15 @@ export async function fetchServiceTaxonomy(): Promise<readonly ServicePillarTaxo
         titleEn: p.title_en,
         descriptionAr: p.description_ar,
         descriptionEn: p.description_en,
-        // صورة القطاع من القاعدة، وإلا نظيرتها الثابتة لهذا القطاع تحديدًا
-        // بالـ slug نفسه (لا صورة قطاع آخر مطلقًا) — احتياط أخير فارغ فقط.
-        image: p.image || SERVICE_TAXONOMY.find((sp) => sp.slug === p.slug)?.image || "",
+        image: resolvedPillarImage(p.image, p.slug),
         sortOrder: p.sort_order,
         groups,
       };
     });
 
-    const totalSubServices = assembled.reduce(
-      (n, p) => n + p.groups.reduce((gn, g) => gn + g.subServices.length, 0),
-      0,
-    );
-    // بيانات جزئية (خطوة هجرة لم تكتمل) أخطر من عدم وجود شيء — نعود للثابت.
-    if (totalSubServices === 0) return SERVICE_TAXONOMY;
+    // تصنيف جزئي أو مشوَّه (هجرة لم تكتمل، أو علاقة خاطئة) أخطر من عدم وجود
+    // شيء — نعود دومًا للثابت المعتمد بدل عرض كتالوج منقوص.
+    if (!isCompleteTaxonomy(assembled)) return SERVICE_TAXONOMY;
 
     return assembled;
   } catch {

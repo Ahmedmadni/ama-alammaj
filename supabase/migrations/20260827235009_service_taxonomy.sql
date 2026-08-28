@@ -131,12 +131,18 @@ DECLARE
   pillar_digital uuid;
   group_id uuid;
 BEGIN
+  -- image: NULL عمدًا. src/assets/*.jpg صور مُجمَّعة عبر Vite (أسماء ملفات
+  -- بهاش عند البناء)، لا مسارات عامة ثابتة — لا يوجد مجلد public/assets يخدم
+  -- "/assets/solution-*.jpg" فعليًا. الواجهة (resolvedPillarImage في
+  -- src/lib/service-taxonomy.functions.ts) تستخدم الصورة المجمَّعة الخاصة
+  -- بهذا القطاع عبر الـ slug دومًا ما دام عمود القاعدة هذا ليس رابط http(s)
+  -- عامًا فعليًا.
   INSERT INTO public.service_pillars (slug, title_ar, title_en, description_ar, description_en, image, sort_order)
   VALUES (
     'admin-operations-support', 'الدعم الإداري والتشغيلي', 'Administrative & Operational Support',
     'هيكلة العمليات الإدارية والمالية والتشغيلية، وإدارة الأعمال المكتبية اليومية — لمنشآت تحتاج أساسًا تنظيميًا واضحًا يقل معه الاعتماد على الأشخاص.',
     'Structuring administrative, financial, and operational processes, plus day-to-day office management — for businesses that need a clear organizational foundation that reduces dependency on specific people.',
-    '/assets/solution-ops.jpg', 1
+    NULL, 1
   )
   ON CONFLICT (slug) DO NOTHING
   RETURNING id INTO pillar_admin;
@@ -149,7 +155,7 @@ BEGIN
     'marketing-market-research', 'التسويق وأبحاث السوق', 'Marketing & Market Research',
     'من تنفيذ الحملات والمحتوى إلى دراسة السوق والمنافسين — لأصحاب الأعمال الذين يريدون قرارات تسويقية مبنية على بيانات حقيقية بدل التخمين.',
     'From campaign and content execution to market and competitor research — for businesses that want marketing decisions built on real data instead of guesswork.',
-    '/assets/solution-marketing.jpg', 2
+    NULL, 2
   )
   ON CONFLICT (slug) DO NOTHING
   RETURNING id INTO pillar_marketing;
@@ -162,7 +168,7 @@ BEGIN
     'ai-digital-solutions', 'الذكاء الاصطناعي والحلول الرقمية', 'AI & Digital Solutions',
     'من الذكاء الاصطناعي والأتمتة إلى تطوير البرمجيات والبنية الرقمية — لمشاريع تحتاج حضورًا وأنظمة رقمية تعمل فعليًا لا مجرد واجهة.',
     'From AI and automation to software development and digital infrastructure — for projects that need digital systems that actually work, not just a front-end.',
-    '/assets/solution-digital.jpg', 3
+    NULL, 3
   )
   ON CONFLICT (slug) DO NOTHING
   RETURNING id INTO pillar_digital;
@@ -270,22 +276,75 @@ END $$;
 
 -- ---------------------------------------------------------------------------
 -- Structured selection on service_requests: preserve the exact
--- pillar/group/sub-service the visitor picked, as stable slugs referencing
--- the taxonomy above, alongside the existing free-text "service" snapshot
--- column (kept as-is for full backward compatibility with historical rows
--- and any code still reading it).
+-- pillar/group/sub-service the visitor picked both as the stable slugs
+-- (URL snapshots / legacy-compatible / human debugging) AND as nullable
+-- relational UUIDs referencing the taxonomy tables above, which are the
+-- AUTHORITATIVE relational values. ON DELETE SET NULL (never CASCADE):
+-- deleting a pillar/group/sub-service from the catalog must never delete a
+-- historical lead, only sever the now-stale relational pointer while the
+-- slug snapshot and the free-text "service" column remain untouched.
 -- ---------------------------------------------------------------------------
 ALTER TABLE public.service_requests
   ADD COLUMN IF NOT EXISTS pillar_slug text,
   ADD COLUMN IF NOT EXISTS service_group_slug text,
-  ADD COLUMN IF NOT EXISTS sub_service_slug text;
+  ADD COLUMN IF NOT EXISTS sub_service_slug text,
+  ADD COLUMN IF NOT EXISTS pillar_id uuid REFERENCES public.service_pillars(id) ON DELETE SET NULL,
+  ADD COLUMN IF NOT EXISTS service_group_id uuid REFERENCES public.service_groups(id) ON DELETE SET NULL,
+  ADD COLUMN IF NOT EXISTS sub_service_id uuid REFERENCES public.sub_services(id) ON DELETE SET NULL;
 
 CREATE INDEX IF NOT EXISTS service_requests_sub_service_idx
   ON public.service_requests (sub_service_slug) WHERE sub_service_slug IS NOT NULL;
+CREATE INDEX IF NOT EXISTS service_requests_sub_service_id_idx
+  ON public.service_requests (sub_service_id) WHERE sub_service_id IS NOT NULL;
 
--- New optional parameters appended with defaults: existing callers that omit
--- them keep working unchanged (Supabase RPC calls pass named JSON params, so
--- argument order never matters here).
+-- Resolves (pillar_slug, service_group_slug, sub_service_slug) to real
+-- relational IDs, enforcing the hierarchy server-side instead of trusting
+-- whatever the client sent: a group slug is only honored if it actually
+-- belongs to the resolved pillar, and a sub-service slug only if it actually
+-- belongs to the resolved group. Any mismatch or unknown slug silently
+-- resolves to NULL for that level and everything below it, rather than
+-- persisting an inconsistent hierarchy.
+CREATE OR REPLACE FUNCTION public.resolve_taxonomy_selection(
+  _pillar_slug text,
+  _service_group_slug text,
+  _sub_service_slug text,
+  OUT _pillar_id uuid,
+  OUT _service_group_id uuid,
+  OUT _sub_service_id uuid
+)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF _pillar_slug IS NOT NULL THEN
+    SELECT id INTO _pillar_id FROM public.service_pillars WHERE slug = _pillar_slug;
+  END IF;
+  IF _pillar_id IS NOT NULL AND _service_group_slug IS NOT NULL THEN
+    SELECT id INTO _service_group_id FROM public.service_groups
+    WHERE slug = _service_group_slug AND pillar_id = _pillar_id;
+  END IF;
+  IF _service_group_id IS NOT NULL AND _sub_service_slug IS NOT NULL THEN
+    SELECT id INTO _sub_service_id FROM public.sub_services
+    WHERE slug = _sub_service_slug AND group_id = _service_group_id;
+  END IF;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.resolve_taxonomy_selection(text, text, text) FROM PUBLIC;
+
+-- The pre-existing save_lead_draft/submit_lead_draft signatures (10 and 11
+-- text/uuid arguments respectively) must be dropped before re-creating them
+-- with 3 additional trailing parameters: CREATE OR REPLACE only replaces a
+-- function with the IDENTICAL argument-type signature. A different arity is
+-- a NEW overload, not a replacement — and since PostgREST/Supabase RPC calls
+-- pass arguments by name, a call naming only the original 10 (or 11) params
+-- would then match BOTH the untouched old function (exact match) and the
+-- new one (remaining params filled by DEFAULT NULL), which Postgres rejects
+-- as an ambiguous "function ... is not unique" call. Dropping the exact old
+-- signature first avoids that ambiguity entirely: there is only ever one
+-- save_lead_draft/submit_lead_draft after this migration runs, and old
+-- callers that omit the 3 new params keep working via those params' own
+-- defaults.
+DROP FUNCTION IF EXISTS public.save_lead_draft(uuid, text, text, text, text, text, text, text, text, text);
+DROP FUNCTION IF EXISTS public.submit_lead_draft(uuid, text, text, text, text, text, text, text, text, text, text);
+
 CREATE OR REPLACE FUNCTION public.save_lead_draft(
   _token uuid,
   _name text,
@@ -306,6 +365,7 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
   _existing_id uuid;
   _existing_status text;
+  _resolved record;
 BEGIN
   IF coalesce(trim(_name), '') = ''
      AND coalesce(trim(_phone), '') = ''
@@ -316,6 +376,10 @@ BEGIN
     RETURN NULL;
   END IF;
 
+  SELECT * INTO _resolved FROM public.resolve_taxonomy_selection(
+    nullif(trim(_pillar_slug), ''), nullif(trim(_service_group_slug), ''), nullif(trim(_sub_service_slug), '')
+  );
+
   SELECT id, status INTO _existing_id, _existing_status
   FROM public.service_requests
   WHERE draft_token = _token;
@@ -324,14 +388,16 @@ BEGIN
     INSERT INTO public.service_requests
       (name, phone, email, company, service, situation, message, source,
        current_step, status, draft_token, last_activity_at,
-       pillar_slug, service_group_slug, sub_service_slug)
+       pillar_slug, service_group_slug, sub_service_slug,
+       pillar_id, service_group_id, sub_service_id)
     VALUES
       (coalesce(nullif(trim(_name), ''), 'زائر'), coalesce(_phone, ''), nullif(trim(_email), ''),
        nullif(trim(_company), ''), coalesce(nullif(trim(_service), ''), 'غير محدد'),
        nullif(trim(_situation), ''), nullif(trim(_message), ''),
        coalesce(nullif(trim(_source), ''), 'unknown'),
        _step, 'incomplete', _token, now(),
-       nullif(trim(_pillar_slug), ''), nullif(trim(_service_group_slug), ''), nullif(trim(_sub_service_slug), ''))
+       nullif(trim(_pillar_slug), ''), nullif(trim(_service_group_slug), ''), nullif(trim(_sub_service_slug), ''),
+       _resolved._pillar_id, _resolved._service_group_id, _resolved._sub_service_id)
     RETURNING id INTO _existing_id;
     RETURN _existing_id;
   END IF;
@@ -352,6 +418,9 @@ BEGIN
     pillar_slug = coalesce(nullif(trim(_pillar_slug), ''), pillar_slug),
     service_group_slug = coalesce(nullif(trim(_service_group_slug), ''), service_group_slug),
     sub_service_slug = coalesce(nullif(trim(_sub_service_slug), ''), sub_service_slug),
+    pillar_id = coalesce(_resolved._pillar_id, pillar_id),
+    service_group_id = coalesce(_resolved._service_group_id, service_group_id),
+    sub_service_id = coalesce(_resolved._sub_service_id, sub_service_id),
     last_activity_at = now()
   WHERE id = _existing_id;
 
@@ -382,7 +451,12 @@ RETURNS uuid
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
   _id uuid;
+  _resolved record;
 BEGIN
+  SELECT * INTO _resolved FROM public.resolve_taxonomy_selection(
+    nullif(trim(_pillar_slug), ''), nullif(trim(_service_group_slug), ''), nullif(trim(_sub_service_slug), '')
+  );
+
   IF _token IS NOT NULL THEN
     SELECT id INTO _id FROM public.service_requests
     WHERE draft_token = _token AND status = 'incomplete';
@@ -392,13 +466,15 @@ BEGIN
     INSERT INTO public.service_requests
       (name, phone, email, company, service, situation, stage, budget, message,
        source, status, current_step, draft_token, last_activity_at,
-       pillar_slug, service_group_slug, sub_service_slug)
+       pillar_slug, service_group_slug, sub_service_slug,
+       pillar_id, service_group_id, sub_service_id)
     VALUES
       (_name, _phone, nullif(trim(_email), ''), nullif(trim(_company), ''), _service,
        nullif(trim(_situation), ''), nullif(trim(_stage), ''), nullif(trim(_budget), ''),
        nullif(trim(_message), ''), coalesce(nullif(trim(_source), ''), 'direct-request'),
        'new', 'submitted', _token, now(),
-       nullif(trim(_pillar_slug), ''), nullif(trim(_service_group_slug), ''), nullif(trim(_sub_service_slug), ''))
+       nullif(trim(_pillar_slug), ''), nullif(trim(_service_group_slug), ''), nullif(trim(_sub_service_slug), ''),
+       _resolved._pillar_id, _resolved._service_group_id, _resolved._sub_service_id)
     RETURNING id INTO _id;
     RETURN _id;
   END IF;
@@ -418,6 +494,9 @@ BEGIN
     pillar_slug = coalesce(nullif(trim(_pillar_slug), ''), pillar_slug),
     service_group_slug = coalesce(nullif(trim(_service_group_slug), ''), service_group_slug),
     sub_service_slug = coalesce(nullif(trim(_sub_service_slug), ''), sub_service_slug),
+    pillar_id = coalesce(_resolved._pillar_id, pillar_id),
+    service_group_id = coalesce(_resolved._service_group_id, service_group_id),
+    sub_service_id = coalesce(_resolved._sub_service_id, sub_service_id),
     last_activity_at = now()
   WHERE id = _id;
 
