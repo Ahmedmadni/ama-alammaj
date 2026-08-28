@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { legacyServiceToSelection } from "./service-request";
+import { mergeRequestPrefill } from "@/lib/request-prefill";
 import { SERVICE_TAXONOMY, resolveSelection } from "@/data/service-taxonomy";
 
 describe("legacyServiceToSelection", () => {
@@ -39,5 +40,47 @@ describe("legacyServiceToSelection", () => {
 
   it("returns undefined for a value that matches nothing old or new", () => {
     expect(legacyServiceToSelection("خدمة غير موجودة إطلاقًا")).toBeUndefined();
+  });
+});
+
+describe("authenticated request prefill", () => {
+  const blank = {
+    name: "",
+    phone: "",
+    email: "",
+    company: "",
+    pillarSlug: "pillar",
+    groupSlug: "group",
+    subServiceSlug: "service",
+    stage: "",
+    budget: "",
+    message: "",
+  };
+
+  it("fills contact fields from the authenticated user and customer profile", () => {
+    expect(
+      mergeRequestPrefill(
+        blank,
+        { name: "Customer", phone: "+966500000000", email: "user@example.com", company: "AMA" },
+        new Set(),
+      ),
+    ).toMatchObject({
+      name: "Customer",
+      phone: "+966500000000",
+      email: "user@example.com",
+      company: "AMA",
+    });
+  });
+
+  it("never overwrites fields already entered or touched by the user", () => {
+    const current = { ...blank, name: "Manual name" };
+    const result = mergeRequestPrefill(
+      current,
+      { name: "Profile name", phone: "+966500000000", email: "account@example.com" },
+      new Set(["email"] as const),
+    );
+    expect(result.name).toBe("Manual name");
+    expect(result.email).toBe("");
+    expect(result.phone).toBe("+966500000000");
   });
 });

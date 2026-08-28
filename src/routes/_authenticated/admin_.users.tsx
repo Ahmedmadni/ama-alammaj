@@ -6,6 +6,7 @@ import { AdminShell } from "@/components/masar/admin-shell";
 import { PERMISSIONS, STAFF_ROLES, isStaffRole, roleLabel } from "@/lib/permissions";
 import { referralUrl } from "@/lib/referral";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n";
 
 const title = "المستخدمون والصلاحيات | AMA BUSINESS SOLUTIONS";
 
@@ -43,6 +44,7 @@ const formatDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString("ar-SA") : "لم يسجّل الدخول بعد";
 
 function UsersPage() {
+  const { language } = useLanguage();
   const { user: self, permissions } = useRouteContext({ from: "/_authenticated" });
   const [tab, setTab] = useState<TabId>("staff");
   const [users, setUsers] = useState<DirectoryUser[]>([]);
@@ -131,6 +133,27 @@ function UsersPage() {
       return;
     }
     toast.success(u.referral_enabled ? "تم إيقاف رابط الإحالة." : "تم تفعيل رابط الإحالة.");
+    await load();
+  }
+
+  async function demoteStaff(u: DirectoryUser) {
+    setBusyId(u.user_id);
+    const { error } = await supabase.rpc(
+      "admin_demote_staff" as never,
+      { _user_id: u.user_id } as never,
+    );
+    setBusyId(null);
+    if (error) {
+      toast.error(
+        language === "en"
+          ? "Couldn't remove this user from staff."
+          : "تعذّرت إزالة المستخدم من الموظفين.",
+      );
+      return;
+    }
+    toast.success(
+      language === "en" ? "User removed from staff." : "تمت إزالة المستخدم من الموظفين.",
+    );
     await load();
   }
 
@@ -225,6 +248,8 @@ function UsersPage() {
           pointsBalance={pointsBalance}
           onToggleRole={toggleRole}
           onToggleReferral={toggleReferral}
+          onDemote={demoteStaff}
+          language={language}
         />
       ) : tab === "users" ? (
         <PlainUserList
@@ -256,6 +281,8 @@ function StaffList({
   pointsBalance,
   onToggleRole,
   onToggleReferral,
+  onDemote,
+  language,
 }: {
   rows: DirectoryUser[];
   selfId: string;
@@ -267,6 +294,8 @@ function StaffList({
   pointsBalance: Record<string, number>;
   onToggleRole: (u: DirectoryUser, role: string, grant: boolean) => void;
   onToggleReferral: (u: DirectoryUser) => void;
+  onDemote: (u: DirectoryUser) => void;
+  language: "ar" | "en";
 }) {
   if (rows.length === 0) {
     return (
@@ -351,6 +380,16 @@ function StaffList({
               >
                 {u.referral_enabled ? "إيقاف" : "تفعيل"}
               </button>
+              {canManageRoles && !isSelf && (
+                <button
+                  type="button"
+                  disabled={busyId === u.user_id}
+                  onClick={() => onDemote(u)}
+                  className="ms-auto rounded-full border border-destructive/40 px-4 py-1.5 text-xs font-semibold text-destructive transition-colors hover:bg-destructive/5 disabled:opacity-40"
+                >
+                  {language === "en" ? "Remove from staff" : "إزالة من الموظفين"}
+                </button>
+              )}
             </div>
           </li>
         );

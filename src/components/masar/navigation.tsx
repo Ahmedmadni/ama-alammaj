@@ -8,13 +8,14 @@ import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/masar/language-switcher";
 import { cn } from "@/lib/utils";
 import { motionDuration, motionEase } from "@/lib/motion-tokens";
+import { LogOut } from "lucide-react";
 
 /**
  * حالة تسجيل الدخول العامة في الهيدر:
  *  - loading: لم تُحسم بعد (لا شيء يُعرض لتفادي وميض "دخول" ← "لوحة تحكم").
  *  - guest: بلا جلسة — يظهر "تسجيل الدخول".
  *  - authorized: جلسة + صلاحية dashboard.access — يظهر "لوحة التحكم".
- *  - authenticated: جلسة بلا تلك الصلاحية — حالة مصغّرة "تم تسجيل الدخول" + خروج.
+ *  - authenticated: جلسة بلا تلك الصلاحية — زر خروج مصغّر بلا نص حالة.
  * الصلاحية نفسها (وليس has_role('admin') المباشر) لأنها المعيار الحقيقي
  * الذي يستخدمه حارس /admin نفسه (src/routes/_authenticated/route.tsx).
  */
@@ -28,11 +29,13 @@ type AuthNavState =
 function AuthNavControl({
   authState,
   solidHeader,
+  onSignOut,
 }: {
   authState: Exclude<AuthNavState, { status: "loading" }>;
   solidHeader: boolean;
+  onSignOut: () => Promise<void>;
 }) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const pillClass = cn(
     "hidden items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors lg:inline-flex",
     solidHeader
@@ -49,17 +52,17 @@ function AuthNavControl({
   }
 
   if (authState.status === "authenticated") {
+    const label = language === "en" ? "Sign out" : "تسجيل الخروج";
     return (
-      <span className={cn(pillClass, "cursor-default")}>
-        {t("signedIn")}
-        <button
-          type="button"
-          onClick={() => void supabase.auth.signOut()}
-          className="font-bold underline underline-offset-2 hover:no-underline"
-        >
-          {t("signOut")}
-        </button>
-      </span>
+      <button
+        type="button"
+        onClick={() => void onSignOut()}
+        aria-label={label}
+        title={label}
+        className={cn(pillClass, "h-11 w-11 justify-center p-0")}
+      >
+        <LogOut className="h-5 w-5" aria-hidden="true" />
+      </button>
     );
   }
 
@@ -178,6 +181,14 @@ export function Navigation() {
 
   const navLabel = (l: (typeof navAnchors)[number]) => (language === "en" ? l.labelEn : l.label);
 
+  const signOut = async () => {
+    const { error } = await supabase.auth.signOut();
+    if (!error) {
+      setAuthState({ status: "guest" });
+      setOpen(false);
+    }
+  };
+
   return (
     <header className="fixed inset-x-0 top-0 z-50">
       <div
@@ -234,7 +245,7 @@ export function Navigation() {
             <LanguageSwitcher tone={solidHeader ? "light" : "dark"} />
 
             {authState.status !== "loading" && (
-              <AuthNavControl authState={authState} solidHeader={solidHeader} />
+              <AuthNavControl authState={authState} solidHeader={solidHeader} onSignOut={signOut} />
             )}
             <Link
               to="/request"
@@ -326,16 +337,15 @@ export function Navigation() {
                 </Link>
               )}
               {authState.status === "authenticated" && (
-                <div className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-navy">
-                  <span>{t("signedIn")}</span>
-                  <button
-                    type="button"
-                    onClick={() => void supabase.auth.signOut()}
-                    className="font-semibold text-primary hover:underline"
-                  >
-                    {t("signOut")}
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => void signOut()}
+                  aria-label={language === "en" ? "Sign out" : "تسجيل الخروج"}
+                  title={language === "en" ? "Sign out" : "تسجيل الخروج"}
+                  className="grid h-11 w-11 place-items-center rounded-xl text-primary transition-colors hover:bg-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <LogOut className="h-5 w-5" aria-hidden="true" />
+                </button>
               )}
               {authState.status === "guest" && (
                 <Link

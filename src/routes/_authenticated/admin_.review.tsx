@@ -6,9 +6,10 @@ import { AdminShell } from "@/components/masar/admin-shell";
 import { ReasonDialog } from "@/components/masar/reason-dialog";
 import { leadStatusLabel } from "@/data/lead-status";
 import { situationById } from "@/data/journey";
-import { PENDING_STATUS, fetchPendingReviewCount, notifyPendingChanged } from "@/lib/admin-review";
+import { REVIEW_STATUSES, fetchPendingReviewCount, notifyPendingChanged } from "@/lib/admin-review";
 import { PERMISSIONS } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n";
 
 const title = "مراجعة الطلبات | AMA BUSINESS SOLUTIONS";
 const description = "مراجعة الطلبات الجديدة الواردة إلى AMA BUSINESS SOLUTIONS واعتمادها أو رفضها.";
@@ -38,10 +39,13 @@ type PendingRequest = {
   status: string;
   source: string;
   created_at: string;
+  assigned_to: string | null;
 };
 
+type Assignee = { user_id: string; display_name: string; roles: string[] };
+
 const SELECT =
-  "id, name, phone, email, company, service, situation, stage, budget, message, status, source, created_at";
+  "id, name, phone, email, company, service, situation, stage, budget, message, status, source, created_at, assigned_to";
 
 const field =
   "w-full rounded-xl border border-hairline bg-background px-4 py-2.5 text-sm outline-none focus:border-primary";
@@ -67,10 +71,14 @@ const formatDateTime = (iso: string) => {
 
 function ReviewPage() {
   const { permissions } = useRouteContext({ from: "/_authenticated" });
+  const { language } = useLanguage();
+  const isEn = language === "en";
   // الاعتماد صلاحية لا دور: يستطيع المدير مراجعة الطلبات دون منحه صلاحيات
   // مدير النظام الكاملة.
   const canApprove = permissions.has(PERMISSIONS.requestsApprove);
+  const canAssign = permissions.has(PERMISSIONS.requestsAssign);
   const [items, setItems] = useState<PendingRequest[]>([]);
+  const [assignees, setAssignees] = useState<Assignee[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [sourceFilter, setSourceFilter] = useState("all");
@@ -83,21 +91,49 @@ function ReviewPage() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from("service_requests")
-      .select(SELECT)
-      .eq("status", PENDING_STATUS)
-      .order("created_at", { ascending: false });
+    const [requests, directory] = await Promise.all([
+      supabase
+        .from("service_requests")
+        .select(SELECT)
+        .in("status", [...REVIEW_STATUSES])
+        .order("created_at", { ascending: false }),
+      canAssign ? supabase.rpc("admin_list_users") : Promise.resolve({ data: [], error: null }),
+    ]);
+    const { data, error } = requests;
     if (error) toast.error("تعذّر تحميل الطلبات: " + error.message);
     setItems((data ?? []) as PendingRequest[]);
+    setAssignees(
+      ((directory.data ?? []) as Assignee[]).filter((u) =>
+        u.roles.some((role) => ["admin", "manager", "employee", "support"].includes(role)),
+      ),
+    );
     setLoading(false);
     notifyPendingChanged();
-  }, []);
+  }, [canAssign]);
 
   useEffect(() => {
-    if (canApprove) void load();
+    if (canApprove || canAssign) void load();
     else setLoading(false);
-  }, [load, canApprove]);
+  }, [load, canApprove, canAssign]);
+
+  async function assign(row: PendingRequest, assignee: string) {
+    setBusyId(row.id);
+    const { error } = await supabase.rpc("admin_assign_request", {
+      _id: row.id,
+      _assignee: (assignee || null) as unknown as string,
+    });
+    setBusyId(null);
+    if (error) {
+      toast.error(isEn ? "Couldn't update the assignee." : "تعذّر تحديث الموظف المسؤول.");
+      return;
+    }
+    setItems((current) =>
+      current.map((item) =>
+        item.id === row.id ? { ...item, assigned_to: assignee || null } : item,
+      ),
+    );
+    toast.success(isEn ? "Assignee updated." : "تم تحديث الموظف المسؤول.");
+  }
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -161,7 +197,7 @@ function ReviewPage() {
     notifyPendingChanged();
   }
 
-  if (!canApprove) {
+  if (!canApprove && !canAssign) {
     return (
       <AdminShell title="مراجعة الطلبات" description="هذه الصفحة متاحة لمن يملك صلاحية الاعتماد.">
         <p className="rounded-2xl border border-hairline bg-background p-6 text-sm text-muted-foreground">
@@ -248,7 +284,11 @@ function ReviewPage() {
                   {r.service}
                 </span>
                 <span className="rounded-full bg-mist px-3 py-1 text-xs font-semibold text-navy/75">
-                  {leadStatusLabel(r.status)}
+                  {r.status === "incomplete"
+                    ? isEn
+                      ? "Incomplete"
+                      : "غير مكتمل"
+                    : leadStatusLabel(r.status)}
                 </span>
                 <span className="rounded-full border border-hairline px-3 py-1 text-xs font-semibold text-navy/60">
                   {formOriginLabel(r)}
@@ -287,30 +327,54 @@ function ReviewPage() {
               </div>
 
               <div className="mt-4 flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={() => approve(r)}
-                  disabled={busyId === r.id}
-                  className="rounded-full bg-primary px-6 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-secondary disabled:opacity-60"
-                >
-                  {busyId === r.id ? "جارٍ التنفيذ…" : "اعتماد"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDialog({ mode: "reject", row: r })}
-                  disabled={busyId === r.id}
-                  className="rounded-full border border-hairline px-6 py-2 text-sm font-semibold text-navy hover:border-primary hover:text-primary disabled:opacity-60"
-                >
-                  رفض
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDialog({ mode: "delete", row: r })}
-                  disabled={busyId === r.id}
-                  className="rounded-full border border-destructive/40 px-6 py-2 text-sm font-semibold text-destructive hover:bg-destructive/5 disabled:opacity-60"
-                >
-                  حذف
-                </button>
+                {canAssign && (
+                  <label className="flex items-center gap-2 text-sm font-semibold text-navy">
+                    {isEn ? "Assignee" : "الموظف المسؤول"}
+                    <select
+                      value={r.assigned_to ?? ""}
+                      disabled={busyId === r.id}
+                      onChange={(event) => void assign(r, event.target.value)}
+                      className={cn(field, "w-auto min-w-44")}
+                    >
+                      <option value="">{isEn ? "Unassigned" : "غير مسند"}</option>
+                      {assignees.map((assignee) => (
+                        <option key={assignee.user_id} value={assignee.user_id}>
+                          {assignee.display_name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {canApprove && r.status === "new" && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => approve(r)}
+                      disabled={busyId === r.id}
+                      className="rounded-full bg-primary px-6 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-secondary disabled:opacity-60"
+                    >
+                      {busyId === r.id ? "جارٍ التنفيذ…" : "اعتماد"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDialog({ mode: "reject", row: r })}
+                      disabled={busyId === r.id}
+                      className="rounded-full border border-hairline px-6 py-2 text-sm font-semibold text-navy hover:border-primary hover:text-primary disabled:opacity-60"
+                    >
+                      رفض
+                    </button>
+                  </>
+                )}
+                {canApprove && (
+                  <button
+                    type="button"
+                    onClick={() => setDialog({ mode: "delete", row: r })}
+                    disabled={busyId === r.id}
+                    className="rounded-full border border-destructive/40 px-6 py-2 text-sm font-semibold text-destructive hover:bg-destructive/5 disabled:opacity-60"
+                  >
+                    حذف
+                  </button>
+                )}
               </div>
             </li>
           ))}

@@ -5,10 +5,10 @@
 //   - أي طلب من أصل مختلف (Supabase وأي CDN خارجي دائمًا أصل مختلف، فيُترك
 //     للشبكة كما هو — لا اعتراض ولا تخزين إطلاقًا).
 //   - أي طلب ليس GET (استدعاءات دوال الخادم/RPC تُرسَل عبر POST).
-//   - أي تنقّل (navigation) داخل /admin — لوحة التحكم تبقى network-only
-//     بلا تخزين وبلا offline fallback، حتى لا تُعرض بيانات جلسة قديمة.
+//   - أي تنقّل داخل /auth أو /admin — كلاهما network-only بلا تخزين أو
+//     offline fallback، حتى لا تُعرض واجهة أو بيانات جلسة قديمة.
 
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC_CACHE = `ama-static-${VERSION}`;
 const PAGES_CACHE = `ama-pages-${VERSION}`;
 const OFFLINE_URL = "/offline.html";
@@ -17,7 +17,12 @@ const STATIC_ASSET_RE = /\.(?:js|css|woff2?|png|jpe?g|webp|svg|ico)$/i;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(STATIC_CACHE).then((cache) => cache.addAll([OFFLINE_URL, "/manifest.webmanifest"])),
+    Promise.all([
+      caches
+        .open(STATIC_CACHE)
+        .then((cache) => cache.addAll([OFFLINE_URL, "/manifest.webmanifest"])),
+      self.skipWaiting(),
+    ]),
   );
 });
 
@@ -35,12 +40,6 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// يسمح لصفحة العميل بطلب تفعيل النسخة الجديدة فورًا بعد موافقة المستخدم
-// على التحديث (بدل استبدال الصفحة تحته تلقائيًا)، انظر PwaRegister.
-self.addEventListener("message", (event) => {
-  if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
-});
-
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
@@ -49,7 +48,14 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
-    if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return;
+    if (
+      url.pathname === "/auth" ||
+      url.pathname === "/admin" ||
+      url.pathname.startsWith("/admin/")
+    ) {
+      event.respondWith(fetch(request, { cache: "no-store" }));
+      return;
+    }
     event.respondWith(networkFirstPage(request));
     return;
   }

@@ -8,6 +8,9 @@ import { LEAD_SOURCES } from "@/data/journey";
 import { budgetOptions, projectStages, contact, assessmentQuestions } from "@/data/site";
 import { SERVICE_TAXONOMY, type ServicePillarTaxonomy } from "@/data/service-taxonomy";
 import { useLanguage } from "@/lib/i18n";
+import { fetchMyCustomerProfile } from "@/lib/customer-profile";
+import { mergeRequestPrefill, type RequestContactField } from "@/lib/request-prefill";
+import { createDraftSubmitCoordinator } from "@/lib/draft-submit-coordinator";
 import { SectionHeader } from "./section";
 import { cn } from "@/lib/utils";
 
@@ -163,6 +166,35 @@ export function ServiceRequestForm({
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
+  const touchedContactFields = useRef(new Set<RequestContactField>());
+  const draftCoordinator = useRef(createDraftSubmitCoordinator());
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const { data } = await supabase.auth.getUser();
+      if (!data.user || cancelled) return;
+      const profile = await fetchMyCustomerProfile();
+      if (cancelled) return;
+      setForm((current) =>
+        mergeRequestPrefill(
+          current,
+          {
+            email: data.user?.email ?? "",
+            name: profile?.fullName ?? "",
+            phone: profile?.phone ?? data.user?.phone ?? "",
+            company: profile?.company ?? "",
+          },
+          touchedContactFields.current,
+        ),
+      );
+    })().catch(() => {
+      // Prefill is progressive enhancement; anonymous and offline flows stay unchanged.
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const total = assessmentQuestions.length;
   const answered = Object.keys(answers).length;
@@ -200,7 +232,7 @@ export function ServiceRequestForm({
   const latest = useRef({ form, serviceLabel, situation, leadSource, sent });
   latest.current = { form, serviceLabel, situation, leadSource, sent };
 
-  const saveDraft = useCallback(async () => {
+  const saveDraft = useCallback(() => {
     const {
       form: f,
       serviceLabel: sl,
@@ -208,30 +240,33 @@ export function ServiceRequestForm({
       leadSource: src,
       sent: done,
     } = latest.current;
+    const token = draftToken.current;
     // لا نُنشئ سجلات مجهولة بلا فائدة: لا بد من معرّف واحد على الأقل.
-    if (done) return;
-    if (!f.name.trim() && !f.phone.trim() && !f.email.trim()) return;
-    if (!draftToken.current) return;
-    try {
-      await supabase.rpc("save_lead_draft", {
-        _token: draftToken.current!,
-        _name: f.name.trim(),
-        _phone: f.phone.trim(),
-        _email: f.email.trim(),
-        _company: f.company.trim(),
-        _service: sl,
-        _situation: sit ?? "",
-        _message: f.message.trim(),
-        _source: src,
-        _step: f.message.trim() ? "تفاصيل الطلب" : "إكمال بيانات التواصل",
-        _pillar_slug: f.pillarSlug,
-        _service_group_slug: f.groupSlug,
-        _sub_service_slug: f.subServiceSlug,
-      });
-      await attachReferralIfAny(draftToken.current);
-    } catch {
-      /* المسودة مساعدة فقط ولا يجوز أن تُفشل تجربة الزائر */
-    }
+    if (done || !token) return Promise.resolve();
+    if (!f.name.trim() && !f.phone.trim() && !f.email.trim()) return Promise.resolve();
+
+    return draftCoordinator.current.queueSave(async () => {
+      try {
+        await supabase.rpc("save_lead_draft", {
+          _token: token,
+          _name: f.name.trim(),
+          _phone: f.phone.trim(),
+          _email: f.email.trim(),
+          _company: f.company.trim(),
+          _service: sl,
+          _situation: sit ?? "",
+          _message: f.message.trim(),
+          _source: src,
+          _step: f.message.trim() ? "تفاصيل الطلب" : "إكمال بيانات التواصل",
+          _pillar_slug: f.pillarSlug,
+          _service_group_slug: f.groupSlug,
+          _sub_service_slug: f.subServiceSlug,
+        });
+        await attachReferralIfAny(token);
+      } catch {
+        /* المسودة مساعدة فقط ولا يجوز أن تُفشل تجربة الزائر */
+      }
+    });
   }, []);
 
   // حفظ عند اللحظات المهمة فقط (لا مع كل حرف): مغادرة الصفحة أو إخفاء التبويب.
@@ -250,7 +285,12 @@ export function ServiceRequestForm({
 
   const onFieldBlur = () => void saveDraft();
 
-  const set = (k: keyof FormState, v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const set = (k: keyof FormState, v: string) => {
+    if (["name", "phone", "email", "company"].includes(k)) {
+      touchedContactFields.current.add(k as RequestContactField);
+    }
+    setForm((f) => ({ ...f, [k]: v }));
+  };
 
   const selectPillar = (pillarSlug: string) => {
     const pillar = pillarOf(pillarSlug);
@@ -283,7 +323,9 @@ export function ServiceRequestForm({
       toast.error(isEn ? "Name and phone number are required" : "الاسم ورقم الجوال مطلوبان");
       return;
     }
+    const submissionReady = draftCoordinator.current.beginSubmission();
     setSending(true);
+    if (!(await submissionReady)) return;
 
     const assessLines = assessmentQuestions
       .filter((q) => answers[q.id])
@@ -299,24 +341,32 @@ export function ServiceRequestForm({
 
     // يُرقّي مسودة هذا الزائر إلى طلب مكتمل بدل إنشاء سجل مكرر،
     // أو يُنشئ طلبًا جديدًا مباشرة إن لم تكن هناك مسودة.
-    const { error } = await supabase.rpc("submit_lead_draft", {
-      _token: draftToken.current!,
-      _name: form.name.trim(),
-      _phone: form.phone.trim(),
-      _email: form.email.trim(),
-      _company: form.company.trim(),
-      _service: serviceLabel,
-      _situation: situation ?? "",
-      _stage: answers["stage"] || form.stage,
-      _budget: form.budget,
-      _message: message,
-      _source: leadSource,
-      _pillar_slug: form.pillarSlug,
-      _service_group_slug: form.groupSlug,
-      _sub_service_slug: form.subServiceSlug,
-    });
+    let submitError: unknown;
+    try {
+      const { error } = await supabase.rpc("submit_lead_draft", {
+        _token: draftToken.current!,
+        _name: form.name.trim(),
+        _phone: form.phone.trim(),
+        _email: form.email.trim(),
+        _company: form.company.trim(),
+        _service: serviceLabel,
+        _situation: situation ?? "",
+        _stage: answers["stage"] || form.stage,
+        _budget: form.budget,
+        _message: message,
+        _source: leadSource,
+        _pillar_slug: form.pillarSlug,
+        _service_group_slug: form.groupSlug,
+        _sub_service_slug: form.subServiceSlug,
+      });
+      submitError = error;
+    } catch (error) {
+      submitError = error;
+    }
     setSending(false);
-    if (error) {
+    if (submitError) {
+      draftCoordinator.current.resumeAutosave();
+      console.error("submit_lead_draft failed", submitError);
       toast.error(
         isEn ? "Couldn't send your request, please try again" : "تعذّر إرسال الطلب، حاول مرة أخرى",
       );
