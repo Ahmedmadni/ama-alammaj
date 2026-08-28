@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useSiteSettings } from "@/lib/site-settings";
 import { useLanguage } from "@/lib/i18n";
@@ -8,13 +8,20 @@ export const FLOATING_DEFAULT_BOTTOM = 20;
 
 /**
  * أعلى مسافة أسفل مطلوبة لعدم تداخل الزر العائم مع أي حاجز ثابت (fixed)
- * يدخل من أسفل الشاشة — الفوتر أو شريط موافقة الخصوصية معًا، أيًّا منهما
- * أعلى حافة (top) داخل نطاق الرؤية يفوز. دالة خالصة قابلة للاختبار مباشرة
- * بلا DOM حقيقي: كل حاجز يُمثَّل بـ top فقط (أو null إن لم يكن ظاهرًا بعد/الآن).
+ * يدخل من أسفل الشاشة — دعوات "طلب خدمة" الفعلية داخل الفوتر
+ * (data-floating-contact-barrier="footer-cta") وشريط موافقة الخصوصية معًا،
+ * أيًّا منها أعلى حافة (top) داخل نطاق الرؤية يفوز. دالة خالصة قابلة
+ * للاختبار مباشرة بلا DOM حقيقي: كل حاجز يُمثَّل بـ top فقط (أو null إن لم
+ * يكن ظاهرًا بعد/الآن).
+ *
+ * ownHeight (ارتفاع المكدّس العائم نفسه) يُستخدم لتقييد الناتج: لا يجوز أن
+ * يدفعه أي حاجز فوق الحافة العلوية للشاشة (bottom + ownHeight <=
+ * viewportHeight)، بصرف النظر عن ارتفاع/عدد الحواجز أسفله.
  */
 export function computeFloatingBottom(
   viewportHeight: number,
   barriers: readonly (number | null)[],
+  ownHeight = 0,
 ): number {
   let next = FLOATING_DEFAULT_BOTTOM;
   for (const top of barriers) {
@@ -22,49 +29,56 @@ export function computeFloatingBottom(
       next = Math.max(next, viewportHeight - top + FLOATING_SAFE_GAP);
     }
   }
-  return next;
+  const maxBottom = Math.max(FLOATING_DEFAULT_BOTTOM, viewportHeight - ownHeight);
+  return Math.min(next, maxBottom);
 }
 
 /**
- * يرفع الزر العائم فوق حافة <footer> العلوية بمسافة أمان بمجرد دخول الفوتر
- * الشاشة، حتى لا يتداخل مع دعوته للعمل أو أيقونات التواصل بداخله — بصرف
- * النظر عن طول أي صفحة أو ترتيب عناصر الفوتر الداخلي (لا حاجة لمعرفة تلك
- * التفاصيل هنا). خارج نطاق الفوتر يعود للمسافة الافتراضية من أسفل الشاشة.
- *
- * يرفعه أيضًا فوق شريط موافقة الخصوصية (PrivacyConsent) عند ظهوره: كلاهما
- * ثابت (fixed) قرب أسفل الشاشة تقريبًا في نفس المساحة على الجوال تحديدًا
- * (الشريط عرضه شبه كامل هناك)، فبدون هذا الحساب يُغطّى الزر العائم بالكامل
- * تحت الشريط لأي زائر لم يحسم اختيار الخصوصية بعد — وهذا هو السبب الفعلي
- * وراء اختفاء الزر في الإنتاج رغم أن <FloatingContact/> مُركَّب دومًا في
- * __root.tsx؛ الأولوية للأكبر بين تخليص الفوتر وتخليص شريط الخصوصية.
+ * يرفع الزر العائم فوق أعلى حاجز ثابت فعلي أسفل الشاشة بمسافة أمان:
+ * دعوتا "طلب خدمة" الحقيقيتان داخل الفوتر (لا حافة <footer> كاملة —
+ * الفوتر نفسه أطول من الدعوة، فقياس حافته العلوية كان يبالغ في رفع الزر
+ * قبل الأوان) وشريط موافقة الخصوصية عند ظهوره؛ خارج نطاق أيٍّ منهما يعود
+ * للمسافة الافتراضية من أسفل الشاشة. مُقيَّد أيضًا بارتفاع المكدّس العائم
+ * نفسه حتى لا يتجاوز الحافة العلوية للشاشة على الشاشات القصيرة.
  */
-function useFooterClearance() {
+function useFloatingClearance(containerRef: React.RefObject<HTMLDivElement | null>, open: boolean) {
   const [bottom, setBottom] = useState(FLOATING_DEFAULT_BOTTOM);
 
   useEffect(() => {
-    const footer = document.querySelector("footer");
-
     const update = () => {
-      const footerTop = footer ? footer.getBoundingClientRect().top : null;
+      const ctaTops = Array.from(
+        document.querySelectorAll<HTMLElement>('[data-floating-contact-barrier="footer-cta"]'),
+      ).map((el) => el.getBoundingClientRect().top);
       const consentBanner = document.getElementById("ama-privacy-consent");
       const consentTop = consentBanner ? consentBanner.getBoundingClientRect().top : null;
-      setBottom(computeFloatingBottom(window.innerHeight, [footerTop, consentTop]));
+      const ownHeight = containerRef.current?.getBoundingClientRect().height ?? 0;
+      setBottom(computeFloatingBottom(window.innerHeight, [...ctaTops, consentTop], ownHeight));
     };
 
     update();
     // شريط الخصوصية يُضاف/يُزال من DOM ديناميكيًا (اختيار الزائر) بلا حدث
     // scroll/resize مصاحب بالضرورة، فمراقب طفرات صغير يُعيد الحساب فور
-    // ظهوره أو اختفائه، إضافة إلى معالجات التمرير/تغيير الحجم المعتادة.
-    const observer = new MutationObserver(update);
-    observer.observe(document.body, { childList: true, subtree: false });
+    // ظهوره أو اختفائه، إضافة إلى معالجات التمرير/تغيير الحجم المعتادة
+    // ومراقب تغيّر ارتفاع المكدّس نفسه (يتغيّر عند فتح/إغلاق خيارات التواصل).
+    const mutationObserver = new MutationObserver(update);
+    mutationObserver.observe(document.body, { childList: true, subtree: false });
+
+    let resizeObserver: ResizeObserver | undefined;
+    if (containerRef.current && typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(update);
+      resizeObserver.observe(containerRef.current);
+    }
+
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     return () => {
-      observer.disconnect();
+      mutationObserver.disconnect();
+      resizeObserver?.disconnect();
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   return bottom;
 }
@@ -78,15 +92,18 @@ function useFooterClearance() {
 export function FloatingContact() {
   const [open, setOpen] = useState(false);
   const settings = useSiteSettings();
-  const bottom = useFooterClearance();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const bottom = useFloatingClearance(containerRef, open);
   const { t, language } = useLanguage();
   const isEn = language === "en";
 
   return (
     <div
+      id="ama-floating-contact"
+      ref={containerRef}
       style={{ bottom }}
       // z-[195]: أعلى من شريط موافقة الخصوصية (z-[190] في PrivacyConsent)
-      // كخط دفاع أخير — بجانب حساب useFooterClearance أعلاه الذي يمنع
+      // كخط دفاع أخير — بجانب حساب useFloatingClearance أعلاه الذي يمنع
       // التداخل البصري أصلًا بدل الاعتماد على ترتيب الطبقات وحده.
       className="fixed end-5 z-[195] flex flex-col items-end gap-3 transition-[bottom] duration-200 ease-out motion-reduce:transition-none print:hidden"
     >

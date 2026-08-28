@@ -400,6 +400,7 @@ export function Footer() {
             </div>
             <Link
               to="/request"
+              data-floating-contact-barrier="footer-cta"
               className="inline-flex w-full items-center justify-center rounded-full bg-primary-foreground px-8 py-3.5 text-sm font-bold text-navy transition-colors hover:bg-white sm:w-auto sm:shrink-0"
             >
               {isEn ? "Request Service" : "طلب خدمة"}
@@ -617,6 +618,7 @@ export function Footer() {
               )}
               <Link
                 to="/request"
+                data-floating-contact-barrier="footer-cta"
                 className="inline-flex items-center justify-center rounded-full bg-primary-foreground px-5 py-2.5 text-xs font-bold text-navy transition-colors hover:bg-white sm:text-sm"
               >
                 {isEn ? "Request Service" : "طلب خدمة"}
