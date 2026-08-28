@@ -8,8 +8,16 @@ const title = "طلب خدمة ومقياس الجاهزية | AMA BUSINESS SOLU
 const description =
   "أجب عن أسئلة مقياس جاهزية مشروعك ثم أرسل طلب الخدمة، وسيعود إليك فريق AMA BUSINESS SOLUTIONS بخطوة عملية واضحة.";
 
-/** سياق الرحلة الذكية يصل عبر رابط الصفحة فلا يعيد العميل اختيار الخدمة. */
+/**
+ * سياق الرحلة الذكية أو صفحة خدمة يصل عبر رابط الصفحة فلا يعيد العميل
+ * اختيار الخدمة. pillar/group/sub_service هي العقد الحالية (التصنيف
+ * المعتمد)؛ service يبقى مدعومًا مؤقتًا كتوافق مع روابط قديمة (كانت تحمل
+ * عنوان خدمة فرعية سابقة) — يُحوَّل داخل ServiceRequestForm، لا هنا.
+ */
 type RequestSearch = {
+  pillar?: string | undefined;
+  group?: string | undefined;
+  sub_service?: string | undefined;
   service?: string | undefined;
   situation?: string | undefined;
   source?: string | undefined;
@@ -17,6 +25,9 @@ type RequestSearch = {
 
 export const Route = createFileRoute("/request")({
   validateSearch: (search: Record<string, unknown>): RequestSearch => ({
+    pillar: typeof search["pillar"] === "string" ? search["pillar"] : undefined,
+    group: typeof search["group"] === "string" ? search["group"] : undefined,
+    sub_service: typeof search["sub_service"] === "string" ? search["sub_service"] : undefined,
     service: typeof search["service"] === "string" ? search["service"] : undefined,
     situation: typeof search["situation"] === "string" ? search["situation"] : undefined,
     source: typeof search["source"] === "string" ? search["source"] : undefined,
@@ -39,7 +50,7 @@ export const Route = createFileRoute("/request")({
 });
 
 function RequestPage() {
-  const { service, situation, source } = Route.useSearch();
+  const { pillar, group, sub_service, service, situation, source } = Route.useSearch();
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
@@ -57,7 +68,14 @@ function RequestPage() {
             </p>
           </div>
         </section>
-        <ServiceRequestForm presetService={service} situation={situation} source={source} />
+        <ServiceRequestForm
+          presetPillar={pillar}
+          presetGroup={group}
+          presetSubService={sub_service}
+          legacyPresetService={service}
+          situation={situation}
+          source={source}
+        />
       </main>
       <Footer />
     </div>

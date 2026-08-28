@@ -3,10 +3,72 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { motion, AnimatePresence, useScroll, useSpring } from "motion/react";
 import { navAnchors } from "@/data/site";
 import { supabase } from "@/integrations/supabase/client";
+import { PERMISSIONS, fetchMyPermissions } from "@/lib/permissions";
 import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/masar/language-switcher";
 import { cn } from "@/lib/utils";
 import { motionDuration, motionEase } from "@/lib/motion-tokens";
+
+/**
+ * حالة تسجيل الدخول العامة في الهيدر:
+ *  - loading: لم تُحسم بعد (لا شيء يُعرض لتفادي وميض "دخول" ← "لوحة تحكم").
+ *  - guest: بلا جلسة — يظهر "تسجيل الدخول".
+ *  - authorized: جلسة + صلاحية dashboard.access — يظهر "لوحة التحكم".
+ *  - authenticated: جلسة بلا تلك الصلاحية — حالة مصغّرة "تم تسجيل الدخول" + خروج.
+ * الصلاحية نفسها (وليس has_role('admin') المباشر) لأنها المعيار الحقيقي
+ * الذي يستخدمه حارس /admin نفسه (src/routes/_authenticated/route.tsx).
+ */
+type AuthNavState =
+  | { status: "loading" }
+  | { status: "guest" }
+  | { status: "authorized" }
+  | { status: "authenticated"; email: string | null };
+
+/** عنصر حالة تسجيل الدخول في الهيدر (سطح المكتب) — بجانب "طلب خدمة" مباشرة. */
+function AuthNavControl({
+  authState,
+  solidHeader,
+}: {
+  authState: Exclude<AuthNavState, { status: "loading" }>;
+  solidHeader: boolean;
+}) {
+  const { t } = useLanguage();
+  const pillClass = cn(
+    "hidden items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors lg:inline-flex",
+    solidHeader
+      ? "border-hairline text-navy hover:border-primary hover:text-primary"
+      : "border-primary-foreground/35 bg-primary-foreground/10 text-primary-foreground backdrop-blur hover:bg-primary-foreground/20",
+  );
+
+  if (authState.status === "authorized") {
+    return (
+      <Link to="/admin" className={pillClass}>
+        {t("dashboard")}
+      </Link>
+    );
+  }
+
+  if (authState.status === "authenticated") {
+    return (
+      <span className={cn(pillClass, "cursor-default")}>
+        {t("signedIn")}
+        <button
+          type="button"
+          onClick={() => void supabase.auth.signOut()}
+          className="font-bold underline underline-offset-2 hover:no-underline"
+        >
+          {t("signOut")}
+        </button>
+      </span>
+    );
+  }
+
+  return (
+    <Link to="/auth" className={pillClass}>
+      {t("signIn")}
+    </Link>
+  );
+}
 
 /**
  * الشعار الرسمي المورّد من العميل بالأوضاع المعتمدة:
@@ -50,7 +112,7 @@ export function Logo({ tone = "light" }: { tone?: "light" | "dark" | "muted" }) 
 export function Navigation() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [authState, setAuthState] = useState<AuthNavState>({ status: "loading" });
   const { language, t } = useLanguage();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { scrollYProgress } = useScroll();
@@ -77,22 +139,34 @@ export function Navigation() {
     };
   }, []);
 
-  // رابط لوحة التحكم يظهر فقط لمن يملك صلاحية admin فعليًا في قاعدة البيانات.
-  // هذا إظهار/إخفاء للراحة فقط؛ الحماية الحقيقية في حارس المسار وسياسات RLS.
+  // حالة تسجيل الدخول العامة — تستخدم نفس دلالة الصلاحية (dashboard.access)
+  // التي يستخدمها حارس /admin الفعلي، لا فحص has_role('admin') المباشر، حتى
+  // يتطابق ما يظهر في الهيدر مع من يُسمح له فعليًا بدخول اللوحة (موظف أو
+  // مسوّق مثلًا يدخل رغم أنه ليس admin). هذا إظهار/إخفاء للراحة فقط؛
+  // الحماية الحقيقية تبقى في حارس المسار وسياسات RLS.
   useEffect(() => {
     let cancelled = false;
     const check = async () => {
-      const { data } = await supabase.auth.getUser();
-      const uid = data.user?.id;
-      if (!uid) {
-        if (!cancelled) setIsAdmin(false);
-        return;
+      try {
+        const { data } = await supabase.auth.getUser();
+        const user = data.user;
+        if (!user) {
+          if (!cancelled) setAuthState({ status: "guest" });
+          return;
+        }
+        const permissions = await fetchMyPermissions();
+        if (cancelled) return;
+        if (permissions.has(PERMISSIONS.dashboardAccess)) {
+          setAuthState({ status: "authorized" });
+        } else {
+          setAuthState({ status: "authenticated", email: user.email ?? null });
+        }
+      } catch {
+        // تعذّر تحديد حالة الجلسة (شبكة/انتهاء صلاحية) — لا تبقَ العنصر
+        // معلّقًا بلا نهاية على "loading"؛ افتراض "guest" أسلم حالة عرض،
+        // والحماية الفعلية تبقى في حارس المسار وسياسات RLS.
+        if (!cancelled) setAuthState({ status: "guest" });
       }
-      const { data: admin } = await supabase.rpc("has_role", {
-        _user_id: uid,
-        _role: "admin",
-      });
-      if (!cancelled) setIsAdmin(Boolean(admin));
     };
     void check();
     const { data: sub } = supabase.auth.onAuthStateChange(() => void check());
@@ -159,18 +233,8 @@ export function Navigation() {
           <div className="flex shrink-0 items-center gap-2">
             <LanguageSwitcher tone={solidHeader ? "light" : "dark"} />
 
-            {isAdmin && (
-              <Link
-                to="/admin"
-                className={cn(
-                  "hidden rounded-full border px-4 py-2 text-sm font-semibold transition-colors lg:inline-flex",
-                  solidHeader
-                    ? "border-hairline text-navy hover:border-primary hover:text-primary"
-                    : "border-primary-foreground/35 bg-primary-foreground/10 text-primary-foreground backdrop-blur hover:bg-primary-foreground/20",
-                )}
-              >
-                {t("dashboard")}
-              </Link>
+            {authState.status !== "loading" && (
+              <AuthNavControl authState={authState} solidHeader={solidHeader} />
             )}
             <Link
               to="/request"
@@ -252,13 +316,34 @@ export function Navigation() {
                   {navLabel(l)}
                 </Link>
               ))}
-              {isAdmin && (
+              {authState.status === "authorized" && (
                 <Link
                   to="/admin"
                   onClick={() => setOpen(false)}
                   className="rounded-xl px-3 py-2.5 text-sm font-bold text-primary hover:bg-mist"
                 >
                   {t("dashboard")}
+                </Link>
+              )}
+              {authState.status === "authenticated" && (
+                <div className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-navy">
+                  <span>{t("signedIn")}</span>
+                  <button
+                    type="button"
+                    onClick={() => void supabase.auth.signOut()}
+                    className="font-semibold text-primary hover:underline"
+                  >
+                    {t("signOut")}
+                  </button>
+                </div>
+              )}
+              {authState.status === "guest" && (
+                <Link
+                  to="/auth"
+                  onClick={() => setOpen(false)}
+                  className="rounded-xl px-3 py-2.5 text-sm font-medium text-navy hover:bg-mist"
+                >
+                  {t("signIn")}
                 </Link>
               )}
 

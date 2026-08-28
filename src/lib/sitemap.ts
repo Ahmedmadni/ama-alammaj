@@ -1,4 +1,4 @@
-import { fetchPublicServices } from "@/lib/services.functions";
+import { fetchServiceTaxonomy } from "@/lib/service-taxonomy.functions";
 import { fetchPublicArticles } from "@/lib/articles.functions";
 import { categoryForLabel } from "@/data/article-categories";
 import { SITE_URL } from "@/data/site";
@@ -45,7 +45,7 @@ export function buildSitemapUrlEntry(path: string, lastmod?: string | null): str
  * الصفوف التي published = true.
  */
 export async function buildSitemapXml(): Promise<string> {
-  const [services, articles] = await Promise.all([fetchPublicServices(), fetchPublicArticles()]);
+  const [pillars, articles] = await Promise.all([fetchServiceTaxonomy(), fetchPublicArticles()]);
 
   // أرشيف التصنيفات يدخل الخريطة فقط إذا كان يحوي مقالًا منشورًا واحدًا على
   // الأقل — لا تُدرج صفحات أرشيف فارغة (وهي أصلًا noindex في الصفحة نفسها).
@@ -59,9 +59,11 @@ export async function buildSitemapXml(): Promise<string> {
 
   // مسارات بلا تاريخ تعديل موثوق (لا نستنبطه): الصفحات الثابتة، الخدمات،
   // وأرشيف التصنيفات (يجمع مقالات بتواريخ مختلفة، فلا تاريخ واحد يمثّله).
+  // 3 مسارات القطاعات الرئيسية فقط — بلا مراسي الخدمات الفرعية
+  // (#sub-service-slug)، فهذه أقسام داخل صفحة واحدة لا صفحات مستقلة.
   const staticUrls = [
     ...staticPaths,
-    ...services.map((s) => `/solutions/${s.id}`),
+    ...pillars.map((p) => `/solutions/${p.slug}`),
     ...categorySlugs.map((slug) => `/blog/category/${slug}`),
   ];
   // المقالات فقط تحمل lastmod، من تاريخ حقيقي مأخوذ من القاعدة (لا يُختلَق):

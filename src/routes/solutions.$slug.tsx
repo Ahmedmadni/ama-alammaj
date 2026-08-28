@@ -7,25 +7,26 @@ import { Reveal } from "@/components/masar/section";
 import { SmartLeadForm } from "@/components/masar/smart-lead-form";
 import { RelatedArticles } from "@/components/masar/related-articles";
 import { LEAD_SOURCES } from "@/data/journey";
-import { listPublicServices } from "@/lib/services.functions";
+import { listServiceTaxonomy } from "@/lib/service-taxonomy.functions";
 import { listPublicArticlesPage } from "@/lib/articles.functions";
 import { categoryForService, labelsForService } from "@/data/article-categories";
 import { SITE_URL } from "@/data/site";
+import { useLanguage } from "@/lib/i18n";
+import type { ServicePillarTaxonomy } from "@/data/service-taxonomy";
 
 export const Route = createFileRoute("/solutions/$slug")({
   loader: async ({ params }) => {
-    const services = await listPublicServices();
-    const service = services.find((s) => s.id === params.slug);
-    if (!service) throw notFound();
-    const others = services.filter((x) => x.id !== service.id).slice(0, 3);
+    const pillars = await listServiceTaxonomy();
+    const pillar = pillars.find((p) => p.slug === params.slug);
+    if (!pillar) throw notFound();
+    const others = pillars.filter((p) => p.slug !== pillar.slug);
 
-    // مقالات ذات صلة بهذه الخدمة تحديدًا، عبر كل تصنيفات المقالات المرتبطة
-    // بها في المصدر الموحّد (article-categories.ts) — قد يقود أكثر من تصنيف
-    // تحريري لنفس الخدمة الرئيسية (علاقة N:1)، فتُجمع كل صياغاتها معًا عند
-    // الاستعلام. category يبقى تصنيفًا واحدًا تمثيليًا لعنوان القسم ورابط
-    // الأرشيف. أحدث 3 مقالات منشورة فقط.
-    const category = categoryForService(service.id);
-    const relatedLabels = labelsForService(service.id);
+    // مقالات ذات صلة بهذا القطاع تحديدًا — نفس آلية الربط الحالية
+    // (article-categories.ts) التي تستخدم بالفعل slugs القطاعات الثلاثة
+    // نفسها (admin-operations-support / marketing-market-research /
+    // ai-digital-solutions) كمعرّف serviceId، فتعمل دون أي تعديل.
+    const category = categoryForService(pillar.slug);
+    const relatedLabels = labelsForService(pillar.slug);
     const relatedArticles = relatedLabels.length
       ? (
           await listPublicArticlesPage({
@@ -34,7 +35,7 @@ export const Route = createFileRoute("/solutions/$slug")({
         ).items
       : [];
 
-    return { service, others, category, relatedArticles };
+    return { pillar, others, category, relatedArticles };
   },
   head: ({ loaderData, params }) => {
     if (!loaderData) {
@@ -45,21 +46,21 @@ export const Route = createFileRoute("/solutions/$slug")({
         ],
       };
     }
-    const title = `${loaderData.service.title} | AMA BUSINESS SOLUTIONS`;
-    // وصف الميتا من intro المطوَّل: قصّ عند حد كلمة كاملة بدل تقطيع منتصف
-    // كلمة، وإلا فالنص الكامل إن كان أقصر أصلًا من الحد.
+    const { pillar } = loaderData;
+    const title = `${pillar.titleAr} | AMA BUSINESS SOLUTIONS`;
     const description =
-      loaderData.service.intro.length <= 155
-        ? loaderData.service.intro
-        : `${loaderData.service.intro.slice(0, 155).replace(/\s+\S*$/, "")}…`;
+      pillar.descriptionAr.length <= 155
+        ? pillar.descriptionAr
+        : `${pillar.descriptionAr.slice(0, 155).replace(/\s+\S*$/, "")}…`;
     const canonical = `${SITE_URL}/solutions/${params.slug}`;
+    const allSubServices = pillar.groups.flatMap((g) => g.subServices);
     return {
       meta: [
         { title },
         { name: "description", content: description },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
-        { property: "og:type", content: "article" },
+        { property: "og:type", content: "website" },
         { property: "og:url", content: canonical },
         { name: "twitter:card", content: "summary_large_image" },
       ],
@@ -70,9 +71,8 @@ export const Route = createFileRoute("/solutions/$slug")({
           children: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "Service",
-            name: loaderData.service.title,
-            description: loaderData.service.intro,
-            serviceType: loaderData.service.category,
+            name: pillar.titleAr,
+            description: pillar.descriptionAr,
             url: canonical,
             areaServed: "SA",
             provider: {
@@ -80,17 +80,22 @@ export const Route = createFileRoute("/solutions/$slug")({
               name: "AMA BUSINESS SOLUTIONS",
               url: SITE_URL,
             },
-            // عناصر "ماذا نقدّم ضمن هذا الحل" كخدمات فرعية مُهيكلة — نفس
-            // المحتوى المعروض على الصفحة، بلا أي إضافة غير ظاهرة للزائر.
-            ...(loaderData.service.includes.length > 0
+            // الخدمات الفرعية الفعلية المعروضة على الصفحة — لا نصوص عامة
+            // مُختلَقة، ولا الخدمات الست القديمة المسطّحة.
+            ...(allSubServices.length > 0
               ? {
                   hasOfferCatalog: {
                     "@type": "OfferCatalog",
-                    name: `ما يشمله ${loaderData.service.title}`,
-                    itemListElement: loaderData.service.includes.map((item, i) => ({
+                    name: `خدمات ${pillar.titleAr}`,
+                    itemListElement: allSubServices.map((s, i) => ({
                       "@type": "Offer",
                       position: i + 1,
-                      itemOffered: { "@type": "Service", name: item },
+                      itemOffered: {
+                        "@type": "Service",
+                        name: s.titleAr,
+                        description: s.shortDescAr,
+                        url: `${canonical}#${s.slug}`,
+                      },
                     })),
                   },
                 }
@@ -105,19 +110,14 @@ export const Route = createFileRoute("/solutions/$slug")({
             itemListElement: [
               { "@type": "ListItem", position: 1, name: "الرئيسية", item: `${SITE_URL}/` },
               { "@type": "ListItem", position: 2, name: "الحلول", item: `${SITE_URL}/solutions` },
-              {
-                "@type": "ListItem",
-                position: 3,
-                name: loaderData.service.title,
-                item: canonical,
-              },
+              { "@type": "ListItem", position: 3, name: pillar.titleAr, item: canonical },
             ],
           }),
         },
       ],
     };
   },
-  component: SolutionPage,
+  component: PillarPage,
   errorComponent: () => (
     <div className="grid min-h-screen place-items-center px-4 text-navy">
       تعذّر تحميل الصفحة، حاول التحديث.
@@ -128,70 +128,70 @@ export const Route = createFileRoute("/solutions/$slug")({
   ),
 });
 
-function ServiceCta({ s }: { s: { ctaUrl: string | null; ctaLabel: string | null } }) {
-  const className =
-    "mt-8 inline-flex rounded-full bg-primary px-8 py-4 text-sm font-bold text-primary-foreground shadow-soft transition-transform hover:-translate-y-0.5";
-  if (s.ctaUrl) {
-    return (
-      <a href={s.ctaUrl} className={className}>
-        {s.ctaLabel ?? "اطلب هذا الحل"}
-      </a>
-    );
-  }
-  return (
-    <Link to="/request" className={className}>
-      {s.ctaLabel ?? "اطلب هذا الحل"}
-    </Link>
-  );
-}
-
 /**
- * النموذج المصغّر داخل صفحة الخدمة: الخدمة الحالية تُربط بالطلب تلقائيًا،
- * وبعد اكتمال البيانات يُنتقل بالعميل إلى الخدمات المقترحة أسفل الصفحة.
+ * النموذج المصغّر داخل صفحة القطاع: يُربط تلقائيًا بالقطاع الحالي، وبعد
+ * اكتمال البيانات يُنتقل بالعميل إلى القطاعات الأخرى المقترحة أسفل الصفحة.
  */
-function ServiceLeadCapture({
-  serviceTitle,
+function PillarLeadCapture({
+  pillarTitle,
   slug,
-  hasRelated,
+  hasOthers,
+  isEn,
 }: {
-  serviceTitle: string;
+  pillarTitle: string;
   slug: string;
-  hasRelated: boolean;
+  hasOthers: boolean;
+  isEn: boolean;
 }) {
   const [unlocked, setUnlocked] = useState(false);
   return (
     <div>
       <SmartLeadForm
         context={{
-          service: serviceTitle,
+          service: pillarTitle,
           situation: slug,
           source: LEAD_SOURCES.servicePage,
           step: "service-page",
         }}
-        intro={`اترك بياناتك ليتواصل معك فريق AMA BUSINESS SOLUTIONS حول «${serviceTitle}» ونقترح عليك ما يناسب وضعك.`}
+        intro={
+          isEn
+            ? `Leave your details and the AMA BUSINESS SOLUTIONS team will reach out about "${pillarTitle}" and suggest what fits your situation.`
+            : `اترك بياناتك ليتواصل معك فريق AMA BUSINESS SOLUTIONS حول «${pillarTitle}» ونقترح عليك ما يناسب وضعك.`
+        }
         unlocked={unlocked}
         onUnlock={() => {
           setUnlocked(true);
-          if (hasRelated) {
-            document.getElementById("related-services")?.scrollIntoView({ behavior: "smooth" });
+          if (hasOthers) {
+            document.getElementById("related-pillars")?.scrollIntoView({ behavior: "smooth" });
           }
         }}
       />
       {unlocked && (
         <p className="mt-4 text-sm text-muted-foreground">
-          شكرًا لك، وصلتنا بياناتك.{" "}
-          <Link to="/request" search={{ service: serviceTitle, source: LEAD_SOURCES.servicePage }}>
-            <span className="font-semibold text-primary">أكمل تفاصيل طلبك</span>
+          {isEn ? "Thanks, we've received your details. " : "شكرًا لك، وصلتنا بياناتك. "}
+          <Link to="/request" search={{ pillar: slug, source: LEAD_SOURCES.servicePage }}>
+            <span className="font-semibold text-primary">
+              {isEn ? "Complete your request" : "أكمل تفاصيل طلبك"}
+            </span>
           </Link>{" "}
-          أو تصفّح الخدمات المقترحة أدناه.
+          {isEn ? "or browse other sectors below." : "أو تصفّح القطاعات المقترحة أدناه."}
         </p>
       )}
     </div>
   );
 }
 
-function SolutionPage() {
-  const { service: s, others, category, relatedArticles } = Route.useLoaderData();
+function PillarPage() {
+  const { pillar, others, category, relatedArticles } = Route.useLoaderData() as {
+    pillar: ServicePillarTaxonomy;
+    others: readonly ServicePillarTaxonomy[];
+    category: ReturnType<typeof categoryForService>;
+    relatedArticles: Awaited<ReturnType<typeof listPublicArticlesPage>>["items"];
+  };
+  const { language } = useLanguage();
+  const isEn = language === "en";
+  const title = isEn ? pillar.titleEn : pillar.titleAr;
+  const description = isEn ? pillar.descriptionEn : pillar.descriptionAr;
 
   return (
     <div className="min-h-screen bg-background">
@@ -202,20 +202,21 @@ function SolutionPage() {
           <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.1fr_0.9fr]">
             <div>
               <Link to="/solutions" className="text-sm font-semibold text-primary">
-                ← كل الحلول
+                {isEn ? "← All solutions" : "← كل الحلول"}
               </Link>
-              {s.category && (
-                <span className="mt-5 block text-xs font-bold uppercase tracking-[0.18em] text-primary">
-                  {s.category}
-                </span>
-              )}
               <h1 className="font-display mt-3 text-3xl font-semibold leading-tight tracking-tight text-navy sm:text-4xl lg:text-[2.5rem]">
-                {s.title}
+                {title}
               </h1>
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">
-                {s.desc}
+                {description}
               </p>
-              <ServiceCta s={s} />
+              <Link
+                to="/request"
+                search={{ pillar: pillar.slug }}
+                className="mt-8 inline-flex rounded-full bg-primary px-8 py-4 text-sm font-bold text-primary-foreground shadow-soft transition-transform hover:-translate-y-0.5"
+              >
+                {isEn ? "Request this sector's services" : "اطلب خدمات هذا القطاع"}
+              </Link>
             </div>
             <motion.div
               initial={{ opacity: 0, scale: 1.04 }}
@@ -224,8 +225,9 @@ function SolutionPage() {
               className="overflow-hidden rounded-3xl border border-hairline shadow-lift"
             >
               <img
-                src={s.image}
-                alt={`${s.title} — ${s.desc}`}
+                src={pillar.image}
+                alt=""
+                aria-hidden
                 width={800}
                 height={600}
                 className="img-editorial h-72 w-full object-cover lg:h-96"
@@ -234,140 +236,79 @@ function SolutionPage() {
           </div>
         </section>
 
-        {/* نموذج مصغّر مرتبط بهذه الخدمة تحديدًا — لا يعيد العميل اختيارها */}
+        {/* نموذج مصغّر مرتبط بهذا القطاع تحديدًا */}
         <section className="border-b border-hairline bg-mist py-10 lg:py-12">
           <div className="mx-auto max-w-5xl px-4 sm:px-6">
-            <ServiceLeadCapture serviceTitle={s.title} slug={s.id} hasRelated={others.length > 0} />
+            <PillarLeadCapture
+              pillarTitle={title}
+              slug={pillar.slug}
+              hasOthers={others.length > 0}
+              isEn={isEn}
+            />
           </div>
         </section>
 
-        {/* نظرة عامة */}
-        {s.intro && (
-          <section className="py-16 lg:py-24">
-            <div className="mx-auto max-w-3xl px-4 sm:px-6">
+        {/* مجموعات الخدمة والخدمات الفرعية الفعلية */}
+        {pillar.groups.map((group, gi) => (
+          <section
+            key={group.slug}
+            className={
+              gi % 2 === 0 ? "py-16 lg:py-24" : "border-t border-hairline bg-mist py-16 lg:py-24"
+            }
+          >
+            <div className="mx-auto max-w-7xl px-4 sm:px-6">
               <Reveal>
-                <span className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
-                  نظرة عامة
-                </span>
-                <p className="font-display mt-5 text-2xl font-medium leading-[1.6] text-navy sm:text-3xl sm:leading-[1.55]">
-                  {s.intro}
-                </p>
+                <h2 className="font-display text-2xl font-bold text-navy sm:text-3xl">
+                  {isEn ? group.titleEn : group.titleAr}
+                </h2>
               </Reveal>
+              <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {group.subServices.map((sub, si) => (
+                  <Reveal key={sub.slug} delay={(si % 3) * 0.05} className="h-full">
+                    <div
+                      id={sub.slug}
+                      className="scroll-mt-28 flex h-full flex-col rounded-3xl border border-hairline bg-background p-6 shadow-soft"
+                    >
+                      <h3 className="text-lg font-bold text-navy">
+                        {isEn ? sub.titleEn : sub.titleAr}
+                      </h3>
+                      <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
+                        {isEn ? sub.shortDescEn : sub.shortDescAr}
+                      </p>
+                      {sub.isSelectable && (
+                        <Link
+                          to="/request"
+                          search={{ pillar: pillar.slug, group: group.slug, sub_service: sub.slug }}
+                          className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+                        >
+                          {isEn ? "Request this service" : "اطلب هذه الخدمة"}
+                          <span aria-hidden>←</span>
+                        </Link>
+                      )}
+                    </div>
+                  </Reveal>
+                ))}
+              </div>
             </div>
           </section>
-        )}
-
-        {/* ماذا نقدّم + النتائج المتوقعة */}
-        {(s.includes.length > 0 || s.outcomes.length > 0) && (
-          <section className="border-t border-hairline bg-mist py-16 lg:py-24">
-            <div className="mx-auto grid max-w-7xl gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:gap-20">
-              {s.includes.length > 0 && (
-                <Reveal>
-                  <h2 className="font-display text-2xl font-bold text-navy sm:text-3xl">
-                    ماذا نقدّم ضمن هذا الحل؟
-                  </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                    يعمل فريق AMA BUSINESS SOLUTIONS معك عبر هذه العناصر ضمن منظومة الخدمات
-                    المتكاملة، بما يتناسب مع مرحلة مشروعك واحتياجه الفعلي في السوق السعودي.
-                  </p>
-                  <ol itemScope itemType="https://schema.org/ItemList" className="mt-8 space-y-0">
-                    {s.includes.map((x: string, i: number) => (
-                      <li
-                        key={x}
-                        itemProp="itemListElement"
-                        itemScope
-                        itemType="https://schema.org/ListItem"
-                        className="flex items-baseline gap-4 border-b border-hairline py-4 first:pt-0 last:border-b-0"
-                      >
-                        <meta itemProp="position" content={String(i + 1)} />
-                        <meta
-                          itemProp="description"
-                          content={`${x} — ضمن حل ${s.title} من AMA BUSINESS SOLUTIONS لرواد الأعمال والمنشآت الصغيرة في السعودية.`}
-                        />
-                        <span className="font-display shrink-0 text-sm text-primary" aria-hidden>
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
-                        <h3
-                          itemProp="name"
-                          className="text-base font-normal leading-relaxed text-navy/85"
-                        >
-                          {x}
-                        </h3>
-                      </li>
-                    ))}
-                  </ol>
-                  <p className="mt-6 text-sm text-muted-foreground">
-                    شاهد نماذج تنفيذ فعلية لهذه العناصر في{" "}
-                    <Link to="/portfolio" className="font-semibold text-primary hover:underline">
-                      أعمالنا
-                    </Link>
-                    .
-                  </p>
-                </Reveal>
-              )}
-              {s.outcomes.length > 0 && (
-                <Reveal delay={0.06}>
-                  <h2 className="font-display text-2xl font-bold text-navy sm:text-3xl">
-                    القيمة المتوقعة لأعمالك
-                  </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                    نتائج مرتبطة مباشرة بما يشمله الحل، تظهر تدريجيًا مع التنفيذ والمتابعة.
-                  </p>
-                  <ol itemScope itemType="https://schema.org/ItemList" className="mt-8 space-y-0">
-                    {s.outcomes.map((x: string, i: number) => (
-                      <li
-                        key={x}
-                        itemProp="itemListElement"
-                        itemScope
-                        itemType="https://schema.org/ListItem"
-                        className="flex items-baseline gap-4 border-b border-hairline py-4 first:pt-0 last:border-b-0"
-                      >
-                        <meta itemProp="position" content={String(i + 1)} />
-                        <meta
-                          itemProp="description"
-                          content={`${x} — نتيجة متوقعة من حل ${s.title} مع AMA BUSINESS SOLUTIONS.`}
-                        />
-                        <span className="font-display shrink-0 text-sm text-primary" aria-hidden>
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
-                        <h4
-                          itemProp="name"
-                          className="text-base font-normal leading-relaxed text-navy/85"
-                        >
-                          {x}
-                        </h4>
-                      </li>
-                    ))}
-                  </ol>
-                  <p className="mt-6 text-sm text-muted-foreground">
-                    اطّلع على{" "}
-                    <Link to="/solutions" className="font-semibold text-primary hover:underline">
-                      كل الحلول المتكاملة
-                    </Link>{" "}
-                    لتحديد ما يناسب مرحلة مشروعك.
-                  </p>
-                </Reveal>
-              )}
-            </div>
-          </section>
-        )}
+        ))}
 
         {/* مقالات ذات صلة */}
         {category && <RelatedArticles articles={relatedArticles} category={category} />}
 
-        {/* حلول أخرى */}
+        {/* قطاعات أخرى */}
         {others.length > 0 && (
-          <section id="related-services" className="scroll-mt-28 py-16 lg:py-24">
+          <section id="related-pillars" className="scroll-mt-28 py-16 lg:py-24">
             <div className="mx-auto max-w-7xl px-4 sm:px-6">
               <h2 className="font-display text-2xl font-bold text-navy sm:text-3xl">
-                خدمات أخرى قد تناسبك
+                {isEn ? "Other sectors that may fit you" : "قطاعات أخرى قد تناسبك"}
               </h2>
               <div className="mt-8 flex flex-col">
                 {others.map((o, i) => (
                   <Link
-                    key={o.id}
+                    key={o.slug}
                     to="/solutions/$slug"
-                    params={{ slug: o.id }}
+                    params={{ slug: o.slug }}
                     className="group flex items-center justify-between gap-4 border-b border-hairline py-5 text-navy transition-colors first:pt-0 last:border-b-0 hover:text-primary"
                   >
                     <span className="flex items-baseline gap-4">
@@ -377,7 +318,9 @@ function SolutionPage() {
                       >
                         {String(i + 1).padStart(2, "0")}
                       </span>
-                      <span className="font-display text-lg font-bold sm:text-xl">{o.title}</span>
+                      <span className="font-display text-lg font-bold sm:text-xl">
+                        {isEn ? o.titleEn : o.titleAr}
+                      </span>
                     </span>
                     <span
                       className="shrink-0 text-primary opacity-0 transition-opacity group-hover:opacity-100"

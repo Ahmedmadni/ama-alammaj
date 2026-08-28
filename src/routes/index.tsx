@@ -9,12 +9,12 @@ import { SmartJourney } from "@/components/masar/smart-journey";
 import { ProjectCard } from "@/components/masar/portfolio";
 import { SectionHeader, Reveal } from "@/components/masar/section";
 import { SectionDivider } from "@/components/ui/vectors";
-import { solutions, whyUs, SITE_URL } from "@/data/site";
+import { whyUs, SITE_URL } from "@/data/site";
 import { sortProjects, type Project } from "@/data/projects";
 import { listPublicProjects } from "@/lib/projects.functions";
-import { listPublicServices } from "@/lib/services.functions";
+import { listServiceTaxonomy } from "@/lib/service-taxonomy.functions";
+import { SERVICE_TAXONOMY, type ServicePillarTaxonomy } from "@/data/service-taxonomy";
 import { listPublicTestimonials } from "@/lib/testimonials.functions";
-import type { Service } from "@/data/services";
 import type { Testimonial } from "@/data/testimonials";
 import { motionStagger } from "@/lib/motion-tokens";
 import { MotionDebug } from "@/components/motion/motion-debug";
@@ -58,10 +58,19 @@ export const Route = createFileRoute("/")({
           hasOfferCatalog: {
             "@type": "OfferCatalog",
             name: "حلول AMA BUSINESS SOLUTIONS",
-            itemListElement: solutions.map((s) => ({
-              "@type": "Offer",
-              itemOffered: { "@type": "Service", name: s.title, description: s.desc },
-            })),
+            itemListElement: SERVICE_TAXONOMY.flatMap((p) =>
+              p.groups.flatMap((g) =>
+                g.subServices.map((s) => ({
+                  "@type": "Offer",
+                  itemOffered: {
+                    "@type": "Service",
+                    name: s.titleAr,
+                    description: s.shortDescAr,
+                    serviceType: p.titleAr,
+                  },
+                })),
+              ),
+            ),
           },
         }),
       },
@@ -78,12 +87,12 @@ export const Route = createFileRoute("/")({
     ],
   }),
   loader: async () => {
-    const [projects, services, testimonials] = await Promise.all([
+    const [projects, pillars, testimonials] = await Promise.all([
       listPublicProjects(),
-      listPublicServices(),
+      listServiceTaxonomy(),
       listPublicTestimonials(),
     ]);
-    return { projects, services, testimonials };
+    return { projects, pillars, testimonials };
   },
   component: Index,
   errorComponent: () => (
@@ -99,14 +108,13 @@ export const Route = createFileRoute("/")({
 const homeWhyUs = whyUs.slice(0, 5);
 
 function Index() {
-  const { projects, services, testimonials } = Route.useLoaderData() as {
+  const { projects, pillars, testimonials } = Route.useLoaderData() as {
     projects: Project[];
-    services: Service[];
+    pillars: readonly ServicePillarTaxonomy[];
     testimonials: Testimonial[];
   };
   const proof = sortProjects(projects.filter((p) => p.featured)).slice(0, 3);
   const selected = proof.length ? proof : sortProjects(projects).slice(0, 3);
-  const homeServices = services.filter((s) => s.showHomepage).slice(0, 4);
 
   return (
     <div className="min-h-screen bg-background">
@@ -123,8 +131,8 @@ function Index() {
          * compact — لا حاجة لتجاورها فالتراكم الآن لكل قسم مع ما يليه
          * مباشرةً أيًّا كان (راجع src/components/masar/stacked-sections.tsx).
          */}
-        <HomeServices services={homeServices} compact />
-        <SmartJourney services={services} />
+        <HomeServices pillars={pillars} compact />
+        <SmartJourney pillars={pillars} />
         <IntegratedApproach compact />
         <SectionDivider />
         <WhyUsGrid items={homeWhyUs} compact />
