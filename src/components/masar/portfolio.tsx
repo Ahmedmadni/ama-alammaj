@@ -7,6 +7,7 @@ import { SectionHeader, CarouselArrows } from "./section";
 import { cn } from "@/lib/utils";
 import { motionDuration, motionEase, useReducedMotionSafe } from "@/lib/motion-tokens";
 import { useScrollStoryEnabled } from "./stacked-sections";
+import { useLanguage } from "@/lib/i18n";
 
 function hostOf(url: string) {
   try {
@@ -41,6 +42,8 @@ export function BrowserFrame({
   className?: string;
   imgClassName?: string;
 }) {
+  const { language } = useLanguage();
+  const isEn = language === "en";
   return (
     <div
       className={cn(
@@ -65,7 +68,11 @@ export function BrowserFrame({
         {project.previewImage ? (
           <img
             src={project.previewImage}
-            alt={`لقطة من ${project.title} — ${project.category} من تنفيذ AMA BUSINESS SOLUTIONS`}
+            alt={
+              isEn
+                ? `Screenshot of ${project.title} — ${project.category}, delivered by AMA BUSINESS SOLUTIONS`
+                : `لقطة من ${project.title} — ${project.category} من تنفيذ AMA BUSINESS SOLUTIONS`
+            }
             loading="lazy"
             width={1440}
             height={900}
@@ -77,7 +84,9 @@ export function BrowserFrame({
         ) : (
           <div className="mesh-blue grid aspect-[16/10] w-full place-items-center">
             <span className="rounded-full bg-background/80 px-4 py-2 text-xs font-semibold text-primary">
-              المعاينة غير متاحة — زر الموقع مباشرة
+              {isEn
+                ? "Preview unavailable — visit the site directly"
+                : "المعاينة غير متاحة — زر الموقع مباشرة"}
             </span>
           </div>
         )}
@@ -99,6 +108,8 @@ export function ProjectCard({
   scrollPreview?: boolean;
 }) {
   const reduceMotion = useReducedMotionSafe();
+  const { language } = useLanguage();
+  const isEn = language === "en";
 
   return (
     <motion.article
@@ -133,13 +144,17 @@ export function ProjectCard({
         {withStory && (
           <dl className="mt-3 grid gap-3 rounded-2xl bg-mist p-4 text-sm sm:grid-cols-2">
             <div>
-              <dt className="font-semibold text-navy">الاحتياج</dt>
+              <dt className="font-semibold text-navy">{isEn ? "The need" : "الاحتياج"}</dt>
               <dd className="mt-1 text-muted-foreground">
-                حضور رقمي واضح يعبّر عن المشروع ويسهّل الوصول للعميل.
+                {isEn
+                  ? "A clear digital presence that represents the project and makes it easy for customers to reach it."
+                  : "حضور رقمي واضح يعبّر عن المشروع ويسهّل الوصول للعميل."}
               </dd>
             </div>
             <div>
-              <dt className="font-semibold text-navy">ما قدّمناه</dt>
+              <dt className="font-semibold text-navy">
+                {isEn ? "What we delivered" : "ما قدّمناه"}
+              </dt>
               <dd className="mt-1 text-muted-foreground">{project.description}</dd>
             </div>
           </dl>
@@ -152,7 +167,7 @@ export function ProjectCard({
           itemProp="url"
           className="mt-auto inline-flex w-fit items-center gap-2 pt-4 text-sm font-semibold text-primary"
         >
-          <span>زيارة موقع {project.title}</span>
+          <span>{isEn ? `Visit ${project.title}` : `زيارة موقع ${project.title}`}</span>
           <span
             className="transition-transform duration-300 group-hover:-translate-x-1"
             aria-hidden
@@ -199,14 +214,20 @@ function ScrollProjectPreview({ project }: { project: Project }) {
 export function PortfolioShowcase({ projects }: { projects: Project[] }) {
   const c = useHorizontalCarousel({ autoPlay: false, loop: false });
   const ordered = useMemo(() => shuffleDaily(projects), [projects]);
+  const { language } = useLanguage();
+  const isEn = language === "en";
 
   return (
     <section id="work" aria-labelledby="work-title" className="py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SectionHeader
-          eyebrow="أعمالنا"
-          title="أعمالنا وقصص من مشاريعنا"
-          subtitle="مواقع ومتاجر ومنصات صمّمناها وطوّرناها — مع لمحة عن احتياج كل مشروع وما قدّمناه فيه."
+          eyebrow={isEn ? "Our work" : "أعمالنا"}
+          title={isEn ? "Our work and project stories" : "أعمالنا وقصص من مشاريعنا"}
+          subtitle={
+            isEn
+              ? "Websites, stores, and platforms we designed and built — with a glimpse of each project's need and what we delivered."
+              : "مواقع ومتاجر ومنصات صمّمناها وطوّرناها — مع لمحة عن احتياج كل مشروع وما قدّمناه فيه."
+          }
           align="start"
           action={
             <div className="flex items-center gap-3">
@@ -214,7 +235,7 @@ export function PortfolioShowcase({ projects }: { projects: Project[] }) {
                 to="/portfolio"
                 className="hidden rounded-full border border-hairline px-5 py-2.5 text-sm font-semibold text-navy transition-colors hover:border-primary hover:text-primary sm:inline-flex"
               >
-                عرض كافة الأعمال
+                {isEn ? "View all work" : "عرض كافة الأعمال"}
               </Link>
               <CarouselArrows
                 onPrev={c.prev}
@@ -232,7 +253,7 @@ export function PortfolioShowcase({ projects }: { projects: Project[] }) {
         ref={c.ref}
         tabIndex={0}
         role="region"
-        aria-label="معرض الأعمال"
+        aria-label={isEn ? "Work gallery" : "معرض الأعمال"}
         onKeyDown={c.onKeyDown}
         {...c.hoverProps}
         className={cn(
@@ -256,7 +277,7 @@ export function PortfolioShowcase({ projects }: { projects: Project[] }) {
           to="/portfolio"
           className="rounded-full border border-hairline px-6 py-3 text-sm font-semibold text-navy"
         >
-          عرض كافة الأعمال
+          {isEn ? "View all work" : "عرض كافة الأعمال"}
         </Link>
       </div>
     </section>

@@ -18,6 +18,7 @@ import { listPublicTestimonials } from "@/lib/testimonials.functions";
 import type { Testimonial } from "@/data/testimonials";
 import { motionStagger } from "@/lib/motion-tokens";
 import { MotionDebug } from "@/components/motion/motion-debug";
+import { useLanguage } from "@/lib/i18n";
 
 const title = "AMA BUSINESS SOLUTIONS | الخدمات المتكاملة لانطلاق مشروعك ونموه";
 const description =
@@ -95,17 +96,31 @@ export const Route = createFileRoute("/")({
     return { projects, pillars, testimonials };
   },
   component: Index,
-  errorComponent: () => (
-    <div className="grid min-h-screen place-items-center px-4 text-center text-navy">
-      تعذّر تحميل الصفحة، حاول التحديث.
-    </div>
-  ),
-  notFoundComponent: () => (
-    <div className="grid min-h-screen place-items-center px-4 text-navy">الصفحة غير موجودة</div>
-  ),
+  errorComponent: IndexErrorComponent,
+  notFoundComponent: IndexNotFoundComponent,
 });
 
 const homeWhyUs = whyUs.slice(0, 5);
+
+function IndexErrorComponent() {
+  const { language } = useLanguage();
+  return (
+    <div className="grid min-h-screen place-items-center px-4 text-center text-navy">
+      {language === "en"
+        ? "Couldn't load the page, try refreshing."
+        : "تعذّر تحميل الصفحة، حاول التحديث."}
+    </div>
+  );
+}
+
+function IndexNotFoundComponent() {
+  const { language } = useLanguage();
+  return (
+    <div className="grid min-h-screen place-items-center px-4 text-navy">
+      {language === "en" ? "Page not found" : "الصفحة غير موجودة"}
+    </div>
+  );
+}
 
 function Index() {
   const { projects, pillars, testimonials } = Route.useLoaderData() as {
@@ -115,6 +130,8 @@ function Index() {
   };
   const proof = sortProjects(projects.filter((p) => p.featured)).slice(0, 3);
   const selected = proof.length ? proof : sortProjects(projects).slice(0, 3);
+  const { language } = useLanguage();
+  const isEn = language === "en";
 
   return (
     <div className="min-h-screen bg-background">
@@ -142,15 +159,15 @@ function Index() {
           <section className="py-20 lg:py-28">
             <div className="mx-auto max-w-7xl px-4 sm:px-6">
               <SectionHeader
-                eyebrow="أعمالنا"
-                title="نماذج من مشاريع نفّذناها"
+                eyebrow={isEn ? "Our work" : "أعمالنا"}
+                title={isEn ? "Examples of projects we've delivered" : "نماذج من مشاريع نفّذناها"}
                 align="start"
                 action={
                   <Link
                     to="/portfolio"
                     className="inline-flex items-center gap-2 text-sm font-semibold text-primary"
                   >
-                    استعرض قصص النجاح
+                    {isEn ? "See success stories" : "استعرض قصص النجاح"}
                     <span aria-hidden>←</span>
                   </Link>
                 }

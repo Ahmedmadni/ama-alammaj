@@ -3,35 +3,64 @@ import { AnimatePresence, motion } from "motion/react";
 import { useSiteSettings } from "@/lib/site-settings";
 import { useLanguage } from "@/lib/i18n";
 
+export const FLOATING_SAFE_GAP = 20;
+export const FLOATING_DEFAULT_BOTTOM = 20;
+
+/**
+ * أعلى مسافة أسفل مطلوبة لعدم تداخل الزر العائم مع أي حاجز ثابت (fixed)
+ * يدخل من أسفل الشاشة — الفوتر أو شريط موافقة الخصوصية معًا، أيًّا منهما
+ * أعلى حافة (top) داخل نطاق الرؤية يفوز. دالة خالصة قابلة للاختبار مباشرة
+ * بلا DOM حقيقي: كل حاجز يُمثَّل بـ top فقط (أو null إن لم يكن ظاهرًا بعد/الآن).
+ */
+export function computeFloatingBottom(
+  viewportHeight: number,
+  barriers: readonly (number | null)[],
+): number {
+  let next = FLOATING_DEFAULT_BOTTOM;
+  for (const top of barriers) {
+    if (top !== null && top < viewportHeight) {
+      next = Math.max(next, viewportHeight - top + FLOATING_SAFE_GAP);
+    }
+  }
+  return next;
+}
+
 /**
  * يرفع الزر العائم فوق حافة <footer> العلوية بمسافة أمان بمجرد دخول الفوتر
  * الشاشة، حتى لا يتداخل مع دعوته للعمل أو أيقونات التواصل بداخله — بصرف
  * النظر عن طول أي صفحة أو ترتيب عناصر الفوتر الداخلي (لا حاجة لمعرفة تلك
  * التفاصيل هنا). خارج نطاق الفوتر يعود للمسافة الافتراضية من أسفل الشاشة.
+ *
+ * يرفعه أيضًا فوق شريط موافقة الخصوصية (PrivacyConsent) عند ظهوره: كلاهما
+ * ثابت (fixed) قرب أسفل الشاشة تقريبًا في نفس المساحة على الجوال تحديدًا
+ * (الشريط عرضه شبه كامل هناك)، فبدون هذا الحساب يُغطّى الزر العائم بالكامل
+ * تحت الشريط لأي زائر لم يحسم اختيار الخصوصية بعد — وهذا هو السبب الفعلي
+ * وراء اختفاء الزر في الإنتاج رغم أن <FloatingContact/> مُركَّب دومًا في
+ * __root.tsx؛ الأولوية للأكبر بين تخليص الفوتر وتخليص شريط الخصوصية.
  */
 function useFooterClearance() {
-  const [bottom, setBottom] = useState(20);
+  const [bottom, setBottom] = useState(FLOATING_DEFAULT_BOTTOM);
 
   useEffect(() => {
     const footer = document.querySelector("footer");
-    if (!footer) return;
-
-    const SAFE_GAP = 20;
-    const DEFAULT_BOTTOM = 20;
 
     const update = () => {
-      const rect = footer.getBoundingClientRect();
-      if (rect.top < window.innerHeight) {
-        setBottom(Math.max(DEFAULT_BOTTOM, window.innerHeight - rect.top + SAFE_GAP));
-      } else {
-        setBottom(DEFAULT_BOTTOM);
-      }
+      const footerTop = footer ? footer.getBoundingClientRect().top : null;
+      const consentBanner = document.getElementById("ama-privacy-consent");
+      const consentTop = consentBanner ? consentBanner.getBoundingClientRect().top : null;
+      setBottom(computeFloatingBottom(window.innerHeight, [footerTop, consentTop]));
     };
 
     update();
+    // شريط الخصوصية يُضاف/يُزال من DOM ديناميكيًا (اختيار الزائر) بلا حدث
+    // scroll/resize مصاحب بالضرورة، فمراقب طفرات صغير يُعيد الحساب فور
+    // ظهوره أو اختفائه، إضافة إلى معالجات التمرير/تغيير الحجم المعتادة.
+    const observer = new MutationObserver(update);
+    observer.observe(document.body, { childList: true, subtree: false });
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     return () => {
+      observer.disconnect();
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
@@ -56,7 +85,10 @@ export function FloatingContact() {
   return (
     <div
       style={{ bottom }}
-      className="fixed end-5 z-50 flex flex-col items-end gap-3 transition-[bottom] duration-200 ease-out motion-reduce:transition-none print:hidden"
+      // z-[195]: أعلى من شريط موافقة الخصوصية (z-[190] في PrivacyConsent)
+      // كخط دفاع أخير — بجانب حساب useFooterClearance أعلاه الذي يمنع
+      // التداخل البصري أصلًا بدل الاعتماد على ترتيب الطبقات وحده.
+      className="fixed end-5 z-[195] flex flex-col items-end gap-3 transition-[bottom] duration-200 ease-out motion-reduce:transition-none print:hidden"
     >
       <AnimatePresence>
         {open && (

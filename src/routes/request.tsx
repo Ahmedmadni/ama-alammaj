@@ -3,6 +3,7 @@ import { Navigation } from "@/components/masar/navigation";
 import { Footer } from "@/components/masar/closing";
 import { ServiceRequestForm } from "@/components/masar/service-request";
 import { SITE_URL } from "@/data/site";
+import { useLanguage } from "@/lib/i18n";
 
 const title = "طلب خدمة ومقياس الجاهزية | AMA BUSINESS SOLUTIONS";
 const description =
@@ -51,6 +52,8 @@ export const Route = createFileRoute("/request")({
 
 function RequestPage() {
   const { pillar, group, sub_service, service, situation, source } = Route.useSearch();
+  const { language } = useLanguage();
+  const isEn = language === "en";
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
@@ -58,13 +61,17 @@ function RequestPage() {
         <section className="mesh-blue border-b border-hairline pb-10 pt-32 lg:pt-40">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <span className="inline-flex rounded-full bg-sky px-3 py-1 text-xs font-semibold text-primary">
-              طلب خدمة
+              {isEn ? "Request service" : "طلب خدمة"}
             </span>
             <h1 className="mt-4 max-w-2xl text-3xl font-semibold leading-tight text-navy sm:text-4xl lg:text-[2.5rem]">
-              اطلب خدمتك وقِس جاهزية مشروعك
+              {isEn
+                ? "Request your service and check your project's readiness"
+                : "اطلب خدمتك وقِس جاهزية مشروعك"}
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
-              أجب عن أسئلة مقياس الجاهزية ثم أرسل طلبك، ونعود إليك بخطوة عملية واضحة.
+              {isEn
+                ? "Answer the readiness check questions, then send your request — we'll get back to you with a clear next step."
+                : "أجب عن أسئلة مقياس الجاهزية ثم أرسل طلبك، ونعود إليك بخطوة عملية واضحة."}
             </p>
           </div>
         </section>
