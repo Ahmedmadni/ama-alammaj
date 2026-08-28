@@ -119,13 +119,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png?v=2" },
       { rel: "manifest", href: "/manifest.webmanifest" },
     ],
-    // ملاحظة: سكربت أداة الترجمة الخارجية Elfsight لم يعد يُحمَّل هنا عالميًا
-    // على مستوى الموقع. كان تحميله لكل زائر على كل صفحة يمنحه فرصة ترجمة
-    // الصفحة تلقائيًا من تلقاء نفسه (سلوك تكتشفه/تُفعّله منصتهم عن بُعد ولا
-    // نملك تحكمًا بردّه) قبل أي تفاعل فعلي من المستخدم — وهذا ما كان يُنتج
-    // تبديل لغة صامتًا. يُحمَّل الآن حصرًا وبشكل كسول من ElfsightTranslator،
-    // فقط حين يختار المستخدم الإنجليزية صراحة أو عند استئناف اختيار محفوظ
-    // مسبقًا لها (راجع src/components/ui/elfsight-translator.tsx).
+    // لا أداة ترجمة خارجية تُحمَّل في الموقع — أُزيلت Elfsight نهائيًا.
+    // LanguageProvider (src/lib/i18n.tsx) هو المصدر الوحيد للغة المعروضة.
   }),
   shellComponent: RootShell,
   component: RootComponent,

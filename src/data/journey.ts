@@ -1,20 +1,19 @@
 /**
- * رحلة الخدمة الذكية — حالات العميل مرتبطة بخدمات فرعية فعلية موجودة في
- * الكتالوج (نفس الـ id/slug المستخدم في /solutions/$slug وفي جدول services)،
- * لا بالفئات التنظيمية الثلاث. لا تُضاف هنا أي خدمة غير موجودة.
- *
- * serviceLabel يطابق عنوان الخدمة الفرعية نفسه (Solution.title) — لا أحد
- * خيارات serviceOptions الثلاثة — ليصل النموذج إلى الخدمة الفرعية الصحيحة
- * فعليًا دون أن يعيد العميل اختيارها (راجع service-request.tsx: presetService).
+ * رحلة الخدمة الذكية — حالات العميل مرتبطة بأدق مستوى حقيقي في التصنيف
+ * المعتمد (Pillar → Group → Sub-service) يدعمه فعلًا وصف الحالة، لا بقطاع
+ * كامل كأنه الخدمة النهائية. subServiceSlug يُترك فارغًا حين لا توجد خدمة
+ * فرعية واحدة تُمثّل الحالة بصدق (عندها تُفضَّل المجموعة)، ولا يُختلَق ربط.
  */
 export type Situation = {
   id: string;
   label: string;
   labelEn: string;
-  /** id خدمة فرعية فعلية موجودة في /solutions/$slug (Solution.id) */
-  serviceSlug: string;
-  /** عنوان الخدمة الفرعية نفسه (Solution.title) — يُستخدم لتعبئة نموذج الطلب مسبقًا */
-  serviceLabel: string;
+  /** slug قطاع من SERVICE_TAXONOMY */
+  pillarSlug: string;
+  /** slug مجموعة ضمن ذلك القطاع — اختياري */
+  groupSlug?: string;
+  /** slug خدمة فرعية ضمن تلك المجموعة — اختياري، أدق مستوى ممكن */
+  subServiceSlug?: string;
 };
 
 export const situations: Situation[] = [
@@ -22,43 +21,48 @@ export const situations: Situation[] = [
     id: "project-support",
     label: "لدي مشروع قائم وأحتاج إلى ترتيب الإجراءات والدعم الداخلي",
     labelEn: "I have an existing project and need to organize its processes and internal support",
-    serviceSlug: "ops",
-    serviceLabel: "دعم التنظيم والتشغيل",
+    pillarSlug: "admin-operations-support",
+    groupSlug: "institutional-structuring",
+    subServiceSlug: "workflow-development",
   },
   {
     id: "website",
     label: "أحتاج إلى تطوير أو تحسين موقعي الإلكتروني",
     labelEn: "I need to build or improve my website",
-    serviceSlug: "digital",
-    serviceLabel: "الحلول الرقمية",
+    pillarSlug: "ai-digital-solutions",
+    groupSlug: "software-digital-experiences",
+    subServiceSlug: "app-development",
   },
   {
     id: "growth",
     label: "أحتاج إلى زيادة وصولي وجذب عملاء جدد",
     labelEn: "I need to reach more people and attract new customers",
-    serviceSlug: "marketing",
-    serviceLabel: "حلول التسويق والنمو",
+    pillarSlug: "marketing-market-research",
+    groupSlug: "marketing-execution",
+    subServiceSlug: "campaign-management",
   },
   {
     id: "starting",
     label: "أبدأ مشروعًا جديدًا وأحتاج إلى أساس منظم",
     labelEn: "I'm starting a new project and need an organized foundation",
-    serviceSlug: "startups",
-    serviceLabel: "حلول الشركات الناشئة",
+    pillarSlug: "admin-operations-support",
+    groupSlug: "institutional-structuring",
+    subServiceSlug: "process-restructuring",
   },
   {
     id: "systems",
     label: "أحتاج إلى اختيار الأنظمة والبرامج المناسبة",
     labelEn: "I need help choosing the right systems and software",
-    serviceSlug: "systems",
-    serviceLabel: "البرامج والأنظمة",
+    // لا خدمة فرعية واحدة تمثّل "اختيار الأنظمة" بصدق ضمن المجموعة الحالية
+    // (تكامل الأنظمة والاستضافة تحديدًا لا تعني الاختيار)، فتُفضَّل المجموعة.
+    pillarSlug: "ai-digital-solutions",
+    groupSlug: "systems-digital-infrastructure",
   },
   {
     id: "unsure",
     label: "لدي احتياج محدد ولا أعرف الخدمة المناسبة",
     labelEn: "I have a specific need but I'm not sure which service fits",
-    serviceSlug: "ops",
-    serviceLabel: "دعم التنظيم والتشغيل",
+    pillarSlug: "admin-operations-support",
   },
 ];
 

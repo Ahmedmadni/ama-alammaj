@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence, LayoutGroup } from "motion/react";
 import { Link } from "@tanstack/react-router";
 import { situations, LEAD_SOURCES, type Situation } from "@/data/journey";
-import type { Service } from "@/data/services";
+import { resolveSelection, type ServicePillarTaxonomy } from "@/data/service-taxonomy";
 import { SmartLeadForm } from "./smart-lead-form";
 import { useLanguage } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -19,11 +19,12 @@ const journeyStepsEn = ["Pick your need", "Fill your details", "Get your recomme
 
 /**
  * رحلة الخدمة الذكية — جسر تحويل مختصر بين قسم الخدمات و"لماذا AMA":
- * يختار الزائر الحالة الأقرب له فيصل مباشرة إلى خدمة قائمة فعلًا، مع تمرير
+ * يختار الزائر الحالة الأقرب له فتُحلّ إلى أدق عقدة حقيقية في التصنيف
+ * المعتمد (خدمة فرعية، أو مجموعة، أو قطاع عند غياب تطابق أدق)، مع تمرير
  * سياق (الخدمة + الحالة + المصدر) إلى نموذج الطلب بلا إعادة اختيار.
  * لا ادعاء بوجود ذكاء اصطناعي: التوجيه قائم على ربط ثابت ومعلن.
  */
-export function SmartJourney({ services }: { services: Service[] }) {
+export function SmartJourney({ pillars }: { pillars: readonly ServicePillarTaxonomy[] }) {
   const { language } = useLanguage();
   const isEn = language === "en";
   const steps = isEn ? journeyStepsEn : journeySteps;
@@ -32,7 +33,17 @@ export function SmartJourney({ services }: { services: Service[] }) {
   // حتى لو لم يكمل الطلب.
   const [unlocked, setUnlocked] = useState(false);
   const reduceMotion = useReducedMotionSafe();
-  const match = selected ? services.find((s) => s.id === selected.serviceSlug) : undefined;
+  const match = selected
+    ? resolveSelection(pillars, selected.pillarSlug, selected.groupSlug, selected.subServiceSlug)
+    : undefined;
+  // أدق مستوى فعلي وصلت إليه الحالة — خدمة فرعية إن وُجدت، وإلا مجموعة، وإلا القطاع.
+  const matchNode = match?.subService ?? match?.group ?? match?.pillar;
+  const matchTitle = matchNode ? (isEn ? matchNode.titleEn : matchNode.titleAr) : undefined;
+  const matchDesc = match
+    ? isEn
+      ? (match.subService?.shortDescEn ?? match.pillar.descriptionEn)
+      : (match.subService?.shortDescAr ?? match.pillar.descriptionAr)
+    : undefined;
   const activeStep = unlocked && match ? 2 : selected ? 1 : 0;
   const transition = reduceMotion
     ? { duration: 0 }
@@ -189,7 +200,7 @@ export function SmartJourney({ services }: { services: Service[] }) {
                   <SmartLeadForm
                     context={{
                       situation: selected.id,
-                      service: selected.serviceLabel,
+                      service: matchTitle ?? selected.label,
                       source: LEAD_SOURCES.smartJourney,
                       step: "smart-journey",
                     }}
@@ -197,7 +208,7 @@ export function SmartJourney({ services }: { services: Service[] }) {
                       setUnlocked(true);
                       trackUiEvent("smart_journey_recommendation", {
                         situation: selected.id,
-                        service: selected.serviceSlug,
+                        service: selected.pillarSlug,
                       });
                     }}
                     unlocked={unlocked}
@@ -218,8 +229,8 @@ export function SmartJourney({ services }: { services: Service[] }) {
                 >
                   <div className="grid gap-0 sm:grid-cols-[0.8fr_1.2fr]">
                     <img
-                      src={match.image}
-                      alt={match.title}
+                      src={match.pillar.image}
+                      alt={matchTitle ?? ""}
                       loading="lazy"
                       className="img-editorial h-40 w-full object-cover sm:h-full"
                     />
@@ -228,16 +239,18 @@ export function SmartJourney({ services }: { services: Service[] }) {
                         {isEn ? "Suggested solution" : "الحل المقترح"}
                       </span>
                       <h3 className="font-display mt-3 text-xl font-bold text-navy sm:text-2xl">
-                        {match.title}
+                        {matchTitle}
                       </h3>
                       <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                        {match.desc}
+                        {matchDesc}
                       </p>
                       <div className="mt-6 flex flex-wrap gap-3">
                         <Link
                           to="/request"
                           search={{
-                            service: selected.serviceLabel,
+                            pillar: match.pillar.slug,
+                            group: match.group?.slug,
+                            sub_service: match.subService?.slug,
                             situation: selected.id,
                             source: LEAD_SOURCES.smartJourney,
                           }}
@@ -247,7 +260,7 @@ export function SmartJourney({ services }: { services: Service[] }) {
                         </Link>
                         <Link
                           to="/solutions/$slug"
-                          params={{ slug: match.id }}
+                          params={{ slug: match.pillar.slug }}
                           className="rounded-full border border-hairline px-6 py-3 text-sm font-semibold text-navy transition-colors hover:border-primary hover:text-primary"
                         >
                           {isEn ? "Explore the service" : "استكشف الخدمة"}

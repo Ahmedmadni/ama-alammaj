@@ -10,8 +10,8 @@ import {
 } from "motion/react";
 import { Link } from "@tanstack/react-router";
 import { useHorizontalCarousel } from "@/hooks/use-horizontal-carousel";
-import { solutions, growthStages, whyUs, processSteps, projectStages, systems } from "@/data/site";
-import type { Service } from "@/data/services";
+import { growthStages, whyUs, processSteps, projectStages, systems } from "@/data/site";
+import type { ServicePillarTaxonomy } from "@/data/service-taxonomy";
 import { SectionHeader, CarouselArrows, Reveal } from "./section";
 import { SmartLeadForm } from "./smart-lead-form";
 import { ServiceDetailWithForm } from "./service-detail-with-form";
@@ -34,28 +34,7 @@ import {
 import { cn } from "@/lib/utils";
 import { motionDistance, motionDuration, motionEase } from "@/lib/motion-tokens";
 import { brandColors } from "@/lib/brand-colors";
-import { ServicePillarBrowser } from "@/components/masar/service-pillar-browser";
-import { SolutionCard } from "@/components/masar/solution-card";
-
-export function Solutions() {
-  return (
-    <section id="solutions" className="py-16 lg:py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <SectionHeader
-          eyebrow="الحلول"
-          title="حلول متكاملة تدعم كل جانب من مشروعك"
-          subtitle="اختر الحل المناسب لمرحلتك واطّلع على تفاصيله."
-          align="start"
-        />
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {solutions.map((s, i) => (
-            <SolutionCard key={s.id} s={s} index={i} />
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
+import { PillarCard } from "@/components/masar/pillar-card";
 
 export function GrowthJourney() {
   const [active, setActive] = useState(0);
@@ -514,16 +493,16 @@ export function WhyUsGrid({
  * لصفحة /solutions الكاملة.
  */
 export function HomeServices({
-  services,
+  pillars,
   compact = false,
 }: {
-  services: Service[];
+  pillars: readonly ServicePillarTaxonomy[];
   compact?: boolean;
 }) {
   const { language } = useLanguage();
   const isEn = language === "en";
   const state = useStickySectionCard();
-  if (services.length === 0) return null;
+  if (pillars.length === 0) return null;
 
   const section = (
     <section id="solutions" className={compact ? "py-10 lg:py-12" : "py-20 lg:py-28"}>
@@ -552,8 +531,10 @@ export function HomeServices({
           }
         />
 
-        <div className="mt-8">
-          <ServicePillarBrowser services={services} maxPerPillar={3} />
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {pillars.map((p, i) => (
+            <PillarCard key={p.slug} pillar={p} index={i} />
+          ))}
         </div>
       </div>
     </section>

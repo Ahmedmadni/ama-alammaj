@@ -383,7 +383,30 @@ export function Footer() {
     <>
       <TrustBadgesBar />
       <footer className="relative bg-navy pt-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        {/* دعوة عمل واضحة داخل الفوتر نفسه — يظهر في كل صفحة بصرف النظر عن
+            وجود CTASection أعلاها؛ "طلب خدمة" هنا زر كامل بعنوان ونص مساند،
+            لا رابطًا نصيًا صغيرًا فقط كما كان أسفل الفوتر سابقًا. */}
+        <div className="border-b border-primary-foreground/10 pb-10">
+          <div className="mx-auto flex max-w-7xl flex-col items-start gap-5 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div>
+              <h2 className="font-display text-xl font-bold text-primary-foreground sm:text-2xl">
+                {isEn ? "Ready to request a service?" : "جاهز لطلب خدمة؟"}
+              </h2>
+              <p className="mt-2 max-w-md text-sm leading-relaxed text-primary-foreground/65">
+                {isEn
+                  ? "Tell us what you need and our team will get back to you with a clear next step."
+                  : "أخبرنا باحتياجك وسيعود إليك فريقنا بخطوة عملية واضحة."}
+              </p>
+            </div>
+            <Link
+              to="/request"
+              className="inline-flex w-full items-center justify-center rounded-full bg-primary-foreground px-8 py-3.5 text-sm font-bold text-navy transition-colors hover:bg-white sm:w-auto sm:shrink-0"
+            >
+              {isEn ? "Request Service" : "طلب خدمة"}
+            </Link>
+          </div>
+        </div>
+        <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6">
           <motion.div
             initial={reduceMotion ? false : "hidden"}
             whileInView="visible"
