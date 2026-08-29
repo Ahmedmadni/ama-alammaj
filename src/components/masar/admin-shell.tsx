@@ -63,6 +63,12 @@ const mainNav = [
     perm: PERMISSIONS.requestsReadAll,
   },
   {
+    to: "/admin/communications" as const,
+    label: "مركز التواصل",
+    icon: "quote",
+    perm: PERMISSIONS.communicationsRead,
+  },
+  {
     to: "/admin/archive" as const,
     label: "الأرشيف",
     icon: "document",
