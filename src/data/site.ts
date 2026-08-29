@@ -23,8 +23,9 @@ export const navAnchors = [
   { label: "الحلول", labelEn: "Solutions", to: "/solutions" as const },
   { label: "أعمالنا", labelEn: "Our Work", to: "/portfolio" as const },
   {
-    label: "لماذا AMA BUSINESS SOLUTIONS",
-    labelEn: "Why AMA BUSINESS SOLUTIONS",
+    label: "لماذا AMA",
+    labelEn: "Why AMA",
+
     to: "/why-us" as const,
   },
   { label: "البرامج والأنظمة", labelEn: "Systems & Software", to: "/systems" as const },
