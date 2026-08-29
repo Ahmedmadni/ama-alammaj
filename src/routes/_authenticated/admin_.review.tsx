@@ -126,9 +126,7 @@ function ReviewPage() {
       assigned_to: assignee || null,
     };
     setItems((current) =>
-      current
-        .map((item) => (item.id === row.id ? next : item))
-        .filter(isActiveReviewRequest),
+      current.map((item) => (item.id === row.id ? next : item)).filter(isActiveReviewRequest),
     );
     toast.success(
       assignee
@@ -176,9 +174,7 @@ function ReviewPage() {
       return;
     }
     toast.success("تم اعتماد الطلب. اختر الموظف المسؤول لإرساله إلى التشغيل.");
-    setItems((prev) =>
-      prev.map((r) => (r.id === row.id ? { ...r, status: "qualified" } : r)),
-    );
+    setItems((prev) => prev.map((r) => (r.id === row.id ? { ...r, status: "qualified" } : r)));
     void refreshCount();
   }
 
