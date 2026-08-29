@@ -1,5 +1,5 @@
 import { sendAppEmail } from "@/lib/email/send-app-email.server";
-import type { CommunicationChannelAdapter } from "./adapters";
+import type { CommunicationChannelAdapter, CommunicationSendResult } from "./adapters";
 import { businessTemplateByKey } from "./templates";
 
 const escapeHtml = (value: string) =>
@@ -12,6 +12,47 @@ const escapeHtml = (value: string) =>
 
 const renderTemplate = (source: string, variables: Record<string, string>) =>
   source.replace(/{{\s*([a-zA-Z0-9_]+)\s*}}/g, (_, key: string) => variables[key] ?? "");
+
+function mapEmailResult(
+  result: Awaited<ReturnType<typeof sendAppEmail>>,
+): CommunicationSendResult {
+  if (result.sent) {
+    return {
+      status: "sent",
+      provider: "lovable-email",
+      ...(result.messageId ? { providerMessageId: result.messageId } : {}),
+    };
+  }
+  if (result.reason === "recipient_suppressed") {
+    return { status: "suppressed", provider: "lovable-email" };
+  }
+  return {
+    status: "failed",
+    provider: "lovable-email",
+    ...(result.code ? { errorCode: result.code } : {}),
+    errorMessage: result.message,
+  };
+}
+
+export async function sendManualCommunicationEmail(input: {
+  recipient: string;
+  subject: string;
+  body: string;
+  idempotencyKey: string;
+  templateKey?: string;
+}): Promise<CommunicationSendResult> {
+  const text = input.body.trim();
+  const htmlBody = escapeHtml(text).replaceAll("\n", "<br />");
+  const result = await sendAppEmail({
+    to: input.recipient,
+    subject: input.subject.trim(),
+    html: `<div dir="rtl" style="font-family:Arial,sans-serif;line-height:1.8;color:#0A104C"><p>${htmlBody}</p></div>`,
+    text,
+    label: input.templateKey ?? "communication-manual-email",
+    idempotencyKey: input.idempotencyKey,
+  });
+  return mapEmailResult(result);
+}
 
 export const emailCommunicationAdapter: CommunicationChannelAdapter = {
   channel: "email",
@@ -47,24 +88,6 @@ export const emailCommunicationAdapter: CommunicationChannelAdapter = {
       label: input.templateKey,
       idempotencyKey: input.idempotencyKey,
     });
-
-    if (result.sent) {
-      return {
-        status: "sent",
-        provider: "lovable-email",
-        ...(result.messageId ? { providerMessageId: result.messageId } : {}),
-      };
-    }
-
-    if (result.reason === "recipient_suppressed") {
-      return { status: "suppressed", provider: "lovable-email" };
-    }
-
-    return {
-      status: "failed",
-      provider: "lovable-email",
-      ...(result.code ? { errorCode: result.code } : {}),
-      errorMessage: result.message,
-    };
+    return mapEmailResult(result);
   },
 };
