@@ -77,8 +77,8 @@ const checks = [
         !source.includes("getBoundingClientRect") &&
         !source.includes("calculateStickyGeometry") &&
         !source.includes("marginBottom:") &&
-        !source.includes("useTransform") &&
-        !source.includes("useScroll")
+        !/\buseTransform\s*\(/.test(source) &&
+        !/\buseScroll\s*\(/.test(source)
       );
     },
   },
