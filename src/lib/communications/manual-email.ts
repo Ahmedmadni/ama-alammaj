@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import { isOperationalRequest } from "@/lib/operational-requests";
 import { businessTemplateByKey } from "./templates";
 
