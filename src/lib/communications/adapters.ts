@@ -1,10 +1,6 @@
 import type { CommunicationChannel } from "./events";
 
-export type CommunicationDeliveryStatus =
-  | "sent"
-  | "suppressed"
-  | "failed"
-  | "provider_not_configured";
+export type CommunicationDeliveryStatus = "sent" | "suppressed" | "failed" | "provider_not_configured";
 
 export interface CommunicationSendInput {
   recipient: string;
