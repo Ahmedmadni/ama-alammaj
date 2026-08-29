@@ -276,9 +276,7 @@ function RequestsPage() {
     const { error } = await supabase.from("service_requests").update({ status }).eq("id", id);
     if (error) return setMsg("تعذّر تحديث الحالة: " + error.message);
     setItems((prev) =>
-      prev
-        .map((r) => (r.id === id ? { ...r, status } : r))
-        .filter(isOperationalRequest),
+      prev.map((r) => (r.id === id ? { ...r, status } : r)).filter(isOperationalRequest),
     );
   }
 
