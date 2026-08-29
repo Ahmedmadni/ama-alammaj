@@ -5,7 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { AdminShell } from "@/components/masar/admin-shell";
 import { ReasonDialog } from "@/components/masar/reason-dialog";
 import { leadStatuses, leadStatusLabel } from "@/data/lead-status";
-import { isCurrentUserAdmin, notifyPendingChanged, PENDING_STATUS } from "@/lib/admin-review";
+import { isCurrentUserAdmin, notifyPendingChanged } from "@/lib/admin-review";
+import { isOperationalRequest, OPERATIONAL_STATUSES } from "@/lib/operational-requests";
 import { PERMISSIONS } from "@/lib/permissions";
 import {
   buildTemplateCsv,
@@ -17,7 +18,7 @@ import {
 import { cn } from "@/lib/utils";
 
 const title = "العملاء | AMA BUSINESS SOLUTIONS";
-const description = "متابعة العملاء المحتملين الواردين إلى AMA BUSINESS SOLUTIONS.";
+const description = "متابعة العملاء المعتمدين والمُسنَدين إلى فريق AMA BUSINESS SOLUTIONS.";
 
 export const Route = createFileRoute("/_authenticated/admin_/customers")({
   head: () => ({
@@ -60,9 +61,8 @@ const emptyDraft = {
   company: "",
   service: "",
   source: "إضافة يدوية",
-  // العميل المُضاف يدويًا معروف/مؤكَّد أصلًا للإدارة، فلا يُعامَل كطلب جديد
-  // بانتظار المراجعة (وإلا اختفى فورًا من القائمة بعد إضافته).
-  status: "contacted",
+  // كل عميل جديد يدخل دورة المراجعة أولًا، ثم يظهر هنا بعد الاعتماد والإسناد.
+  status: "new",
   notes: "",
 };
 
@@ -105,12 +105,11 @@ function CustomersPage() {
     const { data, error: err } = await supabase
       .from("service_requests")
       .select(SELECT)
-      // الطلبات الجديدة (بانتظار المراجعة) تُدار في «طلبات المراجعة» ولا
-      // تُعدّ عملاء بعد.
-      .neq("status", PENDING_STATUS)
+      .in("status", [...OPERATIONAL_STATUSES])
+      .not("assigned_to", "is", null)
       .order("created_at", { ascending: false });
     if (err) setError("تعذّر تحميل العملاء: " + err.message);
-    setItems((data ?? []) as Customer[]);
+    setItems(((data ?? []) as Customer[]).filter(isOperationalRequest));
     setLoading(false);
   }, []);
 
@@ -141,7 +140,9 @@ function CustomersPage() {
   async function updateStatus(id: string, status: string) {
     const { error: err } = await supabase.from("service_requests").update({ status }).eq("id", id);
     if (err) return setMsg("تعذّر تحديث الحالة: " + err.message);
-    setItems((prev) => prev.map((r) => (r.id === id ? { ...r, status } : r)));
+    setItems((prev) =>
+      prev.map((r) => (r.id === id ? { ...r, status } : r)).filter(isOperationalRequest),
+    );
   }
 
   async function saveNote(id: string) {
@@ -166,14 +167,15 @@ function CustomersPage() {
       company: draft.company.trim() || null,
       service: draft.service.trim() || "غير محدد",
       source: draft.source.trim() || "إضافة يدوية",
-      status: draft.status,
+      status: "new",
       notes: draft.notes.trim() || null,
     });
     setSaving(false);
     if (err) return setMsg("تعذّر إضافة العميل: " + err.message);
-    setMsg("تمت إضافة العميل.");
+    setMsg("تمت إضافة العميل إلى قائمة المراجعة لاعتماده وإسناده.");
     setAddOpen(false);
     setDraft({ ...emptyDraft });
+    notifyPendingChanged();
     await load();
   }
 
@@ -210,17 +212,18 @@ function CustomersPage() {
         company: r.company || null,
         service: r.service,
         source: r.source,
-        status: r.status,
+        status: "new",
         notes: r.notes || null,
       })),
     );
     setImporting(false);
     if (err) return setMsg("تعذّر الاستيراد: " + err.message);
-    setMsg(`تم استيراد ${valid.length} عميل بنجاح.`);
+    setMsg(`تم استيراد ${valid.length} سجل وإرساله إلى قائمة المراجعة.`);
     setPreview(null);
     setFileName("");
     setImportOpen(false);
     if (fileRef.current) fileRef.current.value = "";
+    notifyPendingChanged();
     await load();
   }
 
@@ -257,7 +260,7 @@ function CustomersPage() {
   return (
     <AdminShell
       title="العملاء"
-      description="متابعة العملاء المحتملين خلال مراحل التواصل، مع ملاحظات داخلية لكل عميل."
+      description="العملاء الذين تم اعتماد طلباتهم وإسنادها لموظف، مع ملاحظات داخلية لكل عميل."
     >
       <div className="flex flex-wrap gap-3">
         <button
@@ -299,6 +302,9 @@ function CustomersPage() {
           className="mt-6 rounded-3xl border border-hairline bg-background p-6 shadow-soft"
         >
           <h2 className="text-lg font-bold text-navy">إضافة عميل جديد</h2>
+          <p className="mt-2 text-xs text-muted-foreground">
+            سيُضاف السجل إلى قائمة المراجعة أولًا، ولن يظهر ضمن العملاء حتى الاعتماد والإسناد.
+          </p>
           <div className="mt-5 grid gap-4 md:grid-cols-2">
             <label className="text-sm font-semibold text-navy">
               اسم العميل *
@@ -353,20 +359,6 @@ function CustomersPage() {
                 className={cn(field, "mt-1.5 font-normal")}
               />
             </label>
-            <label className="text-sm font-semibold text-navy">
-              الحالة
-              <select
-                value={draft.status}
-                onChange={(e) => setDraft({ ...draft, status: e.target.value })}
-                className={cn(field, "mt-1.5 font-normal")}
-              >
-                {leadStatuses.map((s) => (
-                  <option key={s.value} value={s.value}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
-            </label>
             <label className="text-sm font-semibold text-navy md:col-span-2">
               ملاحظات
               <textarea
@@ -383,7 +375,7 @@ function CustomersPage() {
               disabled={saving}
               className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60"
             >
-              {saving ? "جارٍ الحفظ…" : "حفظ العميل"}
+              {saving ? "جارٍ الحفظ…" : "إرسال للمراجعة"}
             </button>
             <button
               type="button"
@@ -399,6 +391,9 @@ function CustomersPage() {
       {importOpen && (
         <div className="mt-6 rounded-3xl border border-hairline bg-background p-6 shadow-soft">
           <h2 className="text-lg font-bold text-navy">استيراد العملاء</h2>
+          <p className="mt-2 text-xs text-muted-foreground">
+            السجلات المستوردة تدخل قائمة المراجعة أولًا ثم تظهر هنا بعد الاعتماد والإسناد.
+          </p>
           <ol className="mt-4 space-y-2 text-sm text-navy/80">
             <li>
               <span className="font-semibold text-primary">١.</span> نزّل القالب واملأه في Excel.
@@ -462,7 +457,7 @@ function CustomersPage() {
                       <th className="p-3 text-start font-semibold">الاسم</th>
                       <th className="p-3 text-start font-semibold">الجوال</th>
                       <th className="p-3 text-start font-semibold">الشركة</th>
-                      <th className="p-3 text-start font-semibold">الحالة</th>
+                      <th className="p-3 text-start font-semibold">الحالة في الملف</th>
                       <th className="p-3 text-start font-semibold">النتيجة</th>
                     </tr>
                   </thead>
@@ -495,7 +490,7 @@ function CustomersPage() {
                                 مكرر — لن يُستورد
                               </span>
                             ) : (
-                              <span className="text-xs text-primary">جاهز</span>
+                              <span className="text-xs text-primary">جاهز للمراجعة</span>
                             )}
                           </td>
                         </tr>
@@ -512,7 +507,7 @@ function CustomersPage() {
                   disabled={importing || validCount === 0}
                   className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50"
                 >
-                  {importing ? "جارٍ الاستيراد…" : `تأكيد استيراد ${validCount} عميل`}
+                  {importing ? "جارٍ الاستيراد…" : `إرسال ${validCount} سجل للمراجعة`}
                 </button>
                 <button
                   type="button"
@@ -565,7 +560,7 @@ function CustomersPage() {
         <p className="mt-4 text-sm text-muted-foreground">جارٍ التحميل…</p>
       ) : filtered.length === 0 ? (
         <p className="mt-4 rounded-2xl border border-dashed border-hairline bg-background p-8 text-center text-sm text-muted-foreground">
-          لا يوجد عملاء مطابقون بعد.
+          لا يوجد عملاء معتمدون ومُسنَدون مطابقون بعد.
         </p>
       ) : (
         <ul className="mt-4 space-y-3">

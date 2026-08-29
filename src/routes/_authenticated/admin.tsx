@@ -4,6 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { AdminShell } from "@/components/masar/admin-shell";
 import { leadStatuses, leadStatusLabel } from "@/data/lead-status";
 import { actionTypeLabel, type RequestAction } from "@/data/request-actions";
+import { fetchPendingReviewCount } from "@/lib/admin-review";
+import { isOperationalRequest, OPERATIONAL_STATUSES } from "@/lib/operational-requests";
 import { PERMISSIONS } from "@/lib/permissions";
 
 const title = "لوحة التحكم | AMA BUSINESS SOLUTIONS";
@@ -31,6 +33,7 @@ type RequestRow = {
   status: string;
   source: string;
   created_at: string;
+  assigned_to: string | null;
 };
 
 type ProjectRow = {
@@ -43,8 +46,8 @@ type ProjectRow = {
 
 type ActionRow = RequestAction & { service_requests: { name: string } | null };
 
-const IN_PROGRESS = ["contacted", "following_up", "qualified", "customer"];
-const COMPLETED = ["completed", "closed"];
+const IN_PROGRESS = ["assigned", "contacted", "following_up", "customer"];
+const COMPLETED = ["completed"];
 const CUSTOMER = ["customer", "completed"];
 
 const formatDateTime = (iso: string) => {
@@ -68,17 +71,11 @@ function Kpi({ label, value }: { label: string; value: number }) {
 
 function AdminHome() {
   const { permissions } = useRouteContext({ from: "/_authenticated" });
-  // "إجمالي طلبات الخدمات" وما يتفرّع منها أرقام على مستوى المنشأة كلها، لا
-  // معنى لعرضها لمن يرى عبر RLS نطاقه الخاص فقط (كالمسوّق) — تظهر له عندها
-  // كأنها إجمالي عام بينما هي إحالاته هو فقط. تُعرض فقط لمن يملك
-  // requests.read_all، وتُخفى تمامًا لغيره بدل تضليله برقم جزئي بتسمية كلية.
   const canReadRequests = permissions.has(PERMISSIONS.requestsReadAll);
-  // "بانتظار المراجعة" يقود إلى /admin/review، وتلك الصفحة محجوبة بصلاحية
-  // requests.approve وحدها (المدير فقط حاليًا). عرض الرابط لمن لا يملكها
-  // يوصله دائمًا إلى شاشة "لا تملك صلاحية الوصول".
   const canApprove = permissions.has(PERMISSIONS.requestsApprove);
 
   const [requests, setRequests] = useState<RequestRow[]>([]);
+  const [pendingReviewCount, setPendingReviewCount] = useState(0);
   const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [servicesCount, setServicesCount] = useState(0);
   const [testimonialsCount, setTestimonialsCount] = useState(0);
@@ -89,13 +86,16 @@ function AdminHome() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const [r, p, s, t, a] = await Promise.all([
+      const [r, reviewCount, p, s, t, a] = await Promise.all([
         canReadRequests
           ? supabase
               .from("service_requests")
-              .select("id, name, service, status, source, created_at")
+              .select("id, name, service, status, source, created_at, assigned_to")
+              .in("status", [...OPERATIONAL_STATUSES])
+              .not("assigned_to", "is", null)
               .order("created_at", { ascending: false })
           : Promise.resolve({ data: [], error: null }),
+        canApprove ? fetchPendingReviewCount() : Promise.resolve(0),
         supabase
           .from("projects")
           .select("id, title, category, published, created_at")
@@ -115,7 +115,8 @@ function AdminHome() {
       if (cancelled) return;
       const err = r.error ?? p.error ?? s.error ?? t.error ?? a.error;
       if (err) setError("تعذّر تحميل بيانات اللوحة: " + err.message);
-      setRequests((r.data ?? []) as RequestRow[]);
+      setRequests(((r.data ?? []) as RequestRow[]).filter(isOperationalRequest));
+      setPendingReviewCount(reviewCount);
       setProjects((p.data ?? []) as ProjectRow[]);
       setServicesCount(s.count ?? 0);
       setTestimonialsCount(t.count ?? 0);
@@ -125,7 +126,7 @@ function AdminHome() {
     return () => {
       cancelled = true;
     };
-  }, [canReadRequests]);
+  }, [canReadRequests, canApprove]);
 
   const stats = useMemo(() => {
     const byStatus = new Map<string, number>();
@@ -136,7 +137,6 @@ function AdminHome() {
     }
     return {
       total: requests.length,
-      isNew: requests.filter((r) => r.status === "new").length,
       inProgress: requests.filter((r) => IN_PROGRESS.includes(r.status)).length,
       completed: requests.filter((r) => COMPLETED.includes(r.status)).length,
       customers: requests.filter((r) => CUSTOMER.includes(r.status)).length,
@@ -170,7 +170,7 @@ function AdminHome() {
               <span className="shrink-0 text-sm font-semibold text-primary">فتح ←</span>
             </Link>
           )}
-          {canApprove && stats.isNew > 0 && (
+          {canApprove && pendingReviewCount > 0 && (
             <Link
               to="/admin/review"
               className="flex items-center gap-4 rounded-2xl border border-primary/25 bg-sky/50 p-5 transition-colors hover:bg-sky focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -194,7 +194,7 @@ function AdminHome() {
               <span className="min-w-0 flex-1">
                 <span className="block font-bold text-navy">طلبات بانتظار المراجعة</span>
                 <span className="block text-sm text-navy/70">
-                  {stats.isNew} طلب جديد — راجع البيانات ثم اعتمد أو ارفض قبل إضافتها إلى العملاء.
+                  {pendingReviewCount} طلب يحتاج اعتمادًا أو إسنادًا قبل انتقاله إلى التشغيل.
                 </span>
               </span>
               <span className="shrink-0 text-sm font-semibold text-primary">مراجعة ←</span>
@@ -203,8 +203,7 @@ function AdminHome() {
           <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {canReadRequests && (
               <>
-                <Kpi label="إجمالي طلبات الخدمات" value={stats.total} />
-                <Kpi label="الطلبات الجديدة" value={stats.isNew} />
+                <Kpi label="إجمالي طلبات الخدمات التشغيلية" value={stats.total} />
                 <Kpi label="الطلبات قيد المعالجة" value={stats.inProgress} />
                 <Kpi label="الطلبات المكتملة" value={stats.completed} />
                 <Kpi label="إجمالي العملاء" value={stats.customers} />
@@ -229,7 +228,7 @@ function AdminHome() {
                       </li>
                     ))}
                   {stats.total === 0 && (
-                    <li className="text-sm text-muted-foreground">لا توجد طلبات بعد</li>
+                    <li className="text-sm text-muted-foreground">لا توجد طلبات تشغيلية بعد</li>
                   )}
                 </ul>
               </div>
@@ -274,7 +273,7 @@ function AdminHome() {
                     </li>
                   ))}
                   {requests.length === 0 && (
-                    <li className="py-2 text-sm text-muted-foreground">لا توجد طلبات</li>
+                    <li className="py-2 text-sm text-muted-foreground">لا توجد طلبات تشغيلية</li>
                   )}
                 </ul>
               </div>

@@ -8,6 +8,7 @@ import { leadStatuses, leadStatusLabel, isIncomplete } from "@/data/lead-status"
 import { situationById } from "@/data/journey";
 import { actionTypes, actionTypeLabel, type RequestAction } from "@/data/request-actions";
 import { notifyPendingChanged } from "@/lib/admin-review";
+import { isOperationalRequest, OPERATIONAL_STATUSES } from "@/lib/operational-requests";
 import { PERMISSIONS } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 
@@ -157,9 +158,11 @@ function RequestsPage() {
     const { data, error } = await supabase
       .from("service_requests")
       .select(SELECT)
+      .in("status", [...OPERATIONAL_STATUSES])
+      .not("assigned_to", "is", null)
       .order("created_at", { ascending: false });
     if (error) setMsg("تعذّر تحميل الطلبات: " + error.message);
-    setItems((data ?? []) as ServiceRequest[]);
+    setItems(((data ?? []) as ServiceRequest[]).filter(isOperationalRequest));
     setLoading(false);
   }
 
@@ -272,7 +275,9 @@ function RequestsPage() {
   async function updateStatus(id: string, status: string) {
     const { error } = await supabase.from("service_requests").update({ status }).eq("id", id);
     if (error) return setMsg("تعذّر تحديث الحالة: " + error.message);
-    setItems((prev) => prev.map((r) => (r.id === id ? { ...r, status } : r)));
+    setItems((prev) =>
+      prev.map((r) => (r.id === id ? { ...r, status } : r)).filter(isOperationalRequest),
+    );
   }
 
   async function submitAction(requestId: string) {
@@ -340,7 +345,7 @@ function RequestsPage() {
   return (
     <AdminShell
       title="طلبات الخدمات"
-      description="الطلبات الواردة من نموذج طلب الخدمة في الموقع، الأحدث أولًا."
+      description="الطلبات المعتمدة والمُسنَدة لموظف، الأحدث أولًا."
     >
       {msg && (
         <p className="mb-4 rounded-2xl border border-hairline bg-background p-4 text-sm text-primary">
@@ -442,8 +447,6 @@ function RequestsPage() {
                   onChange={(e) => updateStatus(r.id, e.target.value)}
                   className="rounded-full border border-hairline bg-background px-3 py-1.5 text-xs font-semibold text-navy"
                 >
-                  {/* الخيار الحالي يبقى ظاهرًا دائمًا حتى لو كان من الحالات المحجوبة عن هذا المستخدم،
-                      وإلا اختفت القيمة المختارة فعليًا من القائمة. */}
                   {!visibleStatuses.some((s) => s.value === r.status) && (
                     <option value={r.status}>{leadStatusLabel(r.status)}</option>
                   )}
@@ -517,9 +520,6 @@ function RequestsPage() {
                       {formatDateTime(r.last_activity_at)}
                     </p>
 
-                    {/* اعتماد قيمة الخدمة — للمدير فقط؛ هذه القيمة تُحتسب عليها
-                        نقاط الإحالة. عرض القيمة المعتمدة مقصور على من يملك
-                        رؤية المبيعات (read_all)، فلا تتسرّب للمسوّق. */}
                     {(canConfirmValue || (canViewSalesValue && r.value_confirmed_at)) && (
                       <div className="mt-2 rounded-xl border border-hairline bg-mist p-3">
                         <p className="text-xs font-bold text-navy">قيمة الخدمة</p>

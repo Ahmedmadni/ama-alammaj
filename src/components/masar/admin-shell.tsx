@@ -63,6 +63,12 @@ const mainNav = [
     perm: PERMISSIONS.requestsReadAll,
   },
   {
+    to: "/admin/archive" as const,
+    label: "الأرشيف",
+    icon: "document",
+    perm: PERMISSIONS.requestsReadAll,
+  },
+  {
     to: "/admin/referrals" as const,
     label: "إحالاتي ونقاطي",
     icon: "share",
@@ -208,9 +214,6 @@ export function AdminShell({
     supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? null));
   }, []);
 
-  // شارة "طلبات المراجعة" — تُعاد عند فتح اللوحة/تغيّر الصفحة، وتتحدّث فورًا
-  // أيضًا عبر إشارة notifyPendingChanged() التي تُطلقها صفحة المراجعة بعد أي
-  // اعتماد/رفض/حذف، دون الحاجة إلى تنقّل بين الصفحات.
   useEffect(() => {
     let cancelled = false;
     const refresh = () => {
@@ -226,7 +229,6 @@ export function AdminShell({
     };
   }, [pathname]);
 
-  // إغلاق الدرج عند الانتقال لصفحة أخرى، ومنع تمرير الخلفية أثناء فتحه.
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
     if (typeof document === "undefined") return;
@@ -274,12 +276,10 @@ export function AdminShell({
 
   return (
     <div className="min-h-screen bg-mist">
-      {/* الشريط الجانبي الثابت — يمين الشاشة في RTL */}
       <aside className="fixed inset-y-0 start-0 z-40 hidden w-72 flex-col border-e border-hairline bg-background lg:flex">
         {sidebarBody}
       </aside>
 
-      {/* درج الجوال واللوحي */}
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <button

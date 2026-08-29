@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { REVIEW_STATUSES, isActiveReviewRequest } from "@/lib/operational-requests";
 
 /**
  * أدوات مشتركة لقائمة "مراجعة الطلبات":
@@ -6,8 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
  * - عدّاد الطلبات بانتظار المراجعة + حدث بسيط لتحديثه في الشريط الجانبي بعد أي عملية.
  */
 
+export { REVIEW_STATUSES };
 export const PENDING_STATUS = "new";
-export const REVIEW_STATUSES = ["incomplete", PENDING_STATUS] as const;
 const REFRESH_EVENT = "ama:pending-requests-changed";
 
 export async function isCurrentUserAdmin(): Promise<boolean> {
@@ -25,15 +26,15 @@ export async function isCurrentUserAdmin(): Promise<boolean> {
 }
 
 export async function fetchPendingReviewCount(): Promise<number> {
-  const { count, error } = await supabase
+  const { data, error } = await supabase
     .from("service_requests")
-    .select("id", { count: "exact", head: true })
+    .select("status, assigned_to")
     .in("status", [...REVIEW_STATUSES]);
   if (error) return 0;
-  return count ?? 0;
+  return (data ?? []).filter(isActiveReviewRequest).length;
 }
 
-/** يُستدعى بعد اعتماد/رفض/حذف طلب حتى يُحدَّث الـ badge فورًا. */
+/** يُستدعى بعد اعتماد/رفض/حذف/إسناد طلب حتى يُحدَّث الـ badge فورًا. */
 export function notifyPendingChanged() {
   if (typeof window !== "undefined") window.dispatchEvent(new Event(REFRESH_EVENT));
 }
