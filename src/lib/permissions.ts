@@ -30,6 +30,9 @@ export const PERMISSIONS = {
   contentManage: "content.manage",
   catalogManage: "catalog.manage",
   settingsManage: "settings.manage",
+  communicationsRead: "communications.read",
+  communicationsSend: "communications.send",
+  communicationsManage: "communications.manage",
 } as const;
 
 export type PermissionKey = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
