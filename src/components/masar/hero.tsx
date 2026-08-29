@@ -23,10 +23,6 @@ export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const storyEnabled = useScrollStoryEnabled(768);
 
-  // انتقال تسليم خفيف بين الهيرو والقسم التالي: أثناء تمرير ارتفاع الهيرو
-  // نفسه فقط (لا تثبيت/pin)، يخفت المحتوى ويرتفع قليلًا فيشعر الانتقال
-  // بالنية دون تأخير وصول الزائر إلى المحتوى أو حجب الأزرار. يُعطَّل على
-  // الجوال وعند تفعيل تقليل الحركة (راجع useScrollStoryEnabled).
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end start"],
@@ -56,9 +52,7 @@ export function Hero() {
           isEn ? "object-[70%_center]" : "object-[30%_center]"
         }`}
       />
-      {/* فيكتور خلفية الهيرو أسفل التدرّج مباشرة، فيخفت تحته حيث يقع النص. */}
       <HeroBackground className="-z-[15]" />
-      {/* التدرّج يبدأ من جهة النص: يمينًا في العربية ويسارًا في الإنجليزية. */}
       <div
         className={
           isEn
@@ -75,7 +69,7 @@ export function Hero() {
       <div className="relative mx-auto flex min-h-[92vh] max-w-7xl flex-col justify-center px-4 pt-32 pb-20 sm:px-6 lg:pt-40 lg:pb-24">
         <motion.div
           style={storyEnabled ? { opacity: contentOpacity, y: contentY, scale: contentScale } : {}}
-          className="grid items-center gap-12 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16"
+          className="max-w-3xl"
         >
           <div className="max-w-2xl">
             <motion.span
@@ -94,7 +88,7 @@ export function Hero() {
               initial={{ opacity: 0, y: 22 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.75, delay: 0.1, ease: motionEase }}
-              className="font-display text-shadow-hero max-w-[14ch] text-[clamp(2.25rem,5vw,3.5rem)] font-semibold leading-[1.3] tracking-[-0.03em] text-balance text-primary-foreground"
+              className="font-display text-shadow-hero max-w-[14ch] text-[clamp(2rem,4.2vw,3rem)] font-semibold leading-[1.22] tracking-[-0.03em] text-balance text-primary-foreground"
             >
               {isEn ? (
                 <>
@@ -166,9 +160,7 @@ export function Hero() {
               ))}
             </div>
           </div>
-
         </motion.div>
-
       </div>
 
       <motion.a
@@ -179,10 +171,7 @@ export function Hero() {
         className="absolute bottom-5 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[0.65rem] font-semibold text-primary-foreground/60 md:flex"
       >
         {isEn ? "Discover the journey" : "اكتشف الرحلة"}
-        <span
-          className="flex h-8 w-5 justify-center rounded-full border border-white/30 p-1"
-          aria-hidden
-        >
+        <span className="flex h-8 w-5 justify-center rounded-full border border-white/30 p-1" aria-hidden>
           <motion.span
             className="h-1.5 w-1.5 rounded-full bg-sky"
             animate={{ y: [0, 12, 0], opacity: [1, 0.35, 1] }}
@@ -190,6 +179,46 @@ export function Hero() {
           />
         </span>
       </motion.a>
+    </section>
+  );
+}
+
+export function GrowthMap() {
+  const { language } = useLanguage();
+  const isEn = language === "en";
+
+  return (
+    <section aria-label={isEn ? "AMA delivery journey" : "مسار عمل AMA"} className="bg-background py-8 sm:py-10">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: motionDuration.reveal, ease: motionEase }}
+          className="overflow-hidden rounded-[2rem] border border-hairline bg-navy p-6 shadow-lift sm:p-8 lg:p-10"
+        >
+          <div className="flex flex-col gap-7 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-xl">
+              <span className="text-xs font-bold uppercase tracking-[0.18em] text-sky">
+                {isEn ? "Growth map" : "خارطة النمو"}
+              </span>
+              <h2 className="mt-3 font-display text-2xl font-semibold leading-tight text-primary-foreground sm:text-3xl">
+                {isEn ? "A clear path from priority to measurable launch" : "مسار واضح من ترتيب الأولوية إلى إطلاق قابل للقياس"}
+              </h2>
+            </div>
+            <ol className="grid flex-1 gap-3 sm:grid-cols-3 lg:max-w-2xl">
+              {journeyMap.map((step) => (
+                <li key={step.no} className="rounded-2xl border border-white/15 bg-white/[0.06] p-4">
+                  <span className="font-display text-xs font-black tabular-nums text-sky">{step.no}</span>
+                  <span className="mt-2 block text-sm font-semibold text-primary-foreground">
+                    {isEn ? step.en : step.ar}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </motion.div>
+      </div>
     </section>
   );
 }
@@ -212,19 +241,14 @@ export function TrustStrip() {
             transition={{ duration: 0.4, delay: i * 0.06 }}
             className="group relative overflow-hidden rounded-2xl border border-hairline bg-background p-4 shadow-soft transition-[transform,border-color,box-shadow] hover:-translate-y-1 hover:border-primary/25 hover:shadow-lift sm:p-5"
           >
-            <span
-              className="absolute -left-2 -top-4 font-display text-6xl font-black text-primary/[0.045]"
-              aria-hidden
-            >
+            <span className="absolute -left-2 -top-4 font-display text-6xl font-black text-primary/[0.045]" aria-hidden>
               {String(i + 1).padStart(2, "0")}
             </span>
             <span className="mb-3 flex items-center gap-2" aria-hidden>
               <span className="h-2 w-2 rounded-full bg-primary transition-transform group-hover:scale-150" />
               <span className="h-px w-8 bg-primary/25" />
             </span>
-            <span className="relative text-sm font-bold text-navy">
-              {isEn ? item.titleEn : item.title}
-            </span>
+            <span className="relative text-sm font-bold text-navy">{isEn ? item.titleEn : item.title}</span>
             <span className="relative mt-1 block text-xs leading-relaxed text-muted-foreground">
               {isEn ? item.descEn : item.desc}
             </span>
