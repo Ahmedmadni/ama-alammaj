@@ -170,9 +170,7 @@ function ArchivePage() {
               <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 border-t border-hairline pt-3 text-xs text-muted-foreground">
                 <span>المصدر: {row.source}</span>
                 <span>أنشئ: {new Date(row.created_at).toLocaleDateString("ar-SA")}</span>
-                <span>
-                  آخر نشاط: {new Date(row.last_activity_at).toLocaleDateString("ar-SA")}
-                </span>
+                <span>آخر نشاط: {new Date(row.last_activity_at).toLocaleDateString("ar-SA")}</span>
               </div>
             </li>
           ))}
