@@ -20,7 +20,8 @@ export const Route = createFileRoute("/_authenticated/admin_/communications")({
   component: CommunicationsPage,
 });
 
-type SectionKey = "overview" | "history" | "compose" | "templates" | "automations" | "delivery" | "settings";
+type SectionKey =
+  "overview" | "history" | "compose" | "templates" | "automations" | "delivery" | "settings";
 
 const sections: { key: SectionKey; label: string }[] = [
   { key: "overview", label: "نظرة عامة" },
@@ -244,7 +245,7 @@ function CommunicationsPage() {
               </div>
               <p className="mt-2 text-sm text-muted-foreground">{event.description}</p>
               <p className="mt-3 text-xs text-navy/50">
-                القنوات الافتراضية: {event.defaultChannels.join(" + ")} · المتغيرات: {" "}
+                القنوات الافتراضية: {event.defaultChannels.join(" + ")} · المتغيرات:{" "}
                 {event.requiredVariables.join(" · ")}
               </p>
             </article>
