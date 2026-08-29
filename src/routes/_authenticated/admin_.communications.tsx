@@ -20,14 +20,7 @@ export const Route = createFileRoute("/_authenticated/admin_/communications")({
   component: CommunicationsPage,
 });
 
-type SectionKey =
-  | "overview"
-  | "history"
-  | "compose"
-  | "templates"
-  | "automations"
-  | "delivery"
-  | "settings";
+type SectionKey = "overview" | "history" | "compose" | "templates" | "automations" | "delivery" | "settings";
 
 const sections: { key: SectionKey; label: string }[] = [
   { key: "overview", label: "نظرة عامة" },
@@ -42,7 +35,13 @@ const sections: { key: SectionKey; label: string }[] = [
 const field =
   "w-full rounded-xl border border-hairline bg-background px-4 py-2.5 text-sm outline-none focus:border-primary";
 
-function StatusPill({ children, tone = "neutral" }: { children: React.ReactNode; tone?: "ok" | "warn" | "neutral" }) {
+function StatusPill({
+  children,
+  tone = "neutral",
+}: {
+  children: React.ReactNode;
+  tone?: "ok" | "warn" | "neutral";
+}) {
   return (
     <span
       className={cn(
@@ -74,8 +73,8 @@ function CommunicationsPage() {
     return (
       <AdminShell title="مركز التواصل" description="البريد وواتساب والرسائل التلقائية.">
         <p className="rounded-2xl border border-hairline bg-background p-6 text-sm text-muted-foreground">
-          لا تملك صلاحية قراءة مركز التواصل. بعد تطبيق ترحيل Phase 1 ستظهر الصلاحيات الجديدة
-          للأدوار المصرح لها.
+          لا تملك صلاحية قراءة مركز التواصل. بعد تطبيق ترحيل Phase 1 ستظهر الصلاحيات الجديدة للأدوار
+          المصرح لها.
         </p>
       </AdminShell>
     );
