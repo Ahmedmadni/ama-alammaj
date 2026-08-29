@@ -10,6 +10,16 @@ export const OPERATIONAL_STATUSES = [
 
 export const ARCHIVE_STATUSES = ["rejected", "closed", "cancelled", "not_interested"] as const;
 
+export const EDITABLE_OPERATIONAL_STATUSES = [
+  "contacted",
+  "following_up",
+  "customer",
+  "completed",
+  "closed",
+  "cancelled",
+  "not_interested",
+] as const;
+
 type RequestLifecycle = {
   status: string;
   assigned_to: string | null;
