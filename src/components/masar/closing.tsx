@@ -384,7 +384,6 @@ export function Footer() {
       <TrustBadgesBar />
       <footer className="relative bg-navy pt-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-
           <motion.div
             initial={reduceMotion ? false : "hidden"}
             whileInView="visible"
