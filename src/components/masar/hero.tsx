@@ -171,7 +171,10 @@ export function Hero() {
         className="absolute bottom-5 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[0.65rem] font-semibold text-primary-foreground/60 md:flex"
       >
         {isEn ? "Discover the journey" : "اكتشف الرحلة"}
-        <span className="flex h-8 w-5 justify-center rounded-full border border-white/30 p-1" aria-hidden>
+        <span
+          className="flex h-8 w-5 justify-center rounded-full border border-white/30 p-1"
+          aria-hidden
+        >
           <motion.span
             className="h-1.5 w-1.5 rounded-full bg-sky"
             animate={{ y: [0, 12, 0], opacity: [1, 0.35, 1] }}
@@ -188,7 +191,10 @@ export function GrowthMap() {
   const isEn = language === "en";
 
   return (
-    <section aria-label={isEn ? "AMA delivery journey" : "مسار عمل AMA"} className="bg-background py-8 sm:py-10">
+    <section
+      aria-label={isEn ? "AMA delivery journey" : "مسار عمل AMA"}
+      className="bg-background py-8 sm:py-10"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
@@ -203,13 +209,20 @@ export function GrowthMap() {
                 {isEn ? "Growth map" : "خارطة النمو"}
               </span>
               <h2 className="mt-3 font-display text-2xl font-semibold leading-tight text-primary-foreground sm:text-3xl">
-                {isEn ? "A clear path from priority to measurable launch" : "مسار واضح من ترتيب الأولوية إلى إطلاق قابل للقياس"}
+                {isEn
+                  ? "A clear path from priority to measurable launch"
+                  : "مسار واضح من ترتيب الأولوية إلى إطلاق قابل للقياس"}
               </h2>
             </div>
             <ol className="grid flex-1 gap-3 sm:grid-cols-3 lg:max-w-2xl">
               {journeyMap.map((step) => (
-                <li key={step.no} className="rounded-2xl border border-white/15 bg-white/[0.06] p-4">
-                  <span className="font-display text-xs font-black tabular-nums text-sky">{step.no}</span>
+                <li
+                  key={step.no}
+                  className="rounded-2xl border border-white/15 bg-white/[0.06] p-4"
+                >
+                  <span className="font-display text-xs font-black tabular-nums text-sky">
+                    {step.no}
+                  </span>
                   <span className="mt-2 block text-sm font-semibold text-primary-foreground">
                     {isEn ? step.en : step.ar}
                   </span>
@@ -241,14 +254,19 @@ export function TrustStrip() {
             transition={{ duration: 0.4, delay: i * 0.06 }}
             className="group relative overflow-hidden rounded-2xl border border-hairline bg-background p-4 shadow-soft transition-[transform,border-color,box-shadow] hover:-translate-y-1 hover:border-primary/25 hover:shadow-lift sm:p-5"
           >
-            <span className="absolute -left-2 -top-4 font-display text-6xl font-black text-primary/[0.045]" aria-hidden>
+            <span
+              className="absolute -left-2 -top-4 font-display text-6xl font-black text-primary/[0.045]"
+              aria-hidden
+            >
               {String(i + 1).padStart(2, "0")}
             </span>
             <span className="mb-3 flex items-center gap-2" aria-hidden>
               <span className="h-2 w-2 rounded-full bg-primary transition-transform group-hover:scale-150" />
               <span className="h-px w-8 bg-primary/25" />
             </span>
-            <span className="relative text-sm font-bold text-navy">{isEn ? item.titleEn : item.title}</span>
+            <span className="relative text-sm font-bold text-navy">
+              {isEn ? item.titleEn : item.title}
+            </span>
             <span className="relative mt-1 block text-xs leading-relaxed text-muted-foreground">
               {isEn ? item.descEn : item.desc}
             </span>
