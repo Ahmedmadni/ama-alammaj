@@ -7,12 +7,13 @@ import { ReasonDialog } from "@/components/masar/reason-dialog";
 import { leadStatusLabel } from "@/data/lead-status";
 import { situationById } from "@/data/journey";
 import { REVIEW_STATUSES, fetchPendingReviewCount, notifyPendingChanged } from "@/lib/admin-review";
+import { isActiveReviewRequest } from "@/lib/operational-requests";
 import { PERMISSIONS } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n";
 
 const title = "مراجعة الطلبات | AMA BUSINESS SOLUTIONS";
-const description = "مراجعة الطلبات الجديدة الواردة إلى AMA BUSINESS SOLUTIONS واعتمادها أو رفضها.";
+const description = "مراجعة الطلبات واعتمادها ثم إسنادها قبل انتقالها إلى التشغيل.";
 
 export const Route = createFileRoute("/_authenticated/admin_/review")({
   head: () => ({
@@ -52,12 +53,6 @@ const field =
 
 const PAGE_SIZE = 10;
 
-/**
- * لا يوجد عمود مخصّص لمصدر النموذج. لكن نموذج طلب الخدمة الكامل يُرسل
- * دائمًا stage/budget غير فارغَين (لهما قيمة افتراضية)، بينما النموذج
- * المبسّط لا يجمع هذين الحقلين إطلاقًا — فوجود أحدهما علامة موثوقة على
- * أن الطلب جاء من النموذج الكامل.
- */
 const formOriginLabel = (r: Pick<PendingRequest, "stage" | "budget">) =>
   r.stage || r.budget ? "طلب خدمة كامل" : "نموذج مبسط";
 
@@ -73,8 +68,6 @@ function ReviewPage() {
   const { permissions } = useRouteContext({ from: "/_authenticated" });
   const { language } = useLanguage();
   const isEn = language === "en";
-  // الاعتماد صلاحية لا دور: يستطيع المدير مراجعة الطلبات دون منحه صلاحيات
-  // مدير النظام الكاملة.
   const canApprove = permissions.has(PERMISSIONS.requestsApprove);
   const canAssign = permissions.has(PERMISSIONS.requestsAssign);
   const [items, setItems] = useState<PendingRequest[]>([]);
@@ -101,7 +94,7 @@ function ReviewPage() {
     ]);
     const { data, error } = requests;
     if (error) toast.error("تعذّر تحميل الطلبات: " + error.message);
-    setItems((data ?? []) as PendingRequest[]);
+    setItems(((data ?? []) as PendingRequest[]).filter(isActiveReviewRequest));
     setAssignees(
       ((directory.data ?? []) as Assignee[]).filter((u) =>
         u.roles.some((role) => ["admin", "manager", "employee", "support"].includes(role)),
@@ -127,12 +120,26 @@ function ReviewPage() {
       toast.error(isEn ? "Couldn't update the assignee." : "تعذّر تحديث الموظف المسؤول.");
       return;
     }
+    const next = {
+      ...row,
+      status: assignee ? "assigned" : row.status,
+      assigned_to: assignee || null,
+    };
     setItems((current) =>
-      current.map((item) =>
-        item.id === row.id ? { ...item, assigned_to: assignee || null } : item,
-      ),
+      current
+        .map((item) => (item.id === row.id ? next : item))
+        .filter(isActiveReviewRequest),
     );
-    toast.success(isEn ? "Assignee updated." : "تم تحديث الموظف المسؤول.");
+    toast.success(
+      assignee
+        ? isEn
+          ? "Request assigned and moved to operations."
+          : "تم إسناد الطلب ونقله إلى التشغيل."
+        : isEn
+          ? "Assignee updated."
+          : "تم تحديث الموظف المسؤول.",
+    );
+    void refreshCount();
   }
 
   const filtered = useMemo(() => {
@@ -168,8 +175,10 @@ function ReviewPage() {
       toast.error("تعذّر اعتماد الطلب: " + error.message);
       return;
     }
-    toast.success("تم اعتماد الطلب ونقله إلى مسار العملاء.");
-    setItems((prev) => prev.filter((r) => r.id !== row.id));
+    toast.success("تم اعتماد الطلب. اختر الموظف المسؤول لإرساله إلى التشغيل.");
+    setItems((prev) =>
+      prev.map((r) => (r.id === row.id ? { ...r, status: "qualified" } : r)),
+    );
     void refreshCount();
   }
 
@@ -186,7 +195,9 @@ function ReviewPage() {
       toast.error((mode === "reject" ? "تعذّر رفض الطلب: " : "تعذّر حذف الطلب: ") + error.message);
       return;
     }
-    toast.success(mode === "reject" ? "تم رفض الطلب." : "تم حذف الطلب وتسجيله في السجل.");
+    toast.success(
+      mode === "reject" ? "تم رفض الطلب ونقله إلى الأرشيف." : "تم حذف الطلب وتسجيله في السجل.",
+    );
     setDialog(null);
     setItems((prev) => prev.filter((r) => r.id !== row.id));
     void refreshCount();
@@ -210,7 +221,7 @@ function ReviewPage() {
   return (
     <AdminShell
       title="مراجعة الطلبات"
-      description="الطلبات الجديدة بانتظار الاعتماد أو الرفض قبل انتقالها إلى مسار العملاء."
+      description="يبقى الطلب هنا حتى يتم اعتماده ثم إسناده لموظف. بعدها فقط ينتقل إلى طلبات الخدمات والعملاء."
     >
       <div className="flex flex-wrap gap-3">
         <input
@@ -249,7 +260,7 @@ function ReviewPage() {
       </div>
 
       <p className="mt-6 text-sm font-semibold text-muted-foreground">
-        {filtered.length} طلب بانتظار المراجعة
+        {filtered.length} طلب بانتظار الاعتماد أو الإسناد
       </p>
 
       {loading ? (
@@ -327,7 +338,7 @@ function ReviewPage() {
               </div>
 
               <div className="mt-4 flex flex-wrap gap-3">
-                {canAssign && (
+                {canAssign && r.status === "qualified" && (
                   <label className="flex items-center gap-2 text-sm font-semibold text-navy">
                     {isEn ? "Assignee" : "الموظف المسؤول"}
                     <select
@@ -336,7 +347,7 @@ function ReviewPage() {
                       onChange={(event) => void assign(r, event.target.value)}
                       className={cn(field, "w-auto min-w-44")}
                     >
-                      <option value="">{isEn ? "Unassigned" : "غير مسند"}</option>
+                      <option value="">{isEn ? "Choose assignee" : "اختر الموظف"}</option>
                       {assignees.map((assignee) => (
                         <option key={assignee.user_id} value={assignee.user_id}>
                           {assignee.display_name}
@@ -364,6 +375,11 @@ function ReviewPage() {
                       رفض
                     </button>
                   </>
+                )}
+                {r.status === "qualified" && (
+                  <span className="inline-flex items-center rounded-full bg-sky px-4 py-2 text-xs font-semibold text-primary">
+                    معتمد — بانتظار الإسناد
+                  </span>
                 )}
                 {canApprove && (
                   <button
@@ -408,7 +424,7 @@ function ReviewPage() {
       <ReasonDialog
         open={dialog?.mode === "reject"}
         title="رفض الطلب"
-        description="سيُسجَّل السبب في سجل الإجراءات وتتحول حالة الطلب إلى «مرفوض»."
+        description="سيُسجَّل السبب في سجل الإجراءات وتتحول حالة الطلب إلى «مرفوض» ويظهر في الأرشيف."
         confirmLabel="تأكيد الرفض"
         busy={busyId !== null}
         onCancel={() => setDialog(null)}
