@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import { sendAppEmail } from "@/lib/email/send-app-email.server";
 import type { CommunicationChannelAdapter, CommunicationSendResult } from "./adapters";
 import { businessTemplateByKey } from "./templates";
