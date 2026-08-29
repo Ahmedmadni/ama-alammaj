@@ -68,31 +68,27 @@ const checks = [
     },
   },
   {
-    name: "sticky cards use measured cover distance",
+    name: "homepage cards remain in normal document flow",
     pass: () => {
       const source = read("src/components/masar/stacked-sections.tsx");
-      const geometry = read("src/lib/sticky-geometry.ts");
-      const tests = read("src/lib/sticky-geometry.test.ts");
       return (
-        source.includes("coverDistanceRef") &&
-        source.includes("ResizeObserver") &&
-        source.includes("calculateStickyGeometry") &&
-        geometry.includes("wrapperHeight: safeContentHeight + STICKY_PIN_PX + coverDistance") &&
-        tests.includes('describe("calculateStickyGeometry"')
+        source.includes('data-motion-sticky="disabled"') &&
+        !source.includes("ResizeObserver") &&
+        !source.includes("getBoundingClientRect") &&
+        !source.includes("calculateStickyGeometry") &&
+        !source.includes("marginBottom:") &&
+        !/\buseTransform\s*\(/.test(source) &&
+        !/\buseScroll\s*\(/.test(source)
       );
     },
   },
   {
-    name: "visual QA mode can identify sticky state",
+    name: "visual QA mode can identify disabled sticky state",
     pass: () => {
       const shell = read("src/components/masar/stacked-sections.tsx");
       const debug = read("src/components/motion/motion-debug.tsx");
       return shell.includes("data-motion-sticky") && debug.includes("motion-debug");
     },
-  },
-  {
-    name: "incoming section paints above sticky card",
-    pass: () => read("src/styles.css").includes('[data-motion-sticky="enabled"] + *'),
   },
   {
     name: "language control supports both header tones",
@@ -110,9 +106,6 @@ const checks = [
     pass: () => {
       const navigation = read("src/components/masar/navigation.tsx");
       const home = read("src/routes/index.tsx");
-      // الشعار الرسمي المعتمد من العميل: رمز للشاشات الصغيرة وقفل أفقي من sm
-      // وما فوق، بنسخ لكل درجة خلفية. الحارس يمنع العودة إلى شعار مستضاف
-      // خارجيًا أو بلا أبعاد صريحة (مصدر CLS).
       const variants = [
         "public/brand/ama-symbol-navy.png",
         "public/brand/ama-symbol-white.png",
