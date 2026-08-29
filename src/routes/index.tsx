@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Navigation } from "@/components/masar/navigation";
-import { Hero, TrustStrip } from "@/components/masar/hero";
+import { GrowthMap, Hero, TrustStrip } from "@/components/masar/hero";
 import { ChallengesTicker } from "@/components/masar/challenges-ticker";
 import { HomeServices, IntegratedApproach, WhyUsGrid } from "@/components/masar/sections";
 import { StatsBar, CTASection, Footer } from "@/components/masar/closing";
@@ -139,15 +139,9 @@ function Index() {
       <Navigation />
       <main>
         <Hero />
+        <GrowthMap />
         <ChallengesTicker />
         <TrustStrip />
-        {/*
-         * الترتيب الأصلي للرئيسية محفوظ كاملًا. الأقسام الأربعة المختارة
-         * (خدماتنا، نهجنا، لماذا نحن، الدعوة للتواصل) تبقى كل واحدة في
-         * موضعها الطبيعي، وتتحوّل داخليًا إلى بطاقة لاصقة مستقلة عبر
-         * compact — لا حاجة لتجاورها فالتراكم الآن لكل قسم مع ما يليه
-         * مباشرةً أيًّا كان (راجع src/components/masar/stacked-sections.tsx).
-         */}
         <HomeServices pillars={pillars} compact />
         <SmartJourney pillars={pillars} />
         <IntegratedApproach compact />
@@ -184,7 +178,7 @@ function Index() {
         )}
 
         <StatsBar />
-        <CTASection stickyCard />
+        <CTASection />
       </main>
       <Footer />
     </div>
