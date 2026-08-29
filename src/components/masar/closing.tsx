@@ -593,13 +593,6 @@ export function Footer() {
                   ))}
                 </div>
               )}
-              <Link
-                to="/request"
-                data-floating-contact-barrier="footer-cta"
-                className="inline-flex items-center justify-center rounded-full bg-primary-foreground px-5 py-2.5 text-xs font-bold text-navy transition-colors hover:bg-white sm:text-sm"
-              >
-                {isEn ? "Request Service" : "طلب خدمة"}
-              </Link>
             </div>
           </div>
         </div>
