@@ -167,74 +167,8 @@ export function Hero() {
             </div>
           </div>
 
-          <motion.aside
-            initial={{ opacity: 0, x: isEn ? 32 : -32, scale: 0.97 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.28, ease: motionEase }}
-            className="relative hidden lg:block"
-            aria-label={isEn ? "AMA delivery journey" : "مسار عمل AMA"}
-          >
-            <div className="absolute -inset-8 rounded-full bg-primary/25 blur-3xl" aria-hidden />
-            <div className="relative overflow-hidden rounded-[2rem] border border-white/20 bg-navy/55 p-5 shadow-2xl backdrop-blur-xl">
-              <div className="flex items-center justify-between border-b border-white/15 pb-4">
-                <div>
-                  <span className="block text-[0.65rem] font-bold uppercase tracking-[0.2em] text-sky">
-                    AMA / GROWTH MAP
-                  </span>
-                  <span className="mt-1 block text-sm font-semibold text-primary-foreground">
-                    {isEn ? "From need to measurable result" : "من الاحتياج إلى نتيجة قابلة للقياس"}
-                  </span>
-                </div>
-                <span className="grid h-10 w-10 place-items-center rounded-full border border-sky/40 bg-sky/10 text-xs font-black text-sky">
-                  360°
-                </span>
-              </div>
-              <div className="relative mt-5">
-                <span
-                  className="absolute top-7 bottom-7 right-[1.45rem] w-px bg-gradient-to-b from-sky via-white/25 to-transparent"
-                  aria-hidden
-                />
-                <ol className="space-y-3">
-                  {journeyMap.map((item, index) => (
-                    <motion.li
-                      key={item.no}
-                      initial={{ opacity: 0, x: -14 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.45, delay: 0.58 + index * 0.12, ease: motionEase }}
-                      className="relative flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.07] p-3.5"
-                    >
-                      <span className="relative z-10 grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-primary text-xs font-black tabular-nums text-primary-foreground shadow-lg shadow-primary/30">
-                        {item.no}
-                      </span>
-                      <span>
-                        <span className="block text-sm font-bold text-primary-foreground">
-                          {isEn ? item.en : item.ar}
-                        </span>
-                        <span className="mt-1 block text-xs text-primary-foreground/60">
-                          {isEn
-                            ? ["Strategy", "Design + technology", "Operation + growth"][index]
-                            : ["استراتيجية واضحة", "تصميم + تقنية", "تشغيل + نمو"][index]}
-                        </span>
-                      </span>
-                    </motion.li>
-                  ))}
-                </ol>
-              </div>
-              <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-                {[
-                  ["01", isEn ? "Partner" : "شريك"],
-                  ["06", isEn ? "Disciplines" : "تخصصات"],
-                  ["∞", isEn ? "Growth" : "نمو"],
-                ].map(([value, label]) => (
-                  <div key={label} className="rounded-xl bg-white/[0.06] px-2 py-3">
-                    <span className="block text-lg font-black text-sky">{value}</span>
-                    <span className="block text-[0.65rem] text-primary-foreground/60">{label}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </motion.aside>
         </motion.div>
+
       </div>
 
       <motion.a
