@@ -250,7 +250,6 @@ function PasswordField({
   );
 }
 
-
 /** رسالة حالة — تعتمد على أيقونة ونص لا على اللون وحده. */
 function Notice({
   kind,
