@@ -141,9 +141,7 @@ function CustomersPage() {
     const { error: err } = await supabase.from("service_requests").update({ status }).eq("id", id);
     if (err) return setMsg("تعذّر تحديث الحالة: " + err.message);
     setItems((prev) =>
-      prev
-        .map((r) => (r.id === id ? { ...r, status } : r))
-        .filter(isOperationalRequest),
+      prev.map((r) => (r.id === id ? { ...r, status } : r)).filter(isOperationalRequest),
     );
   }
 
