@@ -69,6 +69,7 @@ const formatDateTime = (iso: string) => {
   })}`;
 };
 
+/** سجل الإجراءات — خط زمني تحريري، الأحدث أولًا. */
 function ActionTimeline({ actions }: { actions: RequestAction[] }) {
   if (actions.length === 0) {
     return <p className="text-sm text-muted-foreground">لا توجد إجراءات مسجلة حتى الآن</p>;
@@ -106,8 +107,14 @@ function RequestsPage() {
   const canDelete = permissions.has(PERMISSIONS.requestsDelete);
   const canConfirmValue = permissions.has(PERMISSIONS.requestsConfirmValue);
   const canSeeAllPoints = permissions.has(PERMISSIONS.pointsReadAll);
+  // من يرى كل الطلبات مقابل المُسنَد إليه فقط: صلاحية الإسناد (requests.assign)
+  // يملكها الإدمن دون الموظف، فتصلح بوابةً لـ«يرى الكل». الموظف (يملك
+  // read_all دون assign) يُقصر عرضه على الطلبات المُسنَدة إليه.
   const canSeeAllRequests = permissions.has(PERMISSIONS.requestsAssign);
+  // قيمة المبيعات تظهر لطاقم الطلبات (read_all) لا للمسوّق (read_own فقط).
   const canViewSalesValue = permissions.has(PERMISSIONS.requestsReadAll);
+  // القائمة التي يراها هذا المستخدم فعليًا: تُخفى الحالات التي سترفضها قاعدة
+  // البيانات لعدم امتلاكه صلاحية الاعتماد، بدل تركه يواجه خطأً بعد الاختيار.
   const visibleStatuses = useMemo(
     () =>
       leadStatuses.filter(
@@ -121,6 +128,9 @@ function RequestsPage() {
   const [confirmValueInput, setConfirmValueInput] = useState("");
   const [confirmingValue, setConfirmingValue] = useState(false);
   const [assignees, setAssignees] = useState<Assignee[]>([]);
+  // خريطة معرّف → اسم لعرض "المُسنَد إليه"/"مصدر الإحالة" بأسماء بدل UUID.
+  // آمنة الجلب دائمًا: admin_list_users تُرجع صفوفًا فقط لمن يملك users.read،
+  // وتعود فارغة بصمت لغيره بدل خطأ.
   const [peopleMap, setPeopleMap] = useState<Record<string, string>>({});
   const [requestPoints, setRequestPoints] = useState<
     Record<string, { id: string; points: number; reason: string }[]>
@@ -131,11 +141,15 @@ function RequestsPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [expanded, setExpanded] = useState<string | null>(null);
+
+  // سجل الإجراءات لكل طلب مفتوح + نموذج "اتخاذ إجراء"
   const [actions, setActions] = useState<Record<string, RequestAction[]>>({});
   const [actionOpen, setActionOpen] = useState<string | null>(null);
   const [actionType, setActionType] = useState<string>(actionTypes[0].value);
   const [actionDesc, setActionDesc] = useState("");
   const [savingAction, setSavingAction] = useState(false);
+
+  // حذف نهائي (Admin فقط) عبر admin_delete_service_request(_id, _reason)
   const [deleteTarget, setDeleteTarget] = useState<ServiceRequest | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -154,6 +168,9 @@ function RequestsPage() {
 
   useEffect(() => {
     load();
+    // تُستخدم فقط لعرض الأسماء بدل UUID في "المُسنَد إليه"/"مصدر الإحالة"،
+    // والفرز إلى قائمة الإسناد الفعلية. تعود فارغة بصمت لمن لا يملك
+    // users.read، فاستدعاؤها آمن لكل مستخدم بلا تمييز.
     supabase.rpc("admin_list_users").then(({ data }) => {
       const rows = (data ?? []) as { user_id: string; display_name: string; roles: string[] }[];
       setPeopleMap(Object.fromEntries(rows.map((u) => [u.user_id, u.display_name])));
@@ -179,6 +196,7 @@ function RequestsPage() {
     setRequestPoints((prev) => ({ ...prev, [requestId]: data ?? [] }));
   }, []);
 
+  /** الإسناد يمر عبر دالة قاعدة بيانات تسجّل المُسنِد والوقت وتفرض الصلاحية. */
   async function assignRequest(id: string, assignee: string) {
     const { error } = await supabase.rpc("admin_assign_request", {
       _id: id,
@@ -231,6 +249,7 @@ function RequestsPage() {
     if (next && canSeeAllPoints && !requestPoints[next]) void loadRequestPoints(next);
   }
 
+  /** اعتماد قيمة الخدمة — للمدير فقط؛ هذه القيمة تُحتسب عليها نقاط الإحالة. */
   async function confirmServiceValue(id: string) {
     const value = Number(confirmValueInput);
     if (!Number.isFinite(value) || value < 0) {
@@ -256,12 +275,19 @@ function RequestsPage() {
   async function updateStatus(id: string, status: string) {
     const { error } = await supabase.from("service_requests").update({ status }).eq("id", id);
     if (error) return setMsg("تعذّر تحديث الحالة: " + error.message);
-    setItems((prev) => prev.map((r) => (r.id === id ? { ...r, status } : r)).filter(isOperationalRequest));
+    setItems((prev) =>
+      prev
+        .map((r) => (r.id === id ? { ...r, status } : r))
+        .filter(isOperationalRequest),
+    );
   }
 
   async function submitAction(requestId: string) {
     setSavingAction(true);
     setMsg(null);
+
+    // هوية المنفّذ تُؤخذ من الجلسة الحالية فقط — لا يمكن للواجهة انتحال مستخدم آخر،
+    // وسياسة RLS تفرض performed_by = auth.uid() على مستوى قاعدة البيانات.
     const { data: userData } = await supabase.auth.getUser();
     const user = userData.user;
     if (!user) {
@@ -284,6 +310,7 @@ function RequestsPage() {
     });
     setSavingAction(false);
     if (error) return setMsg("تعذّر تسجيل الإجراء: " + error.message);
+
     setActionOpen(null);
     setActionDesc("");
     setActionType(actionTypes[0].value);
@@ -294,6 +321,7 @@ function RequestsPage() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return items.filter((r) => {
+      // الموظف يرى الطلبات المُسنَدة إليه فقط؛ الإدمن (canSeeAllRequests) يرى الكل.
       const matchesScope = canSeeAllRequests || r.assigned_to === user.id;
       const matchesStatus = statusFilter === "all" || r.status === statusFilter;
       const matchesSearch =
@@ -306,6 +334,7 @@ function RequestsPage() {
     });
   }, [items, search, statusFilter, canSeeAllRequests, user.id]);
 
+  // إجمالي قيمة المبيعات المعتمدة عبر ما يراه هذا المستخدم فعليًا (بعد الفلترة).
   const confirmedSalesTotal = useMemo(
     () =>
       filtered.reduce(
@@ -325,6 +354,7 @@ function RequestsPage() {
           {msg}
         </p>
       )}
+
       <div className="flex flex-wrap gap-3">
         <input
           value={search}
@@ -345,6 +375,7 @@ function RequestsPage() {
           ))}
         </select>
       </div>
+
       <p className="mt-6 text-sm font-semibold text-muted-foreground">
         {filtered.length} من {items.length} طلب
       </p>
@@ -353,6 +384,7 @@ function RequestsPage() {
           إجمالي قيمة المبيعات المعتمدة: {confirmedSalesTotal.toLocaleString("ar-SA")} ر.س
         </p>
       )}
+
       {loading ? (
         <p className="mt-4 text-sm text-muted-foreground">جارٍ التحميل…</p>
       ) : filtered.length === 0 ? (
@@ -362,7 +394,10 @@ function RequestsPage() {
       ) : (
         <ul className="mt-4 space-y-3">
           {filtered.map((r) => (
-            <li key={r.id} className="rounded-2xl border border-hairline bg-background p-4 shadow-soft">
+            <li
+              key={r.id}
+              className="rounded-2xl border border-hairline bg-background p-4 shadow-soft"
+            >
               <div className="flex flex-wrap items-center gap-3">
                 <div className="min-w-40 flex-1">
                   <p className="font-bold text-navy">
@@ -373,7 +408,9 @@ function RequestsPage() {
                       </span>
                     )}
                     {r.company && (
-                      <span className="mr-2 text-xs font-normal text-muted-foreground">{r.company}</span>
+                      <span className="mr-2 text-xs font-normal text-muted-foreground">
+                        {r.company}
+                      </span>
                     )}
                   </p>
                   <p dir="ltr" className="text-xs text-muted-foreground">
@@ -381,75 +418,244 @@ function RequestsPage() {
                     {r.email ? ` · ${r.email}` : ""}
                   </p>
                 </div>
-                <span className="rounded-full bg-sky px-3 py-1 text-xs font-semibold text-primary">{r.service}</span>
-                <span className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString("ar-SA")}</span>
+                <span className="rounded-full bg-sky px-3 py-1 text-xs font-semibold text-primary">
+                  {r.service}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {new Date(r.created_at).toLocaleDateString("ar-SA")}
+                </span>
                 {!canAssign && r.assigned_to && (
-                  <span className="rounded-full bg-mist px-3 py-1 text-xs font-semibold text-navy/75">مُسنَد: {personName(r.assigned_to)}</span>
+                  <span className="rounded-full bg-mist px-3 py-1 text-xs font-semibold text-navy/75">
+                    مُسنَد: {personName(r.assigned_to)}
+                  </span>
                 )}
                 {canAssign && (
-                  <select value={r.assigned_to ?? ""} onChange={(e) => assignRequest(r.id, e.target.value)} aria-label="الموظف المسؤول" className="rounded-full border border-hairline bg-background px-3 py-1.5 text-xs font-semibold text-navy">
+                  <select
+                    value={r.assigned_to ?? ""}
+                    onChange={(e) => assignRequest(r.id, e.target.value)}
+                    aria-label="الموظف المسؤول"
+                    className="rounded-full border border-hairline bg-background px-3 py-1.5 text-xs font-semibold text-navy"
+                  >
                     <option value="">بلا إسناد</option>
-                    {assignees.map((a) => <option key={a.user_id} value={a.user_id}>{a.display_name}</option>)}
+                    {assignees.map((a) => (
+                      <option key={a.user_id} value={a.user_id}>
+                        {a.display_name}
+                      </option>
+                    ))}
                   </select>
                 )}
-                <select value={r.status} onChange={(e) => updateStatus(r.id, e.target.value)} className="rounded-full border border-hairline bg-background px-3 py-1.5 text-xs font-semibold text-navy">
-                  {!visibleStatuses.some((s) => s.value === r.status) && <option value={r.status}>{leadStatusLabel(r.status)}</option>}
-                  {visibleStatuses.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+                <select
+                  value={r.status}
+                  onChange={(e) => updateStatus(r.id, e.target.value)}
+                  className="rounded-full border border-hairline bg-background px-3 py-1.5 text-xs font-semibold text-navy"
+                >
+                  {!visibleStatuses.some((s) => s.value === r.status) && (
+                    <option value={r.status}>{leadStatusLabel(r.status)}</option>
+                  )}
+                  {visibleStatuses.map((s) => (
+                    <option key={s.value} value={s.value}>
+                      {s.label}
+                    </option>
+                  ))}
                 </select>
-                <button type="button" onClick={() => toggleExpand(r.id)} className="rounded-full border border-hairline px-4 py-2 text-sm font-semibold text-navy hover:border-primary hover:text-primary">
+                <button
+                  type="button"
+                  onClick={() => toggleExpand(r.id)}
+                  className="rounded-full border border-hairline px-4 py-2 text-sm font-semibold text-navy hover:border-primary hover:text-primary"
+                >
                   {expanded === r.id ? "إخفاء" : "التفاصيل والإجراءات"}
                 </button>
-                {canDelete && <button type="button" onClick={() => setDeleteTarget(r)} className="rounded-full border border-destructive/40 px-4 py-2 text-sm font-semibold text-destructive hover:bg-destructive/5">حذف</button>}
+                {canDelete && (
+                  <button
+                    type="button"
+                    onClick={() => setDeleteTarget(r)}
+                    className="rounded-full border border-destructive/40 px-4 py-2 text-sm font-semibold text-destructive hover:bg-destructive/5"
+                  >
+                    حذف
+                  </button>
+                )}
               </div>
+
               {expanded === r.id && (
                 <div className="mt-4 grid gap-6 border-t border-hairline pt-4 lg:grid-cols-2">
                   <div className="grid gap-2 text-sm text-navy/85">
-                    {r.stage && <p><span className="font-semibold">المرحلة: </span>{r.stage}</p>}
-                    {r.budget && <p><span className="font-semibold">الميزانية: </span>{r.budget}</p>}
-                    {r.message && <p className="whitespace-pre-line"><span className="font-semibold">التفاصيل: </span>{r.message}</p>}
-                    {r.situation && <p><span className="font-semibold">احتياج العميل: </span>{situationById(r.situation)?.label ?? r.situation}</p>}
-                    {isIncomplete(r.status) && r.current_step && <p><span className="font-semibold">المرحلة التي وصل إليها: </span>{r.current_step}</p>}
-                    <p className="text-xs text-muted-foreground">الحالة الحالية: {leadStatusLabel(r.status)} · المصدر: {r.source}</p>
-                    {r.referrer_user_id && <p className="text-xs text-muted-foreground">مصدر الإحالة: {personName(r.referrer_user_id)}</p>}
-                    <p className="text-xs text-muted-foreground">أنشئ: {new Date(r.created_at).toLocaleDateString("ar-SA")} · آخر نشاط: {formatDateTime(r.last_activity_at)}</p>
+                    {r.stage && (
+                      <p>
+                        <span className="font-semibold">المرحلة: </span>
+                        {r.stage}
+                      </p>
+                    )}
+                    {r.budget && (
+                      <p>
+                        <span className="font-semibold">الميزانية: </span>
+                        {r.budget}
+                      </p>
+                    )}
+                    {r.message && (
+                      <p className="whitespace-pre-line">
+                        <span className="font-semibold">التفاصيل: </span>
+                        {r.message}
+                      </p>
+                    )}
+                    {r.situation && (
+                      <p>
+                        <span className="font-semibold">احتياج العميل: </span>
+                        {situationById(r.situation)?.label ?? r.situation}
+                      </p>
+                    )}
+                    {isIncomplete(r.status) && r.current_step && (
+                      <p>
+                        <span className="font-semibold">المرحلة التي وصل إليها: </span>
+                        {r.current_step}
+                      </p>
+                    )}
+                    <p className="text-xs text-muted-foreground">
+                      الحالة الحالية: {leadStatusLabel(r.status)} · المصدر: {r.source}
+                    </p>
+                    {r.referrer_user_id && (
+                      <p className="text-xs text-muted-foreground">
+                        مصدر الإحالة: {personName(r.referrer_user_id)}
+                      </p>
+                    )}
+                    <p className="text-xs text-muted-foreground">
+                      أنشئ: {new Date(r.created_at).toLocaleDateString("ar-SA")} · آخر نشاط:{" "}
+                      {formatDateTime(r.last_activity_at)}
+                    </p>
+
                     {(canConfirmValue || (canViewSalesValue && r.value_confirmed_at)) && (
                       <div className="mt-2 rounded-xl border border-hairline bg-mist p-3">
                         <p className="text-xs font-bold text-navy">قيمة الخدمة</p>
                         {r.value_confirmed_at ? (
-                          <p className="mt-1 text-xs text-muted-foreground">معتمدة: {Number(r.service_value).toLocaleString("ar-SA")} ر.س · {formatDateTime(r.value_confirmed_at)}{r.value_confirmed_by && <span dir="ltr" className="mr-1">({r.value_confirmed_by.slice(0, 8)})</span>}</p>
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            معتمدة: {Number(r.service_value).toLocaleString("ar-SA")} ر.س ·{" "}
+                            {formatDateTime(r.value_confirmed_at)}
+                            {r.value_confirmed_by && (
+                              <span dir="ltr" className="mr-1">
+                                ({r.value_confirmed_by.slice(0, 8)})
+                              </span>
+                            )}
+                          </p>
                         ) : canConfirmValue ? (
                           confirmValueOpen === r.id ? (
                             <div className="mt-2 flex flex-wrap items-center gap-2">
-                              <input type="number" min="0" step="0.01" value={confirmValueInput} onChange={(e) => setConfirmValueInput(e.target.value)} placeholder="القيمة بالريال" className={cn(field, "w-40 py-1.5")} />
-                              <button type="button" onClick={() => confirmServiceValue(r.id)} disabled={confirmingValue} className="rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-60">{confirmingValue ? "جارٍ…" : "تأكيد الاعتماد"}</button>
-                              <button type="button" onClick={() => setConfirmValueOpen(null)} className="text-xs font-semibold text-muted-foreground hover:text-navy">إلغاء</button>
+                              <input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                value={confirmValueInput}
+                                onChange={(e) => setConfirmValueInput(e.target.value)}
+                                placeholder="القيمة بالريال"
+                                className={cn(field, "w-40 py-1.5")}
+                              />
+                              <button
+                                type="button"
+                                onClick={() => confirmServiceValue(r.id)}
+                                disabled={confirmingValue}
+                                className="rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-60"
+                              >
+                                {confirmingValue ? "جارٍ…" : "تأكيد الاعتماد"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmValueOpen(null)}
+                                className="text-xs font-semibold text-muted-foreground hover:text-navy"
+                              >
+                                إلغاء
+                              </button>
                             </div>
                           ) : (
-                            <button type="button" onClick={() => { setConfirmValueOpen(r.id); setConfirmValueInput(""); }} className="mt-1.5 text-xs font-semibold text-primary hover:underline">اعتماد قيمة الخدمة</button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setConfirmValueOpen(r.id);
+                                setConfirmValueInput("");
+                              }}
+                              className="mt-1.5 text-xs font-semibold text-primary hover:underline"
+                            >
+                              اعتماد قيمة الخدمة
+                            </button>
                           )
-                        ) : <p className="mt-1 text-xs text-muted-foreground">لم تُعتمد بعد</p>}
+                        ) : (
+                          <p className="mt-1 text-xs text-muted-foreground">لم تُعتمد بعد</p>
+                        )}
                       </div>
                     )}
+
                     {canSeeAllPoints && (requestPoints[r.id]?.length ?? 0) > 0 && (
                       <div className="mt-2 rounded-xl border border-hairline bg-mist p-3">
                         <p className="text-xs font-bold text-navy">نقاط الإحالة على هذا الطلب</p>
-                        <ul className="mt-1 space-y-0.5">{(requestPoints[r.id] ?? []).map((p) => <li key={p.id} className="text-xs text-muted-foreground">{p.reason}: <span className={cn("font-bold", Number(p.points) < 0 ? "text-destructive" : "text-growth")}>{Number(p.points) > 0 ? "+" : ""}{Number(p.points).toLocaleString("ar-SA")}</span></li>)}</ul>
+                        <ul className="mt-1 space-y-0.5">
+                          {(requestPoints[r.id] ?? []).map((p) => (
+                            <li key={p.id} className="text-xs text-muted-foreground">
+                              {p.reason}:{" "}
+                              <span
+                                className={cn(
+                                  "font-bold",
+                                  Number(p.points) < 0 ? "text-destructive" : "text-growth",
+                                )}
+                              >
+                                {Number(p.points) > 0 ? "+" : ""}
+                                {Number(p.points).toLocaleString("ar-SA")}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
                     )}
                   </div>
+
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <h3 className="text-sm font-bold text-navy">سجل الإجراءات</h3>
-                      <button type="button" onClick={() => setActionOpen(actionOpen === r.id ? null : r.id)} className="rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-secondary">{actionOpen === r.id ? "إلغاء" : "اتخاذ إجراء"}</button>
+                      <button
+                        type="button"
+                        onClick={() => setActionOpen(actionOpen === r.id ? null : r.id)}
+                        className="rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-secondary"
+                      >
+                        {actionOpen === r.id ? "إلغاء" : "اتخاذ إجراء"}
+                      </button>
                     </div>
+
                     {actionOpen === r.id && (
                       <div className="mt-4 rounded-2xl border border-hairline bg-mist p-4">
-                        <label className="block text-xs font-semibold text-navy">نوع الإجراء<select value={actionType} onChange={(e) => setActionType(e.target.value)} className={cn(field, "mt-1.5 font-normal")}>{actionTypes.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}</select></label>
-                        <label className="mt-3 block text-xs font-semibold text-navy">التفاصيل (اختياري)<textarea rows={3} value={actionDesc} onChange={(e) => setActionDesc(e.target.value)} placeholder="مثال: تم التواصل مع العميل وشرح الخدمات المتاحة وتحديد موعد للمتابعة." className={cn(field, "mt-1.5 resize-none font-normal")} /></label>
-                        <button type="button" onClick={() => submitAction(r.id)} disabled={savingAction} className="mt-4 rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-60">{savingAction ? "جارٍ الحفظ…" : "تسجيل الإجراء"}</button>
+                        <label className="block text-xs font-semibold text-navy">
+                          نوع الإجراء
+                          <select
+                            value={actionType}
+                            onChange={(e) => setActionType(e.target.value)}
+                            className={cn(field, "mt-1.5 font-normal")}
+                          >
+                            {actionTypes.map((a) => (
+                              <option key={a.value} value={a.value}>
+                                {a.label}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="mt-3 block text-xs font-semibold text-navy">
+                          التفاصيل (اختياري)
+                          <textarea
+                            rows={3}
+                            value={actionDesc}
+                            onChange={(e) => setActionDesc(e.target.value)}
+                            placeholder="مثال: تم التواصل مع العميل وشرح الخدمات المتاحة وتحديد موعد للمتابعة."
+                            className={cn(field, "mt-1.5 resize-none font-normal")}
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => submitAction(r.id)}
+                          disabled={savingAction}
+                          className="mt-4 rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+                        >
+                          {savingAction ? "جارٍ الحفظ…" : "تسجيل الإجراء"}
+                        </button>
                       </div>
                     )}
-                    <div className="mt-4"><ActionTimeline actions={actions[r.id] ?? []} /></div>
+
+                    <div className="mt-4">
+                      <ActionTimeline actions={actions[r.id] ?? []} />
+                    </div>
                   </div>
                 </div>
               )}
@@ -457,7 +663,17 @@ function RequestsPage() {
           ))}
         </ul>
       )}
-      <ReasonDialog open={deleteTarget !== null} title="حذف بيانات هذا الطلب نهائيًا" description={`لا يمكن التراجع عن حذف بيانات «${deleteTarget?.name ?? ""}». تُحفظ بيانات الطلب في سجل الإجراءات قبل الحذف.`} confirmLabel="تأكيد الحذف" destructive busy={deleting} onCancel={() => setDeleteTarget(null)} onConfirm={deleteRequest} />
+
+      <ReasonDialog
+        open={deleteTarget !== null}
+        title="حذف بيانات هذا الطلب نهائيًا"
+        description={`لا يمكن التراجع عن حذف بيانات «${deleteTarget?.name ?? ""}». تُحفظ بيانات الطلب في سجل الإجراءات قبل الحذف.`}
+        confirmLabel="تأكيد الحذف"
+        destructive
+        busy={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={deleteRequest}
+      />
     </AdminShell>
   );
 }
