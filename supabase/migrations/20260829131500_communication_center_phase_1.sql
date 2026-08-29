@@ -128,15 +128,17 @@ CREATE POLICY "permitted staff create communication messages"
     AND direction = 'outbound'
     AND message_type = 'manual'
     AND (
-      request_id IS NULL
-      OR public.has_role(auth.uid(), 'admin')
+      public.has_role(auth.uid(), 'admin')
       OR public.has_role(auth.uid(), 'manager')
       OR public.has_role(auth.uid(), 'support')
-      OR EXISTS (
-        SELECT 1
-        FROM public.service_requests sr
-        WHERE sr.id = communication_messages.request_id
-          AND sr.assigned_to = auth.uid()
+      OR (
+        request_id IS NOT NULL
+        AND EXISTS (
+          SELECT 1
+          FROM public.service_requests sr
+          WHERE sr.id = communication_messages.request_id
+            AND sr.assigned_to = auth.uid()
+        )
       )
     )
   );
