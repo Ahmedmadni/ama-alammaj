@@ -205,9 +205,18 @@ function PasswordField({
   isEn: boolean;
 }) {
   const [shown, setShown] = useState(false);
+  const toggleLabel = shown
+    ? isEn
+      ? "Hide password"
+      : "إخفاء كلمة المرور"
+    : isEn
+      ? "Show password"
+      : "إظهار كلمة المرور";
   return (
     <Field id={id} label={label} hint={hint}>
-      <div className="relative">
+      {/* الحقل وزر الإظهار داخل حاوية LTR واحدة: كلمة المرور تُكتب دائمًا
+          LTR، والزر يقع على يمين الحقل مع حشو أفقي محجوز يمنع أي تراكب. */}
+      <div dir="ltr" className="relative">
         <input
           id={id}
           type={shown ? "text" : "password"}
@@ -218,20 +227,27 @@ function PasswordField({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           aria-describedby={hint ? `${id}-hint` : undefined}
-          className={cn(fieldClass, "pe-24")}
+          className={cn(fieldClass, "pe-14")}
         />
         <button
           type="button"
           onClick={() => setShown((v) => !v)}
           aria-pressed={shown}
-          className="absolute inset-y-0 end-0 flex items-center rounded-e-xl px-3 text-xs font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          aria-label={toggleLabel}
+          title={toggleLabel}
+          className="absolute inset-y-0 end-0 grid w-12 place-items-center rounded-e-xl text-primary transition-colors hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          {shown ? (isEn ? "Hide" : "إخفاء") : isEn ? "Show" : "إظهار"}
+          {shown ? (
+            <EyeOff className="h-5 w-5" aria-hidden="true" />
+          ) : (
+            <Eye className="h-5 w-5" aria-hidden="true" />
+          )}
         </button>
       </div>
     </Field>
   );
 }
+
 
 /** رسالة حالة — تعتمد على أيقونة ونص لا على اللون وحده. */
 function Notice({
