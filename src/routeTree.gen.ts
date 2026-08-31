@@ -31,7 +31,9 @@ import { Route as SolutionsIndexRouteImport } from './routes/solutions.index'
 import { Route as SolutionsSlugRouteImport } from './routes/solutions.$slug'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
+import { Route as AuthenticatedAdminArchiveRouteImport } from './routes/_authenticated/admin_.archive'
 import { Route as AuthenticatedAdminArticlesRouteImport } from './routes/_authenticated/admin_.articles'
+import { Route as AuthenticatedAdminCommunicationsRouteImport } from './routes/_authenticated/admin_.communications'
 import { Route as AuthenticatedAdminCustomersRouteImport } from './routes/_authenticated/admin_.customers'
 import { Route as AuthenticatedAdminPointsRouteImport } from './routes/_authenticated/admin_.points'
 import { Route as AuthenticatedAdminProjectsRouteImport } from './routes/_authenticated/admin_.projects'
@@ -159,10 +161,22 @@ const Char91DotmcpChar93InvokeToolToolRoute =
     path: '/.mcp/invoke-tool/$tool',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AuthenticatedAdminArchiveRoute =
+  AuthenticatedAdminArchiveRouteImport.update({
+    id: '/admin_/archive',
+    path: '/admin/archive',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminArticlesRoute =
   AuthenticatedAdminArticlesRouteImport.update({
     id: '/admin_/articles',
     path: '/admin/articles',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminCommunicationsRoute =
+  AuthenticatedAdminCommunicationsRouteImport.update({
+    id: '/admin_/communications',
+    path: '/admin/communications',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAdminCustomersRoute =
@@ -268,7 +282,9 @@ export interface FileRoutesByFullPath {
   '/solutions/': typeof SolutionsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/admin/archive': typeof AuthenticatedAdminArchiveRoute
   '/admin/articles': typeof AuthenticatedAdminArticlesRoute
+  '/admin/communications': typeof AuthenticatedAdminCommunicationsRoute
   '/admin/customers': typeof AuthenticatedAdminCustomersRoute
   '/admin/points': typeof AuthenticatedAdminPointsRoute
   '/admin/projects': typeof AuthenticatedAdminProjectsRoute
@@ -306,7 +322,9 @@ export interface FileRoutesByTo {
   '/solutions': typeof SolutionsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/admin/archive': typeof AuthenticatedAdminArchiveRoute
   '/admin/articles': typeof AuthenticatedAdminArticlesRoute
+  '/admin/communications': typeof AuthenticatedAdminCommunicationsRoute
   '/admin/customers': typeof AuthenticatedAdminCustomersRoute
   '/admin/points': typeof AuthenticatedAdminPointsRoute
   '/admin/projects': typeof AuthenticatedAdminProjectsRoute
@@ -346,7 +364,9 @@ export interface FileRoutesById {
   '/solutions/': typeof SolutionsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/_authenticated/admin_/archive': typeof AuthenticatedAdminArchiveRoute
   '/_authenticated/admin_/articles': typeof AuthenticatedAdminArticlesRoute
+  '/_authenticated/admin_/communications': typeof AuthenticatedAdminCommunicationsRoute
   '/_authenticated/admin_/customers': typeof AuthenticatedAdminCustomersRoute
   '/_authenticated/admin_/points': typeof AuthenticatedAdminPointsRoute
   '/_authenticated/admin_/projects': typeof AuthenticatedAdminProjectsRoute
@@ -386,7 +406,9 @@ export interface FileRouteTypes {
     | '/solutions/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/admin/archive'
     | '/admin/articles'
+    | '/admin/communications'
     | '/admin/customers'
     | '/admin/points'
     | '/admin/projects'
@@ -424,7 +446,9 @@ export interface FileRouteTypes {
     | '/solutions'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/admin/archive'
     | '/admin/articles'
+    | '/admin/communications'
     | '/admin/customers'
     | '/admin/points'
     | '/admin/projects'
@@ -463,7 +487,9 @@ export interface FileRouteTypes {
     | '/solutions/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/_authenticated/admin_/archive'
     | '/_authenticated/admin_/articles'
+    | '/_authenticated/admin_/communications'
     | '/_authenticated/admin_/customers'
     | '/_authenticated/admin_/points'
     | '/_authenticated/admin_/projects'
@@ -664,11 +690,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin_/archive': {
+      id: '/_authenticated/admin_/archive'
+      path: '/admin/archive'
+      fullPath: '/admin/archive'
+      preLoaderRoute: typeof AuthenticatedAdminArchiveRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin_/articles': {
       id: '/_authenticated/admin_/articles'
       path: '/admin/articles'
       fullPath: '/admin/articles'
       preLoaderRoute: typeof AuthenticatedAdminArticlesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin_/communications': {
+      id: '/_authenticated/admin_/communications'
+      path: '/admin/communications'
+      fullPath: '/admin/communications'
+      preLoaderRoute: typeof AuthenticatedAdminCommunicationsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin_/customers': {
@@ -774,7 +814,9 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedAdminArchiveRoute: typeof AuthenticatedAdminArchiveRoute
   AuthenticatedAdminArticlesRoute: typeof AuthenticatedAdminArticlesRoute
+  AuthenticatedAdminCommunicationsRoute: typeof AuthenticatedAdminCommunicationsRoute
   AuthenticatedAdminCustomersRoute: typeof AuthenticatedAdminCustomersRoute
   AuthenticatedAdminPointsRoute: typeof AuthenticatedAdminPointsRoute
   AuthenticatedAdminProjectsRoute: typeof AuthenticatedAdminProjectsRoute
@@ -789,7 +831,9 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedAdminArchiveRoute: AuthenticatedAdminArchiveRoute,
   AuthenticatedAdminArticlesRoute: AuthenticatedAdminArticlesRoute,
+  AuthenticatedAdminCommunicationsRoute: AuthenticatedAdminCommunicationsRoute,
   AuthenticatedAdminCustomersRoute: AuthenticatedAdminCustomersRoute,
   AuthenticatedAdminPointsRoute: AuthenticatedAdminPointsRoute,
   AuthenticatedAdminProjectsRoute: AuthenticatedAdminProjectsRoute,
