@@ -52,7 +52,7 @@ export function SectionHeader({
         )}
         <h2
           className={cn(
-            "font-display text-[clamp(1.65rem,3.2vw,2.35rem)] font-semibold leading-[1.28] tracking-[-0.025em] text-balance",
+            "font-display text-[clamp(1.65rem,3.2vw,2.35rem)] font-semibold leading-tight tracking-[-0.025em] text-balance",
             tone === "dark" ? "text-primary-foreground" : "text-navy",
           )}
         >

@@ -30,14 +30,14 @@ export function canSendToRequest(
   return elevated || target.assigned_to === userId;
 }
 
-export function trustedTemplateVariables(target: CommunicationRequestTarget) {
+export function trustedTemplateVariables(target: CommunicationRequestTarget): Record<string, string> {
   return {
     customer_name: target.name.trim() || "عميل AMA",
     request_id: target.id,
     service_name: target.service.trim() || "خدمات AMA",
     assignee_name: "فريق AMA",
     status_label: target.status,
-  } satisfies Record<string, string>;
+  };
 }
 
 export function interpolateTemplate(source: string, variables: Record<string, string>): string {

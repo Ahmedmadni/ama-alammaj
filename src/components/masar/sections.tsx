@@ -361,7 +361,7 @@ export function WhyUsGrid({
               </span>
               <h2
                 id="why-us-title"
-                className="font-display max-w-[20ch] text-[clamp(1.65rem,3.2vw,2.35rem)] font-semibold leading-[1.28] tracking-[-0.025em] text-balance text-navy"
+                className="font-display max-w-[20ch] text-[clamp(1.65rem,3.2vw,2.35rem)] font-semibold leading-tight tracking-[-0.025em] text-balance text-navy"
               >
                 {isEn
                   ? "Connected solutions designed around your project's needs"

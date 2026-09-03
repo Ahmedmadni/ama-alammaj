@@ -30,7 +30,7 @@ export type CommunicationCenterData = {
 export type ManualEmailSendResult = {
   ok: boolean;
   status: "sent" | "suppressed" | "failed" | "activation_pending";
-  message?: string;
+  message?: string | undefined;
   persistencePending?: boolean;
 };
 
