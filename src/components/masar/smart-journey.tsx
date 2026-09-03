@@ -78,7 +78,7 @@ export function SmartJourney({ pillars }: { pillars: readonly ServicePillarTaxon
             </span>
             <h2
               id="smart-journey-title"
-              className="font-display mt-4 text-[clamp(1.65rem,3.2vw,2.5rem)] font-semibold leading-[1.28] tracking-[-0.025em] text-balance text-primary-foreground"
+              className="font-display mt-4 text-[clamp(1.65rem,3.2vw,2.5rem)] font-semibold leading-tight tracking-[-0.025em] text-balance text-primary-foreground"
             >
               {isEn ? "What does your business need?" : "ما الذي تحتاجه أعمالك؟"}
             </h2>
