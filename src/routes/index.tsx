@@ -141,8 +141,9 @@ function Index() {
         <Hero />
         <GrowthMap />
         <ChallengesTicker />
-        <TrustStrip />
         <HomeServices pillars={pillars} compact />
+        <TrustStrip />
+
         <SmartJourney pillars={pillars} />
         <IntegratedApproach compact />
         <SectionDivider />
