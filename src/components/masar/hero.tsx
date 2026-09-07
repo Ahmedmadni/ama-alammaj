@@ -1,15 +1,19 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
+import { ArrowLeft, ArrowRight, TrendingUp } from "lucide-react";
 import heroWide from "@/assets/hero-wide.jpg";
 import heroWideEn from "@/assets/hero-wide-en.jpg";
 import { trustStrip } from "@/data/site";
-import { HeroBackground } from "@/components/ui/vectors";
+import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n";
 import { motionDistance, motionDuration, motionEase } from "@/lib/motion-tokens";
 import { useScrollStoryEnabled } from "./stacked-sections";
 
-const chips = ["فكرة", "هوية", "موقع", "نظام", "تسويق", "نمو"];
-const chipsEn = ["Idea", "Identity", "Website", "System", "Marketing", "Growth"];
+const capabilities = [
+  { ar: "استراتيجية واضحة", en: "Clear strategy" },
+  { ar: "تنفيذ متكامل", en: "Integrated delivery" },
+  { ar: "نمو قابل للقياس", en: "Measurable growth" },
+] as const;
 
 const journeyMap = [
   { no: "01", ar: "نرتّب الأولويات", en: "Set priorities" },
@@ -33,78 +37,43 @@ export function Hero() {
   const mediaY = useTransform(scrollYProgress, [0, 1], [0, 18]);
 
   return (
-    <section ref={sectionRef} className="relative isolate min-h-[92vh] w-full overflow-hidden">
-      <motion.img
-        key={isEn ? "en" : "ar"}
-        src={isEn ? heroWideEn : heroWide}
-        alt={
-          isEn
-            ? "Saudi businessmen collaborating on a laptop in a modern Riyadh office"
-            : "رجال أعمال سعوديون يعملون معًا على حاسب محمول في مكتب حديث بالرياض"
-        }
-        width={1920}
-        height={1088}
-        initial={{ scale: 1.08, opacity: 0.85 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: motionDuration.hero, ease: motionEase }}
-        style={storyEnabled ? { y: mediaY } : {}}
-        className={`img-editorial absolute inset-0 -z-20 h-full w-full object-cover ${
-          isEn ? "object-[70%_center]" : "object-[30%_center]"
-        }`}
-      />
-      <HeroBackground className="-z-[15]" />
-      <div
-        className={
-          isEn
-            ? "absolute inset-0 -z-10 bg-[linear-gradient(90deg,oklch(0.303_0.087_255.9/0.94)_0%,oklch(0.303_0.087_255.9/0.8)_38%,oklch(0.303_0.087_255.9/0.3)_68%,transparent_100%)]"
-            : "absolute inset-0 -z-10 bg-[linear-gradient(270deg,oklch(0.303_0.087_255.9/0.94)_0%,oklch(0.303_0.087_255.9/0.8)_38%,oklch(0.303_0.087_255.9/0.3)_68%,transparent_100%)]"
-        }
-        aria-hidden
-      />
-      <div
-        className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-[linear-gradient(180deg,transparent,oklch(0.303_0.087_255.9/0.6))]"
-        aria-hidden
-      />
-
-      <div className="relative mx-auto flex min-h-[92vh] max-w-7xl flex-col justify-center px-4 pt-32 pb-20 sm:px-6 lg:pt-40 lg:pb-24">
+    <section ref={sectionRef} className="relative isolate min-h-[92svh] w-full overflow-hidden bg-mist px-4 pb-8 pt-28 sm:px-6 sm:pb-12 lg:pt-32">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-navy" aria-hidden />
+      <div className="relative mx-auto grid min-h-[calc(92svh-10rem)] max-w-7xl overflow-hidden rounded-3xl border border-hairline bg-background shadow-lift lg:grid-cols-12">
         <motion.div
           style={storyEnabled ? { opacity: contentOpacity, y: contentY, scale: contentScale } : {}}
-          className="max-w-3xl"
+          className="flex flex-col justify-center px-6 py-10 sm:px-10 sm:py-14 lg:col-span-7 lg:px-16 lg:py-16 xl:px-20"
         >
           <div className="max-w-2xl">
             <motion.span
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, ease: motionEase }}
-              className="mb-6 inline-flex items-center gap-3 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold text-primary-foreground/90 backdrop-blur-md"
+              className="mb-7 inline-flex items-center gap-3 rounded-full border border-hairline bg-mist px-4 py-2 text-xs font-bold text-navy"
             >
               <span className="relative flex h-2.5 w-2.5" aria-hidden>
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky opacity-60" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-sky" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-secondary opacity-50" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary" />
               </span>
-              {isEn ? "Business growth, designed as one system" : "نمو الأعمال، مصمم كمنظومة واحدة"}
+              {isEn ? "Your partner for sustainable growth" : "شريكك للنمو المستدام"}
             </motion.span>
             <motion.h1
               initial={{ opacity: 0, y: 22 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.75, delay: 0.1, ease: motionEase }}
-              className="font-display text-shadow-hero max-w-[14ch] text-[clamp(2rem,4.2vw,3rem)] font-semibold leading-tight tracking-[-0.03em] text-balance text-primary-foreground"
+              className="max-w-[16ch] font-display text-[clamp(2.35rem,5vw,4.5rem)] font-extrabold leading-[1.28] text-navy text-balance"
             >
               {isEn ? (
                 <>
-                  Everything your business needs
+                  Build the foundation.
                   <br />
-                  <span className="text-sky">to launch and grow…</span>
-                  <br />
-                  in one place
+                  <span className="text-secondary">Accelerate growth.</span>
                 </>
               ) : (
                 <>
-                  كل ما يحتاجه مشروعك
+                  نبني الأساس.
                   <br />
-                  <span className="text-sky">للانطلاق والنمو…</span>
-                  <br />
-                  في مكان واحد
+                  <span className="text-secondary">ونُسرّع النمو.</span>
                 </>
               )}
             </motion.h1>
@@ -113,75 +82,77 @@ export function Hero() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.36, ease: motionEase }}
-              className="text-shadow-hero mt-7 max-w-[38rem] text-[0.95rem] leading-[2] text-pretty text-primary-foreground/90 sm:text-[1.0625rem]"
+              className="mt-6 max-w-[36rem] text-base leading-8 text-pretty text-muted-foreground sm:text-lg"
             >
               {isEn
-                ? "We help startups and small businesses build an organized foundation, craft a professional presence, choose the right solutions, and grow through an integrated system combining structure, technology, design, marketing, and operational support."
-                : "نساعد الشركات الناشئة والمنشآت الصغيرة على بناء أساس منظم، وصناعة حضور احترافي، واختيار الحلول المناسبة، وتطوير أعمالها من خلال منظومة متكاملة تجمع بين التنظيم والتقنية والتصميم والتسويق ودعم التشغيل."}
+                ? "Integrated business solutions that turn your vision into an organized, professional, and measurable growth journey."
+                : "حلول أعمال متكاملة تحوّل رؤيتك إلى رحلة نمو منظمة، احترافية، وقابلة للقياس."}
             </motion.p>
 
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.5, ease: motionEase }}
-              className="mt-8 flex flex-wrap gap-3"
+              className="mt-9 flex flex-wrap gap-3"
             >
-              <motion.a
-                href="#cta"
-                whileHover={{ scale: 1.02, y: -1 }}
-                whileTap={{ scale: 0.98 }}
-                transition={{ duration: 0.25 }}
-                className="rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-primary-foreground ring-2 ring-primary-foreground/45 shadow-lift transition-colors hover:bg-secondary hover:ring-primary-foreground/60"
-              >
-                {isEn ? "Start your journey" : "ابدأ رحلة مشروعك"}
-              </motion.a>
-              <motion.a
-                href="#solutions"
-                whileHover={{ scale: 1.02, y: -1 }}
-                whileTap={{ scale: 0.98 }}
-                transition={{ duration: 0.25 }}
-                className="rounded-full border border-white/35 bg-white/10 px-7 py-3.5 text-sm font-semibold text-primary-foreground text-shadow-hero backdrop-blur transition-colors hover:bg-white/20"
-              >
-                {isEn ? "Explore solutions" : "استكشف الحلول"}
-              </motion.a>
+              <Button asChild size="lg" className="h-12 rounded-lg px-7 text-sm shadow-lift">
+                <a href="/request">
+                  {isEn ? "Start your journey" : "ابدأ رحلتك"}
+                  {isEn ? <ArrowRight aria-hidden /> : <ArrowLeft aria-hidden />}
+                </a>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="h-12 rounded-lg border-secondary px-7 text-sm text-secondary shadow-none hover:bg-secondary hover:text-secondary-foreground">
+                <a href="#solutions">{isEn ? "Explore solutions" : "استكشف الحلول"}</a>
+              </Button>
             </motion.div>
 
-            <div className="mt-10 flex flex-wrap gap-2">
-              {(isEn ? chipsEn : chips).map((c, i) => (
+            <div className="mt-11 grid grid-cols-1 gap-3 border-t border-hairline pt-7 sm:grid-cols-3">
+              {capabilities.map((item, i) => (
                 <motion.span
-                  key={c}
+                  key={item.en}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.4, delay: 0.62 + i * 0.06 }}
-                  className="text-shadow-hero rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold text-primary-foreground backdrop-blur"
+                  className="flex items-center gap-2 text-xs font-semibold text-navy sm:text-sm"
                 >
-                  {c}
+                  <span className="h-1.5 w-1.5 rounded-full bg-secondary" aria-hidden />
+                  {isEn ? item.en : item.ar}
                 </motion.span>
               ))}
             </div>
           </div>
         </motion.div>
-      </div>
 
-      <motion.a
-        href="#challenges"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.1, duration: 0.5 }}
-        className="absolute bottom-5 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[0.65rem] font-semibold text-primary-foreground/60 md:flex"
-      >
-        {isEn ? "Discover the journey" : "اكتشف الرحلة"}
-        <span
-          className="flex h-8 w-5 justify-center rounded-full border border-white/30 p-1"
-          aria-hidden
+        <motion.div
+          initial={{ opacity: 0, scale: 0.98 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: motionDuration.hero, delay: 0.12, ease: motionEase }}
+          className="relative min-h-[26rem] overflow-hidden bg-navy sm:min-h-[34rem] lg:col-span-5 lg:min-h-full"
         >
-          <motion.span
-            className="h-1.5 w-1.5 rounded-full bg-sky"
-            animate={{ y: [0, 12, 0], opacity: [1, 0.35, 1] }}
-            transition={{ duration: 1.7, repeat: Infinity, ease: "easeInOut" }}
+          <motion.img
+            key={isEn ? "en" : "ar"}
+            src={isEn ? heroWideEn : heroWide}
+            alt={isEn ? "Saudi business leaders collaborating in a modern office" : "قادة أعمال سعوديون يتعاونون في مكتب حديث"}
+            width={1920}
+            height={1088}
+            style={storyEnabled ? { y: mediaY } : {}}
+            className={`img-editorial absolute inset-0 h-[calc(100%+1.5rem)] w-full object-cover opacity-90 ${isEn ? "object-[64%_center]" : "object-[36%_center]"}`}
           />
-        </span>
-      </motion.a>
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,oklch(0.303_0.087_255.9/0.86)_100%)]" aria-hidden />
+          <div className="absolute inset-x-6 bottom-6 rounded-xl border border-primary-foreground/20 bg-navy/85 p-5 text-primary-foreground shadow-lift backdrop-blur-md sm:inset-x-8 sm:bottom-8 sm:p-6">
+            <div className="flex items-center gap-4">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-primary-foreground text-navy">
+                <TrendingUp className="h-5 w-5" aria-hidden />
+              </span>
+              <div>
+                <p className="text-xs font-semibold text-primary-foreground/65">{isEn ? "AMA approach" : "منهجية AMA"}</p>
+                <p className="mt-1 text-sm font-bold leading-6 sm:text-base">{isEn ? "From a clear idea to measurable impact" : "من فكرة واضحة إلى أثر يمكن قياسه"}</p>
+              </div>
+            </div>
+          </div>
+          <span className="absolute start-6 top-6 font-display text-6xl font-extrabold text-primary-foreground/20 sm:start-8 sm:top-8" aria-hidden>01</span>
+        </motion.div>
+      </div>
     </section>
   );
 }

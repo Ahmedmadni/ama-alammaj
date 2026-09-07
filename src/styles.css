@@ -48,8 +48,8 @@ html {
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
 
-  --font-sans: "Alexandria", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Alexandria", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Cairo", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cairo", ui-sans-serif, system-ui, sans-serif;
 
   /*
    * تباعد أسطر العناوين الرئيسية: leading-tight تستخدمها كل عناوين H1/H2
