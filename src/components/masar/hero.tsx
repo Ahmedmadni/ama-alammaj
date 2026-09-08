@@ -37,122 +37,124 @@ export function Hero() {
   const mediaY = useTransform(scrollYProgress, [0, 1], [0, 18]);
 
   return (
-    <section ref={sectionRef} className="relative isolate min-h-[92svh] w-full overflow-hidden bg-mist px-4 pb-8 pt-28 sm:px-6 sm:pb-12 lg:pt-32">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-navy" aria-hidden />
-      <div className="relative mx-auto grid min-h-[calc(92svh-10rem)] max-w-7xl overflow-hidden rounded-3xl border border-hairline bg-background shadow-lift lg:grid-cols-12">
+    <section ref={sectionRef} className="relative isolate min-h-svh w-full overflow-hidden bg-navy">
+      {/* Full-bleed background image */}
+      <motion.div
+        initial={{ opacity: 0, scale: 1.02 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: motionDuration.hero, delay: 0.12, ease: motionEase }}
+        className="absolute inset-0"
+      >
+        <motion.img
+          key={isEn ? "en" : "ar"}
+          src={isEn ? heroWideEn : heroWide}
+          alt={isEn ? "Saudi business leaders collaborating in a modern office" : "قادة أعمال سعوديون يتعاونون في مكتب حديث"}
+          width={1920}
+          height={1088}
+          style={storyEnabled ? { y: mediaY } : {}}
+          className={`img-editorial absolute inset-0 h-[calc(100%+1.5rem)] w-full object-cover ${isEn ? "object-[64%_center]" : "object-[36%_center]"}`}
+        />
+        {/* Dark overlay for readability */}
+        <div className="absolute inset-0 bg-gradient-to-l from-navy/95 via-navy/80 to-navy/55" aria-hidden />
+        <div className="absolute inset-0 bg-gradient-to-t from-navy/90 via-transparent to-navy/40" aria-hidden />
+      </motion.div>
+
+      {/* Content */}
+      <div className="relative z-10 mx-auto flex min-h-svh max-w-7xl items-center px-4 pb-12 pt-28 sm:px-6 sm:pb-16 sm:pt-32 lg:px-8 lg:pb-20 lg:pt-36">
         <motion.div
           style={storyEnabled ? { opacity: contentOpacity, y: contentY, scale: contentScale } : {}}
-          className="flex flex-col justify-center px-6 py-10 sm:px-10 sm:py-14 lg:col-span-7 lg:px-16 lg:py-16 xl:px-20"
+          className={`flex w-full flex-col justify-center ${isEn ? "items-start text-start" : "items-end text-end"} lg:w-3/5`}
         >
-          <div className="max-w-2xl">
-            <motion.span
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: motionEase }}
-              className="mb-7 inline-flex items-center gap-3 rounded-full border border-hairline bg-mist px-4 py-2 text-xs font-bold text-navy"
-            >
-              <span className="relative flex h-2.5 w-2.5" aria-hidden>
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-secondary opacity-50" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary" />
-              </span>
-              {isEn ? "Your partner for sustainable growth" : "شريكك للنمو المستدام"}
-            </motion.span>
-            <motion.h1
-              initial={{ opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.75, delay: 0.1, ease: motionEase }}
-              className="max-w-[16ch] font-display text-[clamp(2.35rem,5vw,4.5rem)] font-extrabold leading-[1.28] text-navy text-balance"
-            >
-              {isEn ? (
-                <>
-                  Build the foundation.
-                  <br />
-                  <span className="text-secondary">Accelerate growth.</span>
-                </>
-              ) : (
-                <>
-                  نبني الأساس.
-                  <br />
-                  <span className="text-secondary">ونُسرّع النمو.</span>
-                </>
-              )}
-            </motion.h1>
+          <motion.span
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: motionEase }}
+            className="mb-6 inline-flex items-center gap-3 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold text-white backdrop-blur-sm"
+          >
+            <span className="relative flex h-2.5 w-2.5" aria-hidden>
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/60 opacity-50" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-white" />
+            </span>
+            {isEn ? "Your partner for sustainable growth" : "شريكك للنمو المستدام"}
+          </motion.span>
 
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.36, ease: motionEase }}
-              className="mt-6 max-w-[36rem] text-base leading-8 text-pretty text-muted-foreground sm:text-lg"
-            >
-              {isEn
-                ? "Integrated business solutions that turn your vision into an organized, professional, and measurable growth journey."
-                : "حلول أعمال متكاملة تحوّل رؤيتك إلى رحلة نمو منظمة، احترافية، وقابلة للقياس."}
-            </motion.p>
+          <motion.h1
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.1, ease: motionEase }}
+            className="max-w-[16ch] font-display text-[clamp(2.5rem,5.5vw,5rem)] font-extrabold leading-[1.28] text-white text-balance text-shadow-hero"
+          >
+            {isEn ? (
+              <>
+                Build the foundation.
+                <br />
+                <span className="text-sky">Accelerate growth.</span>
+              </>
+            ) : (
+              <>
+                نبني الأساس.
+                <br />
+                <span className="text-sky">ونُسرّع النمو.</span>
+              </>
+            )}
+          </motion.h1>
 
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.5, ease: motionEase }}
-              className="mt-9 flex flex-wrap gap-3"
-            >
-              <Button asChild size="lg" className="h-12 rounded-lg px-7 text-sm shadow-lift">
-                <a href="/request">
-                  {isEn ? "Start your journey" : "ابدأ رحلتك"}
-                  {isEn ? <ArrowRight aria-hidden /> : <ArrowLeft aria-hidden />}
-                </a>
-              </Button>
-              <Button asChild size="lg" variant="outline" className="h-12 rounded-lg border-secondary px-7 text-sm text-secondary shadow-none hover:bg-secondary hover:text-secondary-foreground">
-                <a href="#solutions">{isEn ? "Explore solutions" : "استكشف الحلول"}</a>
-              </Button>
-            </motion.div>
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.36, ease: motionEase }}
+            className="mt-6 max-w-[36rem] text-base leading-8 text-pretty text-white/85 sm:text-lg"
+          >
+            {isEn
+              ? "Integrated business solutions that turn your vision into an organized, professional, and measurable growth journey."
+              : "حلول أعمال متكاملة تحوّل رؤيتك إلى رحلة نمو منظمة، احترافية، وقابلة للقياس."}
+          </motion.p>
 
-            <div className="mt-11 grid grid-cols-1 gap-3 border-t border-hairline pt-7 sm:grid-cols-3">
-              {capabilities.map((item, i) => (
-                <motion.span
-                  key={item.en}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4, delay: 0.62 + i * 0.06 }}
-                  className="flex items-center gap-2 text-xs font-semibold text-navy sm:text-sm"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-secondary" aria-hidden />
-                  {isEn ? item.en : item.ar}
-                </motion.span>
-              ))}
-            </div>
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.5, ease: motionEase }}
+            className="mt-9 flex flex-wrap gap-3"
+          >
+            <Button asChild size="lg" className="h-12 rounded-lg bg-white px-7 text-sm font-bold text-navy shadow-lift hover:bg-white/90">
+              <a href="/request">
+                {isEn ? "Start your journey" : "ابدأ رحلتك"}
+                {isEn ? <ArrowRight aria-hidden /> : <ArrowLeft aria-hidden />}
+              </a>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="h-12 rounded-lg border-white/40 bg-white/10 px-7 text-sm text-white shadow-none backdrop-blur-sm hover:bg-white/15 hover:text-white">
+              <a href="#solutions">{isEn ? "Explore solutions" : "استكشف الحلول"}</a>
+            </Button>
+          </motion.div>
+
+          <div className={`mt-11 flex w-full max-w-2xl flex-col gap-3 border-t border-white/15 pt-7 sm:flex-row ${isEn ? "justify-start" : "justify-end"}`}>
+            {capabilities.map((item, i) => (
+              <motion.span
+                key={item.en}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.62 + i * 0.06 }}
+                className={`flex items-center gap-2 text-xs font-semibold text-white/90 sm:text-sm ${isEn ? "flex-row" : "flex-row-reverse"}`}
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-sky" aria-hidden />
+                {isEn ? item.en : item.ar}
+              </motion.span>
+            ))}
           </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, scale: 0.98 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: motionDuration.hero, delay: 0.12, ease: motionEase }}
-          className="relative min-h-[26rem] overflow-hidden bg-navy sm:min-h-[34rem] lg:col-span-5 lg:min-h-full"
-        >
-          <motion.img
-            key={isEn ? "en" : "ar"}
-            src={isEn ? heroWideEn : heroWide}
-            alt={isEn ? "Saudi business leaders collaborating in a modern office" : "قادة أعمال سعوديون يتعاونون في مكتب حديث"}
-            width={1920}
-            height={1088}
-            style={storyEnabled ? { y: mediaY } : {}}
-            className={`img-editorial absolute inset-0 h-[calc(100%+1.5rem)] w-full object-cover opacity-90 ${isEn ? "object-[64%_center]" : "object-[36%_center]"}`}
-          />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,oklch(0.303_0.087_255.9/0.86)_100%)]" aria-hidden />
-          <div className="absolute inset-x-6 bottom-6 rounded-xl border border-primary-foreground/20 bg-navy/85 p-5 text-primary-foreground shadow-lift backdrop-blur-md sm:inset-x-8 sm:bottom-8 sm:p-6">
-            <div className="flex items-center gap-4">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-primary-foreground text-navy">
-                <TrendingUp className="h-5 w-5" aria-hidden />
-              </span>
-              <div>
-                <p className="text-xs font-semibold text-primary-foreground/65">{isEn ? "AMA approach" : "منهجية AMA"}</p>
-                <p className="mt-1 text-sm font-bold leading-6 sm:text-base">{isEn ? "From a clear idea to measurable impact" : "من فكرة واضحة إلى أثر يمكن قياسه"}</p>
-              </div>
-            </div>
-          </div>
-          <span className="absolute start-6 top-6 font-display text-6xl font-extrabold text-primary-foreground/20 sm:start-8 sm:top-8" aria-hidden>01</span>
         </motion.div>
       </div>
+
+      {/* Scroll hint */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1, duration: 0.6 }}
+        className="absolute inset-x-0 bottom-6 z-10 flex justify-center"
+      >
+        <span className="flex h-10 w-6 items-start justify-center rounded-full border border-white/30 p-1.5" aria-hidden>
+          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-white/80" />
+        </span>
+      </motion.div>
     </section>
   );
 }
