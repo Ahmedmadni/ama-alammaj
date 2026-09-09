@@ -60,7 +60,11 @@ export function Hero() {
         <motion.img
           key={isEn ? "en" : "ar"}
           src={poster}
-          alt={isEn ? "Saudi business leaders collaborating in a modern office" : "قادة أعمال سعوديون يتعاونون في مكتب حديث"}
+          alt={
+            isEn
+              ? "Saudi business leaders collaborating in a modern office"
+              : "قادة أعمال سعوديون يتعاونون في مكتب حديث"
+          }
           width={1920}
           height={1088}
           style={storyEnabled ? { y: mediaY } : {}}
@@ -85,8 +89,14 @@ export function Hero() {
         ) : null}
 
         {/* Dark overlay for readability */}
-        <div className="absolute inset-0 bg-gradient-to-l from-navy/95 via-navy/80 to-navy/55" aria-hidden />
-        <div className="absolute inset-0 bg-gradient-to-t from-navy/90 via-transparent to-navy/40" aria-hidden />
+        <div
+          className="absolute inset-0 bg-gradient-to-l from-navy/95 via-navy/80 to-navy/55"
+          aria-hidden
+        />
+        <div
+          className="absolute inset-0 bg-gradient-to-t from-navy/90 via-transparent to-navy/40"
+          aria-hidden
+        />
       </motion.div>
 
       {/* Content */}
@@ -146,18 +156,29 @@ export function Hero() {
             transition={{ duration: 0.5, delay: 0.5, ease: motionEase }}
             className="mt-9 flex flex-wrap gap-3"
           >
-            <Button asChild size="lg" className="h-12 rounded-lg bg-white px-7 text-sm font-bold text-navy shadow-lift hover:bg-white/90">
+            <Button
+              asChild
+              size="lg"
+              className="h-12 rounded-lg bg-white px-7 text-sm font-bold text-navy shadow-lift hover:bg-white/90"
+            >
               <a href="/request">
                 {isEn ? "Start your journey" : "ابدأ رحلتك"}
                 {isEn ? <ArrowRight aria-hidden /> : <ArrowLeft aria-hidden />}
               </a>
             </Button>
-            <Button asChild size="lg" variant="outline" className="h-12 rounded-lg border-white/40 bg-white/10 px-7 text-sm text-white shadow-none backdrop-blur-sm hover:bg-white/15 hover:text-white">
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="h-12 rounded-lg border-white/40 bg-white/10 px-7 text-sm text-white shadow-none backdrop-blur-sm hover:bg-white/15 hover:text-white"
+            >
               <a href="#solutions">{isEn ? "Explore solutions" : "استكشف الحلول"}</a>
             </Button>
           </motion.div>
 
-          <div className={`mt-11 flex w-full max-w-2xl flex-col gap-3 border-t border-white/15 pt-7 sm:flex-row ${isEn ? "justify-start" : "justify-end"}`}>
+          <div
+            className={`mt-11 flex w-full max-w-2xl flex-col gap-3 border-t border-white/15 pt-7 sm:flex-row ${isEn ? "justify-start" : "justify-end"}`}
+          >
             {capabilities.map((item, i) => (
               <motion.span
                 key={item.en}
@@ -181,7 +202,10 @@ export function Hero() {
         transition={{ delay: 1, duration: 0.6 }}
         className="absolute inset-x-0 bottom-6 z-10 flex justify-center"
       >
-        <span className="flex h-10 w-6 items-start justify-center rounded-full border border-white/30 p-1.5" aria-hidden>
+        <span
+          className="flex h-10 w-6 items-start justify-center rounded-full border border-white/30 p-1.5"
+          aria-hidden
+        >
           <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-white/80" />
         </span>
       </motion.div>
