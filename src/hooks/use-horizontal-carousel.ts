@@ -29,6 +29,37 @@ export function useHorizontalCarousel({
   const activeIndexRef = useRef(0);
   const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const clearResumeTimer = useCallback(() => {
+    if (resumeTimer.current) {
+      clearTimeout(resumeTimer.current);
+      resumeTimer.current = null;
+    }
+  }, []);
+
+  const pauseNow = useCallback(() => {
+    clearResumeTimer();
+    setPaused(true);
+  }, [clearResumeTimer]);
+
+  const pauseTemporarily = useCallback(
+    (delay = 5000) => {
+      setPaused(true);
+      clearResumeTimer();
+      resumeTimer.current = setTimeout(() => {
+        resumeTimer.current = null;
+        setPaused(false);
+      }, delay);
+    },
+    [clearResumeTimer],
+  );
+
+  useEffect(
+    () => () => {
+      clearResumeTimer();
+    },
+    [clearResumeTimer],
+  );
+
   const step = useCallback(() => {
     const el = ref.current;
     if (!el) return 320;
@@ -69,14 +100,8 @@ export function useHorizontalCarousel({
       el.scrollBy({ left: dir * step() * (isRtl(el) ? -1 : 1), behavior: "smooth" });
       pauseTemporarily();
     },
-    [step], // eslint-disable-line react-hooks/exhaustive-deps
+    [pauseTemporarily, step],
   );
-
-  const pauseTemporarily = useCallback(() => {
-    setPaused(true);
-    if (resumeTimer.current) clearTimeout(resumeTimer.current);
-    resumeTimer.current = setTimeout(() => setPaused(false), 5000);
-  }, []);
 
   // تشغيل تلقائي هادئ
   useEffect(() => {
@@ -126,6 +151,7 @@ export function useHorizontalCarousel({
       startX = e.clientX;
       startScroll = el.scrollLeft;
       setDragging(true);
+      pauseNow();
     };
     const move = (e: PointerEvent) => {
       if (!active) return;
@@ -147,7 +173,7 @@ export function useHorizontalCarousel({
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
     };
-  }, [pauseTemporarily]);
+  }, [pauseNow, pauseTemporarily]);
 
   // عجلة الفأرة الأفقية
   useEffect(() => {
@@ -206,8 +232,14 @@ export function useHorizontalCarousel({
     dragging,
     onKeyDown,
     hoverProps: {
-      onMouseEnter: () => setPaused(true),
-      onMouseLeave: () => setPaused(false),
+      onMouseEnter: pauseNow,
+      onMouseLeave: () => pauseTemporarily(1800),
+      onFocusCapture: pauseNow,
+      onBlurCapture: (event: React.FocusEvent<HTMLDivElement>) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          pauseTemporarily(1800);
+        }
+      },
     },
   };
 }
