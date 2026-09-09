@@ -59,14 +59,11 @@ export function Hero() {
   const mediaY = useTransform(scrollYProgress, [0, 1], [0, 18]);
 
   const mediaClassName =
-    "img-editorial absolute inset-y-0 left-0 h-[calc(100%+1.5rem)] w-[114%] max-w-none object-cover object-left sm:w-[112%] lg:w-[110%] xl:w-[108%]";
+    "img-editorial absolute inset-y-0 left-0 h-[calc(100%+1.5rem)] w-[116%] max-w-none object-cover object-left sm:w-[114%] lg:w-[112%] xl:w-[110%]";
 
   return (
     <section ref={sectionRef} className="relative isolate min-h-svh w-full overflow-hidden bg-navy">
-      {/*
-       * نثبت بداية الفيديو من اليسار ونزيد عرضه قليلًا، فيتم قص الجزء الأيمن
-       * الذي يحتوي على النص المولّد الخاطئ بدل إظهاره كاملًا داخل الهيرو.
-       */}
+      {/* بداية الفيديو ثابتة من اليسار مع تكبير بسيط لقص جزء إضافي من الطرف الأيمن المعيب. */}
       <motion.div
         initial={{ opacity: 0, scale: 1.02 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -103,23 +100,24 @@ export function Hero() {
           />
         )}
 
-        {/* طبقة خفيفة جدًا على كامل الفيديو للحفاظ على الألوان ووضوح التفاصيل. */}
-        <div className="absolute inset-0 bg-navy/10" aria-hidden />
+        {/* نحافظ على الجهة اليسرى مشرقة قدر الإمكان؛ التعتيم العام خفيف جدًا. */}
+        <div className="absolute inset-0 bg-navy/5" aria-hidden />
         <div
-          className="absolute inset-0 bg-gradient-to-t from-navy/55 via-transparent to-navy/15"
+          className="absolute inset-0 bg-gradient-to-t from-navy/50 via-transparent to-navy/10"
           aria-hidden
         />
 
         {/*
-         * القناع الحقيقي محصور في يمين الفيديو فقط، فوق المنطقة التي يظهر فيها النص الخاطئ.
-         * الجهة اليسرى تبقى شبه مكشوفة لإظهار الـIllustration بأكبر وضوح ممكن.
+         * قناع ثابت وقوي على يمين الفيديو في العربية والإنجليزية.
+         * يبدأ كحجب شبه كامل على الطرف الأيمن ثم يتدرج حتى قرب منتصف الشاشة،
+         * بينما لا نضع ماسك أفقي إضافي فوق الجهة اليسرى السليمة.
          */}
         <div
-          className="pointer-events-none absolute inset-y-0 right-0 w-[48%] bg-gradient-to-l from-navy/95 via-navy/72 to-transparent sm:w-[44%] lg:w-[40%] xl:w-[36%]"
+          className="pointer-events-none absolute inset-y-0 right-0 w-[62%] bg-gradient-to-l from-navy via-navy/95 to-transparent sm:w-[60%] lg:w-[58%] xl:w-[56%]"
           aria-hidden
         />
         <div
-          className="pointer-events-none absolute inset-y-0 right-0 w-[22%] bg-navy/88 sm:w-[20%] lg:w-[17%] xl:w-[15%]"
+          className="pointer-events-none absolute inset-y-0 right-0 w-[30%] bg-navy sm:w-[28%] lg:w-[26%] xl:w-[24%]"
           aria-hidden
         />
       </motion.div>
@@ -131,15 +129,16 @@ export function Hero() {
           lang={isEn ? "en" : "ar"}
           style={storyEnabled ? { opacity: contentOpacity, y: contentY, scale: contentScale } : {}}
           className={`flex w-full flex-col justify-center sm:max-w-[42rem] lg:w-[58%] lg:max-w-[52rem] ${
-            isEn ? "mr-auto items-start text-left" : "ml-auto items-end text-right"
+            isEn ? "mr-auto text-left" : "ml-auto text-right"
           }`}
         >
           <motion.span
+            dir={isEn ? "ltr" : "rtl"}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: motionEase }}
-            className={`mb-6 inline-flex items-center gap-3 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold text-white backdrop-blur-sm ${
-              isEn ? "self-start" : "self-end"
+            className={`mb-6 inline-flex w-fit items-center gap-3 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold text-white backdrop-blur-sm ${
+              isEn ? "mr-auto text-left" : "ml-auto flex-row-reverse text-right"
             }`}
           >
             <span className="relative flex h-2.5 w-2.5" aria-hidden>
@@ -150,11 +149,12 @@ export function Hero() {
           </motion.span>
 
           <motion.h1
+            dir={isEn ? "ltr" : "rtl"}
             initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75, delay: 0.1, ease: motionEase }}
             className={`w-full max-w-[16ch] font-display text-[clamp(2.5rem,5.5vw,5rem)] font-extrabold leading-[1.28] text-white text-balance text-shadow-hero ${
-              isEn ? "self-start text-left" : "self-end text-right"
+              isEn ? "mr-auto text-left" : "ml-auto text-right"
             }`}
           >
             {isEn ? (
@@ -173,11 +173,12 @@ export function Hero() {
           </motion.h1>
 
           <motion.p
+            dir={isEn ? "ltr" : "rtl"}
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.36, ease: motionEase }}
             className={`mt-6 w-full max-w-[36rem] text-base leading-8 text-pretty text-white/85 sm:text-lg ${
-              isEn ? "self-start text-left" : "self-end text-right"
+              isEn ? "mr-auto text-left" : "ml-auto text-right"
             }`}
           >
             {isEn
@@ -186,11 +187,12 @@ export function Hero() {
           </motion.p>
 
           <motion.div
+            dir={isEn ? "ltr" : "rtl"}
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.5, ease: motionEase }}
             className={`mt-9 flex w-full max-w-[36rem] flex-wrap gap-3 ${
-              isEn ? "self-start justify-start" : "self-end justify-end"
+              isEn ? "mr-auto justify-start" : "ml-auto justify-start"
             }`}
           >
             <Button
@@ -198,7 +200,7 @@ export function Hero() {
               size="lg"
               className="h-12 rounded-lg bg-white px-7 text-sm font-bold text-navy shadow-lift hover:bg-white/90"
             >
-              <a href="/request">
+              <a href="/request" dir={isEn ? "ltr" : "rtl"}>
                 {isEn ? "Start your journey" : "ابدأ رحلتك"}
                 {isEn ? <ArrowRight aria-hidden /> : <ArrowLeft aria-hidden />}
               </a>
@@ -209,23 +211,27 @@ export function Hero() {
               variant="outline"
               className="h-12 rounded-lg border-white/40 bg-white/10 px-7 text-sm text-white shadow-none backdrop-blur-sm hover:bg-white/15 hover:text-white"
             >
-              <a href="#solutions">{isEn ? "Explore solutions" : "استكشف الحلول"}</a>
+              <a href="#solutions" dir={isEn ? "ltr" : "rtl"}>
+                {isEn ? "Explore solutions" : "استكشف الحلول"}
+              </a>
             </Button>
           </motion.div>
 
           <div
+            dir={isEn ? "ltr" : "rtl"}
             className={`mt-11 flex w-full max-w-2xl flex-col gap-3 border-t border-white/15 pt-7 sm:flex-row ${
-              isEn ? "self-start justify-start text-left" : "self-end justify-end text-right"
+              isEn ? "mr-auto justify-start text-left" : "ml-auto justify-start text-right"
             }`}
           >
             {capabilities.map((item, i) => (
               <motion.span
+                dir={isEn ? "ltr" : "rtl"}
                 key={item.en}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 0.62 + i * 0.06 }}
                 className={`flex items-center gap-2 text-xs font-semibold text-white/90 sm:text-sm ${
-                  isEn ? "flex-row justify-start" : "flex-row-reverse justify-end"
+                  isEn ? "mr-auto flex-row justify-start" : "ml-auto flex-row justify-start text-right"
                 }`}
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-sky" aria-hidden />
