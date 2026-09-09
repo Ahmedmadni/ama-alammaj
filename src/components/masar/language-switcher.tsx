@@ -4,7 +4,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Check, ChevronDown, Globe } from "lucide-react";
+import { Check, Languages } from "lucide-react";
 import { useLanguage, type Language } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -25,19 +25,20 @@ export function LanguageSwitcher({ tone = "light" }: { tone?: "light" | "dark" }
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          aria-label={`${t("changeLanguage")} ${language === "ar" ? "AR" : "EN"}`}
+          aria-label={`${t("changeLanguage")} — ${language === "ar" ? "AR" : "EN"}`}
+          title={`${t("changeLanguage")} — ${language === "ar" ? "AR" : "EN"}`}
           className={cn(
-            "inline-flex h-10 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2",
+            "inline-flex h-9 items-center gap-1 rounded-full border px-2 text-[11px] font-bold leading-none transition-colors focus-visible:outline-none focus-visible:ring-2",
             tone === "dark"
               ? "border-primary-foreground/25 text-primary-foreground hover:bg-primary-foreground/10 focus-visible:ring-primary-foreground/70"
               : "border-hairline text-navy hover:bg-mist focus-visible:ring-primary",
           )}
         >
-          <Globe className="h-4 w-4" aria-hidden />
-          <span>{language === "ar" ? "AR" : "EN"}</span>
-          <ChevronDown className="h-3.5 w-3.5" aria-hidden />
+          <Languages className="h-4 w-4" aria-hidden />
+          <span className="tabular-nums">{language === "ar" ? "AR" : "EN"}</span>
         </button>
       </DropdownMenuTrigger>
+
       <DropdownMenuContent align="end" className="min-w-36">
         <DropdownMenuItem
           onClick={() => select("ar")}

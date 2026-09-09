@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { ArrowLeft, ArrowRight, TrendingUp } from "lucide-react";
 import heroWide from "@/assets/hero-wide.jpg";
@@ -8,6 +8,28 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n";
 import { motionDistance, motionDuration, motionEase } from "@/lib/motion-tokens";
 import { useScrollStoryEnabled } from "./stacked-sections";
+
+/**
+ * مصدر فيديو الهيرو — نقطة التبديل الوحيدة.
+ * ضع هنا مسار الأصل النهائي (مثال: "/media/hero-web-design.mp4") عند توفّره،
+ * ويُفضّل نسخة MP4/H.264 عريضة (1920×1080) بلا صوت وبمدّة ٨–١٢ ثانية.
+ * ما دامت القيمة null يعرض الهيرو صورة الخلفية الحالية كما هي.
+ */
+const HERO_VIDEO_SRC: string | null = null;
+
+/** تفضيل النظام لتقليل الحركة — عندها نعرض الصورة الثابتة بدل الفيديو. */
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduced(mql.matches);
+    sync();
+    mql.addEventListener("change", sync);
+    return () => mql.removeEventListener("change", sync);
+  }, []);
+  return reduced;
+}
+
 
 const capabilities = [
   { ar: "استراتيجية واضحة", en: "Clear strategy" },
@@ -26,6 +48,9 @@ export function Hero() {
   const isEn = language === "en";
   const sectionRef = useRef<HTMLElement>(null);
   const storyEnabled = useScrollStoryEnabled(768);
+  const reducedMotion = usePrefersReducedMotion();
+  const poster = isEn ? heroWideEn : heroWide;
+  const showVideo = Boolean(HERO_VIDEO_SRC) && !reducedMotion;
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -38,22 +63,43 @@ export function Hero() {
 
   return (
     <section ref={sectionRef} className="relative isolate min-h-svh w-full overflow-hidden bg-navy">
-      {/* Full-bleed background image */}
+      {/* خلفية ممتدة: فيديو عند توفّره، وإلا الصورة نفسها (وهي أيضًا poster) */}
       <motion.div
         initial={{ opacity: 0, scale: 1.02 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: motionDuration.hero, delay: 0.12, ease: motionEase }}
         className="absolute inset-0"
       >
-        <motion.img
-          key={isEn ? "en" : "ar"}
-          src={isEn ? heroWideEn : heroWide}
-          alt={isEn ? "Saudi business leaders collaborating in a modern office" : "قادة أعمال سعوديون يتعاونون في مكتب حديث"}
-          width={1920}
-          height={1088}
-          style={storyEnabled ? { y: mediaY } : {}}
-          className={`img-editorial absolute inset-0 h-[calc(100%+1.5rem)] w-full object-cover ${isEn ? "object-[64%_center]" : "object-[36%_center]"}`}
-        />
+        {showVideo ? (
+          <motion.video
+            key="hero-video"
+            src={HERO_VIDEO_SRC ?? undefined}
+            poster={poster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-hidden
+            style={storyEnabled ? { y: mediaY } : {}}
+            className={`img-editorial absolute inset-0 h-[calc(100%+1.5rem)] w-full object-cover ${isEn ? "object-[64%_center]" : "object-[36%_center]"}`}
+          />
+        ) : (
+          <motion.img
+            key={isEn ? "en" : "ar"}
+            src={poster}
+            alt={
+              isEn
+                ? "Saudi business leaders collaborating in a modern office"
+                : "قادة أعمال سعوديون يتعاونون في مكتب حديث"
+            }
+            width={1920}
+            height={1088}
+            style={storyEnabled ? { y: mediaY } : {}}
+            className={`img-editorial absolute inset-0 h-[calc(100%+1.5rem)] w-full object-cover ${isEn ? "object-[64%_center]" : "object-[36%_center]"}`}
+          />
+        )}
+
         {/* Dark overlay for readability */}
         <div className="absolute inset-0 bg-gradient-to-l from-navy/95 via-navy/80 to-navy/55" aria-hidden />
         <div className="absolute inset-0 bg-gradient-to-t from-navy/90 via-transparent to-navy/40" aria-hidden />

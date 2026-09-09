@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { testimonials as fallbackTestimonials, type Testimonial } from "@/data/testimonials";
 import { PersonAvatar } from "./person-avatar";
 import { CarouselArrows, SectionHeader } from "./section";
@@ -6,18 +7,38 @@ import { useHorizontalCarousel } from "@/hooks/use-horizontal-carousel";
 import { useLanguage } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
+/** تفضيل النظام لتقليل الحركة — يمنع التشغيل التلقائي عند تفعيله. */
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduced(mql.matches);
+    sync();
+    mql.addEventListener("change", sync);
+    return () => mql.removeEventListener("change", sync);
+  }, []);
+  return reduced;
+}
+
 /**
- * آراء العملاء — كاروسيل تحريري يدوي بدل شريط تلقائي، حتى يملك القارئ وقت
- * القراءة والتحكم الكامل. البطاقة التالية تبقى ظاهرة جزئيًا كإشارة بصرية
- * للسحب، مع دعم الأزرار ولوحة المفاتيح واللمس.
+ * آراء العملاء — كاروسيل تحريري بتشغيل تلقائي هادئ (٦ ثوانٍ لكل بطاقة)
+ * يتوقف عند التحويم أو التركيز أو السحب ويستأنف بعد فترة قصيرة، مع دعم
+ * كامل للأزرار ولوحة المفاتيح واللمس واحترام prefers-reduced-motion.
  */
 export function Testimonials({ items: source }: { items?: Testimonial[] }) {
   const { language } = useLanguage();
   const isEn = language === "en";
   const list = source && source.length > 0 ? source : fallbackTestimonials;
-  const carousel = useHorizontalCarousel({ autoPlay: false, loop: false, wheel: false });
+  const reducedMotion = usePrefersReducedMotion();
+  const carousel = useHorizontalCarousel({
+    autoPlay: !reducedMotion && list.length > 1,
+    interval: 6000,
+    loop: false,
+    wheel: false,
+  });
 
   if (list.length === 0) return null;
+
 
   return (
     <section
@@ -55,6 +76,9 @@ export function Testimonials({ items: source }: { items?: Testimonial[] }) {
         role="region"
         aria-label={isEn ? "Client stories" : "آراء العملاء"}
         onKeyDown={carousel.onKeyDown}
+        {...carousel.hoverProps}
+        {...carousel.focusProps}
+
         className={cn(
           "no-scrollbar relative mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-6 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 sm:px-6 lg:gap-6",
           carousel.dragging ? "cursor-grabbing" : "cursor-grab",

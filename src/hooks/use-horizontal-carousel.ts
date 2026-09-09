@@ -209,6 +209,12 @@ export function useHorizontalCarousel({
       onMouseEnter: () => setPaused(true),
       onMouseLeave: () => setPaused(false),
     },
+    /** إيقاف مؤقت عند وصول التركيز داخل القسم واستئناف عند مغادرته. */
+    focusProps: {
+      onFocusCapture: () => setPaused(true),
+      onBlurCapture: () => setPaused(false),
+    },
+
   };
 }
 
