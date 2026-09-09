@@ -8,7 +8,7 @@ import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/masar/language-switcher";
 import { cn } from "@/lib/utils";
 import { motionDuration, motionEase } from "@/lib/motion-tokens";
-import { LogOut } from "lucide-react";
+import { LayoutDashboard, LogIn, LogOut } from "lucide-react";
 
 /**
  * حالة تسجيل الدخول العامة في الهيدر:
@@ -36,17 +36,18 @@ function AuthNavControl({
   onSignOut: () => Promise<void>;
 }) {
   const { language, t } = useLanguage();
-  const pillClass = cn(
-    "hidden items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors lg:inline-flex",
+  // أزرار الحالة أيقونية فقط (مربّعة) لتخفيف ازدحام الهيدر، مع aria-label/title.
+  const iconClass = cn(
+    "hidden h-9 w-9 items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 lg:inline-flex",
     solidHeader
-      ? "border-hairline text-navy hover:border-primary hover:text-primary"
-      : "border-primary-foreground/35 bg-primary-foreground/10 text-primary-foreground backdrop-blur hover:bg-primary-foreground/20",
+      ? "border-hairline text-navy hover:border-primary hover:text-primary focus-visible:ring-primary"
+      : "border-primary-foreground/35 bg-primary-foreground/10 text-primary-foreground backdrop-blur hover:bg-primary-foreground/20 focus-visible:ring-primary-foreground/70",
   );
 
   if (authState.status === "authorized") {
     return (
-      <Link to="/admin" className={pillClass}>
-        {t("dashboard")}
+      <Link to="/admin" className={iconClass} aria-label={t("dashboard")} title={t("dashboard")}>
+        <LayoutDashboard className="h-[18px] w-[18px]" aria-hidden="true" />
       </Link>
     );
   }
@@ -59,19 +60,20 @@ function AuthNavControl({
         onClick={() => void onSignOut()}
         aria-label={label}
         title={label}
-        className={cn(pillClass, "h-11 w-11 justify-center p-0")}
+        className={iconClass}
       >
-        <LogOut className="h-5 w-5" aria-hidden="true" />
+        <LogOut className="h-[18px] w-[18px]" aria-hidden="true" />
       </button>
     );
   }
 
   return (
-    <Link to="/auth" className={pillClass}>
-      {t("signIn")}
+    <Link to="/auth" className={iconClass} aria-label={t("signIn")} title={t("signIn")}>
+      <LogIn className="h-[18px] w-[18px]" aria-hidden="true" />
     </Link>
   );
 }
+
 
 /**
  * الشعار الرسمي المورّد من العميل بالأوضاع المعتمدة:
