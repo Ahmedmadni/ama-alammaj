@@ -129,8 +129,12 @@ export function Hero() {
       {/* Content */}
       <div className="relative z-10 mx-auto flex min-h-svh max-w-7xl items-center px-4 pb-12 pt-28 sm:px-6 sm:pb-16 sm:pt-32 lg:px-8 lg:pb-20 lg:pt-36">
         <motion.div
+          dir={isEn ? "ltr" : "rtl"}
+          lang={isEn ? "en" : "ar"}
           style={storyEnabled ? { opacity: contentOpacity, y: contentY, scale: contentScale } : {}}
-          className={`flex w-full flex-col justify-center ${isEn ? "items-start text-start" : "items-end text-end"} lg:w-3/5`}
+          className={`flex w-full flex-col justify-center lg:w-3/5 ${
+            isEn ? "items-start text-left lg:mr-auto" : "items-end text-right lg:ml-auto"
+          }`}
         >
           <motion.span
             initial={{ opacity: 0, y: 12 }}
