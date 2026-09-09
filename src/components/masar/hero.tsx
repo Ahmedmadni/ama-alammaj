@@ -79,7 +79,7 @@ export function Hero() {
             preload="metadata"
             aria-hidden
             style={storyEnabled ? { y: mediaY } : {}}
-            className={`img-editorial absolute inset-0 h-[calc(100%+1.5rem)] w-full object-cover ${isEn ? "object-[64%_center]" : "object-[36%_center]"}`}
+            className="img-editorial absolute inset-0 h-[calc(100%+1.5rem)] w-full object-cover object-center"
           />
         ) : (
           <motion.img
@@ -93,11 +93,11 @@ export function Hero() {
             width={1920}
             height={1088}
             style={storyEnabled ? { y: mediaY } : {}}
-            className={`img-editorial absolute inset-0 h-[calc(100%+1.5rem)] w-full object-cover ${isEn ? "object-[64%_center]" : "object-[36%_center]"}`}
+            className="img-editorial absolute inset-0 h-[calc(100%+1.5rem)] w-full object-cover object-center"
           />
         )}
 
-        {/* طبقة القراءة الأساسية — اتجاهها يتبع لغة الواجهة. */}
+        {/* طبقة القراءة الأساسية — فقط لتحسين تباين النص الحقيقي فوق الفيديو. */}
         <div
           className={`absolute inset-0 ${isEn ? "bg-gradient-to-r" : "bg-gradient-to-l"} from-navy/95 via-navy/80 to-navy/55`}
           aria-hidden
@@ -108,32 +108,32 @@ export function Hero() {
         />
 
         {/*
-         * قناع اتجاهي إضافي يخفي أي نص مولّد داخل الفيديو (خصوصًا عند الثانية 3)
-         * ويحوّل جهة نص الهيرو إلى مساحة داكنة نظيفة. في العربية يغطي اليمين،
-         * وفي الإنجليزية ينعكس تلقائيًا إلى اليسار.
+         * القناع الخاص بإخفاء النص المولّد داخل الفيديو ثابت دائمًا على اليمين
+         * بالعربية والإنجليزية لأن موضع العيب داخل أصل الفيديو لا يتغيّر مع اللغة.
          */}
         <div
-          className={`pointer-events-none absolute inset-y-0 w-[68%] sm:w-[62%] lg:w-[58%] ${
-            isEn ? "left-0 bg-gradient-to-r" : "right-0 bg-gradient-to-l"
-          } from-navy via-navy/95 to-transparent`}
+          className="pointer-events-none absolute inset-y-0 right-0 w-[76%] bg-gradient-to-l from-navy via-navy/95 to-transparent sm:w-[72%] lg:w-[68%]"
           aria-hidden
         />
         <div
-          className={`pointer-events-none absolute inset-y-0 w-[34%] sm:w-[30%] lg:w-[26%] ${
-            isEn ? "left-0" : "right-0"
-          } bg-navy/95`}
+          className="pointer-events-none absolute inset-y-0 right-0 w-[42%] bg-navy/95 sm:w-[38%] lg:w-[34%]"
           aria-hidden
         />
       </motion.div>
 
-      {/* Content */}
-      <div className="relative z-10 mx-auto flex min-h-svh max-w-7xl items-center px-4 pb-12 pt-28 sm:px-6 sm:pb-16 sm:pt-32 lg:px-8 lg:pb-20 lg:pt-36">
+      {/*
+       * محتوى الهيرو بعرض الشاشة مباشرة بدل حصره داخل max-w-7xl، حتى يبدأ
+       * النص العربي فعليًا من الحافة اليمنى مع padding الصفحة فقط.
+       */}
+      <div className="relative z-10 flex min-h-svh w-full items-center px-4 pb-12 pt-28 sm:px-6 sm:pb-16 sm:pt-32 lg:px-8 lg:pb-20 lg:pt-36">
         <motion.div
           dir={isEn ? "ltr" : "rtl"}
           lang={isEn ? "en" : "ar"}
           style={storyEnabled ? { opacity: contentOpacity, y: contentY, scale: contentScale } : {}}
-          className={`flex w-full flex-col justify-center lg:w-3/5 ${
-            isEn ? "items-start text-left lg:mr-auto" : "items-end text-right lg:ml-auto"
+          className={`flex w-full flex-col justify-center sm:max-w-[42rem] lg:w-[58%] lg:max-w-[52rem] ${
+            isEn
+              ? "mr-auto items-start text-left"
+              : "ml-auto items-end text-right"
           }`}
         >
           <motion.span
@@ -153,7 +153,9 @@ export function Hero() {
             initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75, delay: 0.1, ease: motionEase }}
-            className="max-w-[16ch] font-display text-[clamp(2.5rem,5.5vw,5rem)] font-extrabold leading-[1.28] text-white text-balance text-shadow-hero"
+            className={`w-full max-w-[16ch] font-display text-[clamp(2.5rem,5.5vw,5rem)] font-extrabold leading-[1.28] text-white text-balance text-shadow-hero ${
+              isEn ? "text-left" : "text-right"
+            }`}
           >
             {isEn ? (
               <>
@@ -174,7 +176,9 @@ export function Hero() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.36, ease: motionEase }}
-            className="mt-6 max-w-[36rem] text-base leading-8 text-pretty text-white/85 sm:text-lg"
+            className={`mt-6 w-full max-w-[36rem] text-base leading-8 text-pretty text-white/85 sm:text-lg ${
+              isEn ? "text-left" : "text-right"
+            }`}
           >
             {isEn
               ? "Integrated business solutions that turn your vision into an organized, professional, and measurable growth journey."
@@ -185,7 +189,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.5, ease: motionEase }}
-            className="mt-9 flex flex-wrap gap-3"
+            className={`mt-9 flex w-full flex-wrap gap-3 ${isEn ? "justify-start" : "justify-end"}`}
           >
             <Button
               asChild
@@ -208,7 +212,9 @@ export function Hero() {
           </motion.div>
 
           <div
-            className={`mt-11 flex w-full max-w-2xl flex-col gap-3 border-t border-white/15 pt-7 sm:flex-row ${isEn ? "justify-start" : "justify-end"}`}
+            className={`mt-11 flex w-full max-w-2xl flex-col gap-3 border-t border-white/15 pt-7 sm:flex-row ${
+              isEn ? "justify-start" : "justify-end"
+            }`}
           >
             {capabilities.map((item, i) => (
               <motion.span
@@ -216,7 +222,9 @@ export function Hero() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 0.62 + i * 0.06 }}
-                className={`flex items-center gap-2 text-xs font-semibold text-white/90 sm:text-sm ${isEn ? "flex-row" : "flex-row-reverse"}`}
+                className={`flex items-center gap-2 text-xs font-semibold text-white/90 sm:text-sm ${
+                  isEn ? "flex-row" : "flex-row-reverse"
+                }`}
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-sky" aria-hidden />
                 {isEn ? item.en : item.ar}
