@@ -58,14 +58,20 @@ export function Hero() {
   const contentScale = useTransform(scrollYProgress, [0, 0.65, 1], [1, 1, 0.99]);
   const mediaY = useTransform(scrollYProgress, [0, 1], [0, 18]);
 
+  const mediaClassName =
+    "img-editorial absolute inset-y-0 left-0 h-[calc(100%+1.5rem)] w-[114%] max-w-none object-cover object-left sm:w-[112%] lg:w-[110%] xl:w-[108%]";
+
   return (
     <section ref={sectionRef} className="relative isolate min-h-svh w-full overflow-hidden bg-navy">
-      {/* خلفية ممتدة: الفيديو النهائي، والصورة الحالية poster/fallback */}
+      {/*
+       * نثبت بداية الفيديو من اليسار ونزيد عرضه قليلًا، فيتم قص الجزء الأيمن
+       * الذي يحتوي على النص المولّد الخاطئ بدل إظهاره كاملًا داخل الهيرو.
+       */}
       <motion.div
         initial={{ opacity: 0, scale: 1.02 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: motionDuration.hero, delay: 0.12, ease: motionEase }}
-        className="absolute inset-0"
+        className="absolute inset-0 overflow-hidden"
       >
         {showVideo ? (
           <motion.video
@@ -79,7 +85,7 @@ export function Hero() {
             preload="metadata"
             aria-hidden
             style={storyEnabled ? { y: mediaY } : {}}
-            className="img-editorial absolute inset-0 h-[calc(100%+1.5rem)] w-full object-cover object-center"
+            className={mediaClassName}
           />
         ) : (
           <motion.img
@@ -93,54 +99,48 @@ export function Hero() {
             width={1920}
             height={1088}
             style={storyEnabled ? { y: mediaY } : {}}
-            className="img-editorial absolute inset-0 h-[calc(100%+1.5rem)] w-full object-cover object-center"
+            className={mediaClassName}
           />
         )}
 
-        {/* طبقة القراءة الأساسية — فقط لتحسين تباين النص الحقيقي فوق الفيديو. */}
+        {/* طبقة خفيفة جدًا على كامل الفيديو للحفاظ على الألوان ووضوح التفاصيل. */}
+        <div className="absolute inset-0 bg-navy/10" aria-hidden />
         <div
-          className={`absolute inset-0 ${isEn ? "bg-gradient-to-r" : "bg-gradient-to-l"} from-navy/95 via-navy/80 to-navy/55`}
-          aria-hidden
-        />
-        <div
-          className="absolute inset-0 bg-gradient-to-t from-navy/90 via-transparent to-navy/40"
+          className="absolute inset-0 bg-gradient-to-t from-navy/55 via-transparent to-navy/15"
           aria-hidden
         />
 
         {/*
-         * القناع الخاص بإخفاء النص المولّد داخل الفيديو ثابت دائمًا على اليمين
-         * بالعربية والإنجليزية لأن موضع العيب داخل أصل الفيديو لا يتغيّر مع اللغة.
+         * القناع الحقيقي محصور في يمين الفيديو فقط، فوق المنطقة التي يظهر فيها النص الخاطئ.
+         * الجهة اليسرى تبقى شبه مكشوفة لإظهار الـIllustration بأكبر وضوح ممكن.
          */}
         <div
-          className="pointer-events-none absolute inset-y-0 right-0 w-[76%] bg-gradient-to-l from-navy via-navy/95 to-transparent sm:w-[72%] lg:w-[68%]"
+          className="pointer-events-none absolute inset-y-0 right-0 w-[48%] bg-gradient-to-l from-navy/95 via-navy/72 to-transparent sm:w-[44%] lg:w-[40%] xl:w-[36%]"
           aria-hidden
         />
         <div
-          className="pointer-events-none absolute inset-y-0 right-0 w-[42%] bg-navy/95 sm:w-[38%] lg:w-[34%]"
+          className="pointer-events-none absolute inset-y-0 right-0 w-[22%] bg-navy/88 sm:w-[20%] lg:w-[17%] xl:w-[15%]"
           aria-hidden
         />
       </motion.div>
 
-      {/*
-       * محتوى الهيرو بعرض الشاشة مباشرة بدل حصره داخل max-w-7xl، حتى يبدأ
-       * النص العربي فعليًا من الحافة اليمنى مع padding الصفحة فقط.
-       */}
-      <div className="relative z-10 flex min-h-svh w-full items-center px-4 pb-12 pt-28 sm:px-6 sm:pb-16 sm:pt-32 lg:px-8 lg:pb-20 lg:pt-36">
+      {/* محتوى الهيرو بعرض الشاشة حتى يبدأ العربي من الحافة اليمنى مع padding الصفحة فقط. */}
+      <div className="relative z-10 flex min-h-svh w-full items-center px-4 pb-12 pt-28 sm:px-6 sm:pb-16 sm:pt-32 lg:px-8 lg:pb-20 lg:pt-36 xl:px-10">
         <motion.div
           dir={isEn ? "ltr" : "rtl"}
           lang={isEn ? "en" : "ar"}
           style={storyEnabled ? { opacity: contentOpacity, y: contentY, scale: contentScale } : {}}
           className={`flex w-full flex-col justify-center sm:max-w-[42rem] lg:w-[58%] lg:max-w-[52rem] ${
-            isEn
-              ? "mr-auto items-start text-left"
-              : "ml-auto items-end text-right"
+            isEn ? "mr-auto items-start text-left" : "ml-auto items-end text-right"
           }`}
         >
           <motion.span
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: motionEase }}
-            className="mb-6 inline-flex items-center gap-3 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold text-white backdrop-blur-sm"
+            className={`mb-6 inline-flex items-center gap-3 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold text-white backdrop-blur-sm ${
+              isEn ? "self-start" : "self-end"
+            }`}
           >
             <span className="relative flex h-2.5 w-2.5" aria-hidden>
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/60 opacity-50" />
@@ -154,7 +154,7 @@ export function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75, delay: 0.1, ease: motionEase }}
             className={`w-full max-w-[16ch] font-display text-[clamp(2.5rem,5.5vw,5rem)] font-extrabold leading-[1.28] text-white text-balance text-shadow-hero ${
-              isEn ? "text-left" : "text-right"
+              isEn ? "self-start text-left" : "self-end text-right"
             }`}
           >
             {isEn ? (
@@ -177,7 +177,7 @@ export function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.36, ease: motionEase }}
             className={`mt-6 w-full max-w-[36rem] text-base leading-8 text-pretty text-white/85 sm:text-lg ${
-              isEn ? "text-left" : "text-right"
+              isEn ? "self-start text-left" : "self-end text-right"
             }`}
           >
             {isEn
@@ -189,7 +189,9 @@ export function Hero() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.5, ease: motionEase }}
-            className={`mt-9 flex w-full flex-wrap gap-3 ${isEn ? "justify-start" : "justify-end"}`}
+            className={`mt-9 flex w-full max-w-[36rem] flex-wrap gap-3 ${
+              isEn ? "self-start justify-start" : "self-end justify-end"
+            }`}
           >
             <Button
               asChild
@@ -213,7 +215,7 @@ export function Hero() {
 
           <div
             className={`mt-11 flex w-full max-w-2xl flex-col gap-3 border-t border-white/15 pt-7 sm:flex-row ${
-              isEn ? "justify-start" : "justify-end"
+              isEn ? "self-start justify-start text-left" : "self-end justify-end text-right"
             }`}
           >
             {capabilities.map((item, i) => (
@@ -223,7 +225,7 @@ export function Hero() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 0.62 + i * 0.06 }}
                 className={`flex items-center gap-2 text-xs font-semibold text-white/90 sm:text-sm ${
-                  isEn ? "flex-row" : "flex-row-reverse"
+                  isEn ? "flex-row justify-start" : "flex-row-reverse justify-end"
                 }`}
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-sky" aria-hidden />
