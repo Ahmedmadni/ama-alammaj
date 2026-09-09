@@ -96,7 +96,9 @@ export function Testimonials({ items: source }: { items?: Testimonial[] }) {
               <div className="relative flex items-center gap-3">
                 <PersonAvatar avatarUrl={t.avatarUrl} gender={t.gender} name={t.clientName} />
                 <span className="flex min-w-0 flex-col">
-                  <span className="truncate text-sm font-semibold text-primary">{t.clientName}</span>
+                  <span className="truncate text-sm font-semibold text-primary">
+                    {t.clientName}
+                  </span>
                   <span className="truncate text-xs text-muted-foreground">{t.clientRole}</span>
                 </span>
               </div>
@@ -106,7 +108,7 @@ export function Testimonials({ items: source }: { items?: Testimonial[] }) {
               </p>
 
               <div className="relative mt-6 flex items-center justify-between gap-4 border-t border-hairline/60 pt-4 text-xs font-medium text-primary">
-                {t.service}
+                <span>{t.service}</span>
                 <span className="font-display tabular-nums text-muted-foreground/60" aria-hidden>
                   {String(logicalIndex + 1).padStart(2, "0")} / {String(list.length).padStart(2, "0")}
                 </span>
