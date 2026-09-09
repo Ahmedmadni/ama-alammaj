@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { ArrowLeft, ArrowRight, TrendingUp } from "lucide-react";
 import heroWide from "@/assets/hero-wide.jpg";
@@ -8,6 +8,28 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n";
 import { motionDistance, motionDuration, motionEase } from "@/lib/motion-tokens";
 import { useScrollStoryEnabled } from "./stacked-sections";
+
+/**
+ * مصدر فيديو الهيرو — نقطة التبديل الوحيدة.
+ * ضع هنا مسار الأصل النهائي (مثال: "/media/hero-web-design.mp4") عند توفّره،
+ * ويُفضّل نسخة MP4/H.264 عريضة (1920×1080) بلا صوت وبمدّة ٨–١٢ ثانية.
+ * ما دامت القيمة null يعرض الهيرو صورة الخلفية الحالية كما هي.
+ */
+const HERO_VIDEO_SRC: string | null = null;
+
+/** تفضيل النظام لتقليل الحركة — عندها نعرض الصورة الثابتة بدل الفيديو. */
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduced(mql.matches);
+    sync();
+    mql.addEventListener("change", sync);
+    return () => mql.removeEventListener("change", sync);
+  }, []);
+  return reduced;
+}
+
 
 const capabilities = [
   { ar: "استراتيجية واضحة", en: "Clear strategy" },
