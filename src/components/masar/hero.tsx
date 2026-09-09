@@ -122,24 +122,23 @@ export function Hero() {
         />
       </motion.div>
 
-      {/* محتوى الهيرو بعرض الشاشة حتى يبدأ العربي من الحافة اليمنى مع padding الصفحة فقط. */}
+      {/*
+       * استثناء مقصود للهيرو: العربية والإنجليزية تستخدمان نفس المنطقة الزرقاء اليمنى،
+       * مع محاذاة وسطية كاملة حتى لا تتحرك الكتلة عند تبديل اللغة.
+       */}
       <div className="relative z-10 flex min-h-svh w-full items-center px-4 pb-12 pt-28 sm:px-6 sm:pb-16 sm:pt-32 lg:px-8 lg:pb-20 lg:pt-36 xl:px-10">
         <motion.div
           dir={isEn ? "ltr" : "rtl"}
           lang={isEn ? "en" : "ar"}
           style={storyEnabled ? { opacity: contentOpacity, y: contentY, scale: contentScale } : {}}
-          className={`flex w-full flex-col justify-center sm:max-w-[42rem] lg:w-[58%] lg:max-w-[52rem] ${
-            isEn ? "mr-auto text-left" : "ml-auto text-right"
-          }`}
+          className="ml-auto flex w-full flex-col items-center justify-center text-center sm:max-w-[40rem] lg:w-[50%] lg:max-w-[46rem]"
         >
           <motion.span
             dir={isEn ? "ltr" : "rtl"}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: motionEase }}
-            className={`mb-6 inline-flex w-fit items-center gap-3 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold text-white backdrop-blur-sm ${
-              isEn ? "mr-auto text-left" : "ml-auto flex-row-reverse text-right"
-            }`}
+            className="mb-6 inline-flex w-fit items-center justify-center gap-3 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-center text-xs font-bold text-white backdrop-blur-sm"
           >
             <span className="relative flex h-2.5 w-2.5" aria-hidden>
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/60 opacity-50" />
@@ -153,9 +152,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75, delay: 0.1, ease: motionEase }}
-            className={`w-full max-w-[16ch] font-display text-[clamp(2.5rem,5.5vw,5rem)] font-extrabold leading-[1.28] text-white text-balance text-shadow-hero ${
-              isEn ? "mr-auto text-left" : "ml-auto text-right"
-            }`}
+            className="w-full max-w-[16ch] text-center font-display text-[clamp(2.5rem,5.5vw,5rem)] font-extrabold leading-[1.28] text-white text-balance text-shadow-hero"
           >
             {isEn ? (
               <>
@@ -177,9 +174,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.36, ease: motionEase }}
-            className={`mt-6 w-full max-w-[36rem] text-base leading-8 text-pretty text-white/85 sm:text-lg ${
-              isEn ? "mr-auto text-left" : "ml-auto text-right"
-            }`}
+            className="mt-6 w-full max-w-[36rem] text-center text-base leading-8 text-pretty text-white/85 sm:text-lg"
           >
             {isEn
               ? "Integrated business solutions that turn your vision into an organized, professional, and measurable growth journey."
@@ -191,9 +186,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.5, ease: motionEase }}
-            className={`mt-9 flex w-full max-w-[36rem] flex-wrap gap-3 ${
-              isEn ? "mr-auto justify-start" : "ml-auto justify-start"
-            }`}
+            className="mt-9 flex w-full max-w-[36rem] flex-wrap justify-center gap-3"
           >
             <Button
               asChild
@@ -219,9 +212,7 @@ export function Hero() {
 
           <div
             dir={isEn ? "ltr" : "rtl"}
-            className={`mt-11 flex w-full max-w-2xl flex-col gap-3 border-t border-white/15 pt-7 sm:flex-row ${
-              isEn ? "mr-auto justify-start text-left" : "ml-auto justify-start text-right"
-            }`}
+            className="mt-11 flex w-full max-w-2xl flex-col items-center gap-3 border-t border-white/15 pt-7 text-center sm:flex-row sm:flex-wrap sm:justify-center"
           >
             {capabilities.map((item, i) => (
               <motion.span
@@ -230,9 +221,7 @@ export function Hero() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 0.62 + i * 0.06 }}
-                className={`flex items-center gap-2 text-xs font-semibold text-white/90 sm:text-sm ${
-                  isEn ? "mr-auto flex-row justify-start" : "ml-auto flex-row justify-start text-right"
-                }`}
+                className="flex items-center justify-center gap-2 text-center text-xs font-semibold text-white/90 sm:text-sm"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-sky" aria-hidden />
                 {isEn ? item.en : item.ar}
