@@ -8,14 +8,14 @@ import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/masar/language-switcher";
 import { cn } from "@/lib/utils";
 import { motionDuration, motionEase } from "@/lib/motion-tokens";
-import { LogOut } from "lucide-react";
+import { LayoutDashboard, LogIn, LogOut } from "lucide-react";
 
 /**
  * حالة تسجيل الدخول العامة في الهيدر:
  *  - loading: لم تُحسم بعد (لا شيء يُعرض لتفادي وميض "دخول" ← "لوحة تحكم").
- *  - guest: بلا جلسة — يظهر "تسجيل الدخول".
- *  - authorized: جلسة + صلاحية dashboard.access — يظهر "لوحة التحكم".
- *  - authenticated: جلسة بلا تلك الصلاحية — زر خروج مصغّر بلا نص حالة.
+ *  - guest: بلا جلسة — يظهر زر دخول أيقوني.
+ *  - authorized: جلسة + صلاحية dashboard.access — يظهر زر لوحة أيقوني.
+ *  - authenticated: جلسة بلا تلك الصلاحية — زر خروج أيقوني.
  * الصلاحية نفسها (وليس has_role('admin') المباشر) لأنها المعيار الحقيقي
  * الذي يستخدمه حارس /admin نفسه (src/routes/_authenticated/route.tsx).
  */
@@ -25,7 +25,7 @@ type AuthNavState =
   | { status: "authorized" }
   | { status: "authenticated"; email: string | null };
 
-/** عنصر حالة تسجيل الدخول في الهيدر (سطح المكتب) — بجانب "طلب خدمة" مباشرة. */
+/** عنصر حالة تسجيل الدخول في الهيدر — أيقونة فقط لتقليل ازدحام الأدوات. */
 function AuthNavControl({
   authState,
   solidHeader,
@@ -36,17 +36,18 @@ function AuthNavControl({
   onSignOut: () => Promise<void>;
 }) {
   const { language, t } = useLanguage();
-  const pillClass = cn(
-    "hidden items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors lg:inline-flex",
+  const iconClass = cn(
+    "hidden h-10 w-10 items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 lg:inline-flex",
     solidHeader
-      ? "border-hairline text-navy hover:border-primary hover:text-primary"
-      : "border-primary-foreground/35 bg-primary-foreground/10 text-primary-foreground backdrop-blur hover:bg-primary-foreground/20",
+      ? "border-hairline bg-background/85 text-navy hover:border-primary/35 hover:bg-mist hover:text-primary focus-visible:ring-primary"
+      : "border-primary-foreground/30 bg-primary-foreground/[0.08] text-primary-foreground backdrop-blur-sm hover:bg-primary-foreground/15 focus-visible:ring-primary-foreground/70",
   );
 
   if (authState.status === "authorized") {
+    const label = t("dashboard");
     return (
-      <Link to="/admin" className={pillClass}>
-        {t("dashboard")}
+      <Link to="/admin" className={iconClass} aria-label={label} title={label}>
+        <LayoutDashboard className="h-[1.125rem] w-[1.125rem]" aria-hidden="true" />
       </Link>
     );
   }
@@ -59,16 +60,17 @@ function AuthNavControl({
         onClick={() => void onSignOut()}
         aria-label={label}
         title={label}
-        className={cn(pillClass, "h-11 w-11 justify-center p-0")}
+        className={iconClass}
       >
-        <LogOut className="h-5 w-5" aria-hidden="true" />
+        <LogOut className="h-[1.125rem] w-[1.125rem]" aria-hidden="true" />
       </button>
     );
   }
 
+  const label = t("signIn");
   return (
-    <Link to="/auth" className={pillClass}>
-      {t("signIn")}
+    <Link to="/auth" className={iconClass} aria-label={label} title={label}>
+      <LogIn className="h-[1.125rem] w-[1.125rem]" aria-hidden="true" />
     </Link>
   );
 }
@@ -121,10 +123,9 @@ export function Navigation() {
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, { stiffness: 150, damping: 28, mass: 0.22 });
 
-  // الخلفية الشفافة تفترض صورة بطل داكنة خلف الهيدر — هذا صحيح فقط في
-  // الصفحة الرئيسية (Hero بصورة). كل الصفحات الأخرى تبدأ بخلفية فاتحة
-  // (mesh-blue)، فنص أبيض شفاف عليها يختفي؛ لذا تُستخدم دائمًا الخلفية
-  // الفاتحة/الفاتحة النص الداكن هناك بصرف النظر عن حالة التمرير.
+  // الخلفية الشفافة تفترض صورة/فيديو بطل داكنًا خلف الهيدر — هذا صحيح فقط
+  // في الصفحة الرئيسية. كل الصفحات الأخرى تبدأ بخلفية فاتحة، لذا تُستخدم
+  // فيها دائمًا نسخة الهيدر الصلبة ذات النص الداكن.
   const isHome = pathname === "/";
   const solidHeader = !isHome || scrolled;
 
@@ -144,9 +145,7 @@ export function Navigation() {
 
   // حالة تسجيل الدخول العامة — تستخدم نفس دلالة الصلاحية (dashboard.access)
   // التي يستخدمها حارس /admin الفعلي، لا فحص has_role('admin') المباشر، حتى
-  // يتطابق ما يظهر في الهيدر مع من يُسمح له فعليًا بدخول اللوحة (موظف أو
-  // مسوّق مثلًا يدخل رغم أنه ليس admin). هذا إظهار/إخفاء للراحة فقط؛
-  // الحماية الحقيقية تبقى في حارس المسار وسياسات RLS.
+  // يتطابق ما يظهر في الهيدر مع من يُسمح له فعليًا بدخول اللوحة.
   useEffect(() => {
     let cancelled = false;
     const check = async () => {
@@ -165,9 +164,6 @@ export function Navigation() {
           setAuthState({ status: "authenticated", email: user.email ?? null });
         }
       } catch {
-        // تعذّر تحديد حالة الجلسة (شبكة/انتهاء صلاحية) — لا تبقَ العنصر
-        // معلّقًا بلا نهاية على "loading"؛ افتراض "guest" أسلم حالة عرض،
-        // والحماية الفعلية تبقى في حارس المسار وسياسات RLS.
         if (!cancelled) setAuthState({ status: "guest" });
       }
     };
@@ -189,6 +185,13 @@ export function Navigation() {
     }
   };
 
+  const navItemClass = cn(
+    "whitespace-nowrap text-sm font-semibold transition-colors",
+    solidHeader
+      ? "text-navy/75 hover:text-primary"
+      : "text-primary-foreground/95 drop-shadow-sm hover:text-primary-foreground",
+  );
+
   return (
     <header className="fixed inset-x-0 top-0 z-50">
       <div
@@ -201,52 +204,45 @@ export function Navigation() {
       >
         <div
           className={cn(
-            "mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 transition-[padding] sm:px-6",
+            "mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 transition-[padding] sm:px-6 xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] xl:gap-5",
             solidHeader ? "py-2.5 lg:py-3" : "py-3 lg:py-4",
           )}
         >
-          <div className="flex min-w-0 items-center gap-6">
-            <Link to="/" className="shrink-0">
-              <Logo tone={solidHeader ? "dark" : "light"} />
-            </Link>
-            <nav className="hidden items-center gap-5 xl:flex">
-              <Link
-                to="/"
-                className={cn(
-                  "whitespace-nowrap text-sm font-medium transition-colors",
-                  solidHeader
-                    ? "text-muted-foreground hover:text-primary"
-                    : "text-primary-foreground/90 hover:text-primary-foreground",
-                )}
-              >
-                {t("home")}
-              </Link>
-              {navAnchors.map((l) => (
-                <Link
-                  key={l.to}
-                  to={l.to}
-                  activeProps={{
-                    className: cn(solidHeader ? "text-primary" : "text-primary-foreground"),
-                  }}
-                  className={cn(
-                    "whitespace-nowrap text-sm font-medium transition-colors",
-                    solidHeader
-                      ? "text-muted-foreground hover:text-primary"
-                      : "text-primary-foreground/90 hover:text-primary-foreground",
-                  )}
-                >
-                  {navLabel(l)}
-                </Link>
-              ))}
-            </nav>
-          </div>
+          <Link to="/" className="shrink-0 justify-self-start">
+            <Logo tone={solidHeader ? "dark" : "light"} />
+          </Link>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <nav className="hidden items-center justify-center gap-4 xl:flex 2xl:gap-5">
+            <Link
+              to="/"
+              activeProps={{
+                className: cn(solidHeader ? "text-primary" : "text-primary-foreground"),
+              }}
+              className={navItemClass}
+            >
+              {t("home")}
+            </Link>
+            {navAnchors.map((l) => (
+              <Link
+                key={l.to}
+                to={l.to}
+                activeProps={{
+                  className: cn(solidHeader ? "text-primary" : "text-primary-foreground"),
+                }}
+                className={navItemClass}
+              >
+                {navLabel(l)}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="flex shrink-0 items-center gap-2 justify-self-end">
             <LanguageSwitcher tone={solidHeader ? "light" : "dark"} />
 
             {authState.status !== "loading" && (
               <AuthNavControl authState={authState} solidHeader={solidHeader} onSignOut={signOut} />
             )}
+
             <Link
               to="/request"
               className={cn(
@@ -258,13 +254,14 @@ export function Navigation() {
             >
               {t("requestService")}
             </Link>
+
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
               aria-label={t("menu")}
               aria-expanded={open}
               className={cn(
-                "grid h-10 w-10 place-items-center rounded-xl transition-colors",
+                "grid h-10 w-10 place-items-center rounded-xl transition-colors xl:hidden",
                 solidHeader
                   ? "border border-hairline bg-background text-navy"
                   : "border border-primary-foreground/25 bg-primary-foreground/10 text-primary-foreground",
