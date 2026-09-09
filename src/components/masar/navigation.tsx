@@ -203,47 +203,53 @@ export function Navigation() {
       >
         <div
           className={cn(
-            "mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 transition-[padding] sm:px-6",
+            "mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 transition-[padding] sm:px-6 xl:grid-cols-[1fr_auto_1fr]",
             solidHeader ? "py-2.5 lg:py-3" : "py-3 lg:py-4",
           )}
         >
-          <div className="flex min-w-0 items-center gap-6">
+          <div className="flex min-w-0 items-center justify-self-start">
             <Link to="/" className="shrink-0">
               <Logo tone={solidHeader ? "dark" : "light"} />
             </Link>
-            <nav className="hidden items-center gap-5 xl:flex">
-              <Link
-                to="/"
-                className={cn(
-                  "whitespace-nowrap text-sm font-medium transition-colors",
-                  solidHeader
-                    ? "text-muted-foreground hover:text-primary"
-                    : "text-primary-foreground/90 hover:text-primary-foreground",
-                )}
-              >
-                {t("home")}
-              </Link>
-              {navAnchors.map((l) => (
-                <Link
-                  key={l.to}
-                  to={l.to}
-                  activeProps={{
-                    className: cn(solidHeader ? "text-primary" : "text-primary-foreground"),
-                  }}
-                  className={cn(
-                    "whitespace-nowrap text-sm font-medium transition-colors",
-                    solidHeader
-                      ? "text-muted-foreground hover:text-primary"
-                      : "text-primary-foreground/90 hover:text-primary-foreground",
-                  )}
-                >
-                  {navLabel(l)}
-                </Link>
-              ))}
-            </nav>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          {/* عناصر التنقل في المنتصف الحقيقي للهيدر على الشاشات الكبيرة */}
+          <nav className="hidden items-center justify-center gap-6 justify-self-center xl:flex">
+            <Link
+              to="/"
+              activeOptions={{ exact: true }}
+              activeProps={{
+                className: cn(solidHeader ? "text-primary" : "text-primary-foreground"),
+              }}
+              className={cn(
+                "relative whitespace-nowrap py-1 text-sm font-semibold transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-center after:scale-x-0 after:rounded-full after:bg-current after:transition-transform hover:after:scale-x-100",
+                solidHeader
+                  ? "text-navy/75 hover:text-primary"
+                  : "text-primary-foreground/85 hover:text-primary-foreground",
+              )}
+            >
+              {t("home")}
+            </Link>
+            {navAnchors.map((l) => (
+              <Link
+                key={l.to}
+                to={l.to}
+                activeProps={{
+                  className: cn(solidHeader ? "text-primary" : "text-primary-foreground"),
+                }}
+                className={cn(
+                  "relative whitespace-nowrap py-1 text-sm font-semibold transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-center after:scale-x-0 after:rounded-full after:bg-current after:transition-transform hover:after:scale-x-100",
+                  solidHeader
+                    ? "text-navy/75 hover:text-primary"
+                    : "text-primary-foreground/85 hover:text-primary-foreground",
+                )}
+              >
+                {navLabel(l)}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="flex shrink-0 items-center gap-2 justify-self-end">
             <LanguageSwitcher tone={solidHeader ? "light" : "dark"} />
 
             {authState.status !== "loading" && (
@@ -260,13 +266,14 @@ export function Navigation() {
             >
               {t("requestService")}
             </Link>
+            {/* زر القائمة يظهر فقط دون xl، حيث تختفي عناصر التنقل الأفقية */}
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
               aria-label={t("menu")}
               aria-expanded={open}
               className={cn(
-                "grid h-10 w-10 place-items-center rounded-xl transition-colors",
+                "grid h-10 w-10 place-items-center rounded-xl transition-colors xl:hidden",
                 solidHeader
                   ? "border border-hairline bg-background text-navy"
                   : "border border-primary-foreground/25 bg-primary-foreground/10 text-primary-foreground",
@@ -287,6 +294,7 @@ export function Navigation() {
               </svg>
             </button>
           </div>
+
         </div>
 
         {/* شريط تقدّم التصفّح أسفل الهيدر — يبدأ من اليمين (RTL) ويتمدّد مع
