@@ -76,6 +76,9 @@ export function Testimonials({ items: source }: { items?: Testimonial[] }) {
         role="region"
         aria-label={isEn ? "Client stories" : "آراء العملاء"}
         onKeyDown={carousel.onKeyDown}
+        {...carousel.hoverProps}
+        {...carousel.focusProps}
+
         className={cn(
           "no-scrollbar relative mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-6 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 sm:px-6 lg:gap-6",
           carousel.dragging ? "cursor-grabbing" : "cursor-grab",
