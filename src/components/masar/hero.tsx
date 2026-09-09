@@ -1,6 +1,6 @@
 import { useRef } from "react";
-import { motion, useScroll, useTransform } from "motion/react";
-import { ArrowLeft, ArrowRight, TrendingUp } from "lucide-react";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import heroWide from "@/assets/hero-wide.jpg";
 import heroWideEn from "@/assets/hero-wide-en.jpg";
 import { trustStrip } from "@/data/site";
@@ -8,6 +8,12 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n";
 import { motionDistance, motionDuration, motionEase } from "@/lib/motion-tokens";
 import { useScrollStoryEnabled } from "./stacked-sections";
+
+/**
+ * المصدر الوحيد لفيديو الهيرو. يظل اختياريًا حتى يتوفر أصل نهائي واقعي
+ * ومعتمد؛ عند غيابه أو عند تفضيل تقليل الحركة تبقى الصورة الحالية fallback.
+ */
+const HERO_VIDEO_SRC = import.meta.env.VITE_HERO_VIDEO_URL?.trim() || null;
 
 const capabilities = [
   { ar: "استراتيجية واضحة", en: "Clear strategy" },
@@ -24,8 +30,11 @@ const journeyMap = [
 export function Hero() {
   const { language } = useLanguage();
   const isEn = language === "en";
+  const prefersReducedMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const storyEnabled = useScrollStoryEnabled(768);
+  const poster = isEn ? heroWideEn : heroWide;
+  const showVideo = Boolean(HERO_VIDEO_SRC) && !prefersReducedMotion;
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -38,7 +47,10 @@ export function Hero() {
 
   return (
     <section ref={sectionRef} className="relative isolate min-h-svh w-full overflow-hidden bg-navy">
-      {/* Full-bleed background image */}
+      {/*
+        الصورة تظل دائمًا أسفل الفيديو كـ poster/fallback حقيقي؛ بهذا لا يظهر
+        فراغ أو مسار مكسور إذا تعذر تحميل الفيديو لأي سبب.
+      */}
       <motion.div
         initial={{ opacity: 0, scale: 1.02 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -47,13 +59,31 @@ export function Hero() {
       >
         <motion.img
           key={isEn ? "en" : "ar"}
-          src={isEn ? heroWideEn : heroWide}
+          src={poster}
           alt={isEn ? "Saudi business leaders collaborating in a modern office" : "قادة أعمال سعوديون يتعاونون في مكتب حديث"}
           width={1920}
           height={1088}
           style={storyEnabled ? { y: mediaY } : {}}
           className={`img-editorial absolute inset-0 h-[calc(100%+1.5rem)] w-full object-cover ${isEn ? "object-[64%_center]" : "object-[36%_center]"}`}
         />
+
+        {showVideo && HERO_VIDEO_SRC ? (
+          <motion.video
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            poster={poster}
+            aria-hidden="true"
+            tabIndex={-1}
+            style={storyEnabled ? { y: mediaY } : {}}
+            className="absolute inset-0 h-[calc(100%+1.5rem)] w-full object-cover"
+          >
+            <source src={HERO_VIDEO_SRC} type="video/mp4" />
+          </motion.video>
+        ) : null}
+
         {/* Dark overlay for readability */}
         <div className="absolute inset-0 bg-gradient-to-l from-navy/95 via-navy/80 to-navy/55" aria-hidden />
         <div className="absolute inset-0 bg-gradient-to-t from-navy/90 via-transparent to-navy/40" aria-hidden />
