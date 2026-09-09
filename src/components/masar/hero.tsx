@@ -110,15 +110,19 @@ export function Hero() {
 
         {/*
          * قناع ثابت وقوي على يمين الفيديو في العربية والإنجليزية.
-         * يبدأ كحجب شبه كامل على الطرف الأيمن ثم يتدرج حتى قرب منتصف الشاشة،
-         * بينما لا نضع ماسك أفقي إضافي فوق الجهة اليسرى السليمة.
+         * تمت زيادته قليلًا ومدّ التدرج حتى أقصى اليسار بدل أن ينتهي قرب المنتصف،
+         * مع بقاء الطرف الأيسر خفيفًا حتى تظل تفاصيل الـIllustration واضحة.
          */}
         <div
-          className="pointer-events-none absolute inset-y-0 right-0 w-[62%] bg-gradient-to-l from-navy via-navy/95 to-transparent sm:w-[60%] lg:w-[58%] xl:w-[56%]"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(to left, rgba(10, 16, 76, 0.99) 0%, rgba(10, 16, 76, 0.94) 24%, rgba(10, 16, 76, 0.76) 44%, rgba(10, 16, 76, 0.5) 62%, rgba(10, 16, 76, 0.28) 80%, rgba(10, 16, 76, 0.12) 100%)",
+          }}
           aria-hidden
         />
         <div
-          className="pointer-events-none absolute inset-y-0 right-0 w-[30%] bg-navy sm:w-[28%] lg:w-[26%] xl:w-[24%]"
+          className="pointer-events-none absolute inset-y-0 right-0 w-[32%] bg-navy sm:w-[30%] lg:w-[28%] xl:w-[26%]"
           aria-hidden
         />
       </motion.div>
