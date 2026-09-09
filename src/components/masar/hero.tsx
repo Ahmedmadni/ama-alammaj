@@ -148,12 +148,8 @@ export function Hero() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: motionEase }}
-            className="mb-6 inline-flex w-fit items-center justify-center gap-3 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-center text-xs font-bold text-white backdrop-blur-sm"
+            className="mb-6 inline-flex w-fit items-center justify-center rounded-full border border-white/20 bg-white/10 px-4 py-2 text-center text-xs font-bold text-white backdrop-blur-sm"
           >
-            <span className="relative flex h-2.5 w-2.5" aria-hidden>
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/60 opacity-50" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-white" />
-            </span>
             {isEn ? "Your partner for sustainable growth" : "شريكك للنمو المستدام"}
           </motion.span>
 
@@ -163,19 +159,19 @@ export function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75, delay: 0.1, ease: motionEase }}
             style={{ fontFamily: HERO_FONT_FAMILY }}
-            className="w-full max-w-[16ch] text-center text-[clamp(2.5rem,5.5vw,5rem)] font-extrabold leading-[1.28] text-white text-balance text-shadow-hero"
+            className="w-full max-w-[17ch] text-center text-[clamp(2.1rem,4.2vw,4rem)] font-extrabold leading-[1.5] text-white text-balance text-shadow-hero"
           >
             {isEn ? (
               <>
-                Build the foundation.
+                Build the foundation
                 <br />
-                <span className="text-sky">Accelerate growth.</span>
+                <span className="text-sky">Accelerate growth</span>
               </>
             ) : (
               <>
-                نبني الأساس.
+                نبني الأساس
                 <br />
-                <span className="text-sky">ونُسرّع النمو.</span>
+                <span className="text-sky">ونُسرّع النمو</span>
               </>
             )}
           </motion.h1>
@@ -185,7 +181,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.36, ease: motionEase }}
-            className="mt-6 w-full max-w-[36rem] text-center text-base leading-8 text-pretty text-white/85 sm:text-lg"
+            className="mt-7 w-full max-w-[36rem] text-center text-base leading-8 text-pretty text-white/85 sm:text-lg"
           >
             {isEn
               ? "Integrated business solutions that turn your vision into an organized, professional, and measurable growth journey."
@@ -232,9 +228,8 @@ export function Hero() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 0.62 + i * 0.06 }}
-                className="flex items-center justify-center gap-2 text-center text-xs font-semibold text-white/90 sm:text-sm"
+                className="flex items-center justify-center text-center text-xs font-semibold text-white/90 sm:text-sm"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-sky" aria-hidden />
                 {isEn ? item.en : item.ar}
               </motion.span>
             ))}
