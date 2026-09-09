@@ -14,6 +14,7 @@ import { useScrollStoryEnabled } from "./stacked-sections";
  * الصورة الحالية تبقى poster/fallback، وتظهر تلقائيًا عند تفعيل تقليل الحركة.
  */
 const HERO_VIDEO_SRC = "/media/ama-hero-digital-solutions.mp4";
+const HERO_FONT_FAMILY = '"Kufam", "Cairo", ui-sans-serif, system-ui, sans-serif';
 
 /** تفضيل النظام لتقليل الحركة — عندها نعرض الصورة الثابتة بدل الفيديو. */
 function usePrefersReducedMotion() {
@@ -130,7 +131,16 @@ export function Hero() {
         <motion.div
           dir={isEn ? "ltr" : "rtl"}
           lang={isEn ? "en" : "ar"}
-          style={storyEnabled ? { opacity: contentOpacity, y: contentY, scale: contentScale } : {}}
+          style={
+            storyEnabled
+              ? {
+                  opacity: contentOpacity,
+                  y: contentY,
+                  scale: contentScale,
+                  fontFamily: HERO_FONT_FAMILY,
+                }
+              : { fontFamily: HERO_FONT_FAMILY }
+          }
           className="ml-auto flex w-full flex-col items-center justify-center text-center sm:max-w-[40rem] lg:w-[50%] lg:max-w-[46rem]"
         >
           <motion.span
@@ -152,7 +162,8 @@ export function Hero() {
             initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75, delay: 0.1, ease: motionEase }}
-            className="w-full max-w-[16ch] text-center font-display text-[clamp(2.5rem,5.5vw,5rem)] font-extrabold leading-[1.28] text-white text-balance text-shadow-hero"
+            style={{ fontFamily: HERO_FONT_FAMILY }}
+            className="w-full max-w-[16ch] text-center text-[clamp(2.5rem,5.5vw,5rem)] font-extrabold leading-[1.28] text-white text-balance text-shadow-hero"
           >
             {isEn ? (
               <>
