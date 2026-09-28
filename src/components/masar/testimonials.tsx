@@ -39,7 +39,6 @@ export function Testimonials({ items: source }: { items?: Testimonial[] }) {
 
   if (list.length === 0) return null;
 
-
   return (
     <section
       id="testimonials"
