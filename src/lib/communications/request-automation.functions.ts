@@ -57,7 +57,9 @@ async function requirePermission(
   if (error || data !== true) throw new Error("forbidden");
 }
 
-async function communicationPersistenceAvailable(admin: ReturnType<typeof createClient>): Promise<boolean> {
+async function communicationPersistenceAvailable(
+  admin: ReturnType<typeof createClient>,
+): Promise<boolean> {
   const { error } = await admin.from("communication_messages").select("id").limit(1);
   if (!error) return true;
   if (isCommunicationTableMissing(error)) return false;
@@ -84,7 +86,10 @@ function eventMatchesRequest(eventKey: AutomatedRequestEventKey, request: Reques
   return lifecycleEventForStatus(request.status) === "request_status_changed";
 }
 
-async function assigneeDisplayName(admin: ReturnType<typeof createClient>, userId: string | null): Promise<string | undefined> {
+async function assigneeDisplayName(
+  admin: ReturnType<typeof createClient>,
+  userId: string | null,
+): Promise<string | undefined> {
   if (!userId) return undefined;
   const { data, error } = await admin.auth.admin.getUserById(userId);
   if (error || !data.user) return undefined;
@@ -120,7 +125,9 @@ async function deliverAutomaticEvent(
       ? await assigneeDisplayName(admin, request.assigned_to)
       : undefined;
   const variables = trustedVariables(request, assigneeName);
-  const missing = template.requiredVariables.filter((key) => !variables[key as keyof typeof variables]);
+  const missing = template.requiredVariables.filter(
+    (key) => !variables[key as keyof typeof variables],
+  );
   if (missing.length > 0) return { ok: false, status: "failed", eventKey };
 
   const qualifier = qualifierForRequestEvent(eventKey, request);
@@ -208,7 +215,9 @@ export const emitSubmittedRequestCommunication = createServerFn({ method: "POST"
       return { ok: false, status: "skipped" };
     }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: request, error } = await (supabaseAdmin as unknown as ReturnType<typeof createClient>)
+    const { data: request, error } = await (
+      supabaseAdmin as unknown as ReturnType<typeof createClient>
+    )
       .from("service_requests")
       .select("id,draft_token,name,email,service,status,assigned_to")
       .eq("draft_token", data.draftToken)
