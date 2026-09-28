@@ -11,6 +11,7 @@ import { useLanguage } from "@/lib/i18n";
 import { fetchMyCustomerProfile } from "@/lib/customer-profile";
 import { mergeRequestPrefill, type RequestContactField } from "@/lib/request-prefill";
 import { createDraftSubmitCoordinator } from "@/lib/draft-submit-coordinator";
+import { emitSubmittedRequestCommunication } from "@/lib/communications/request-automation.functions";
 import { SectionHeader } from "./section";
 import { cn } from "@/lib/utils";
 
@@ -372,7 +373,11 @@ export function ServiceRequestForm({
       );
       return;
     }
-    await attachReferralIfAny(draftToken.current);
+    const submittedDraftToken = draftToken.current!;
+    await attachReferralIfAny(submittedDraftToken);
+    void emitSubmittedRequestCommunication({ data: { draftToken: submittedDraftToken } }).catch(
+      () => {},
+    );
     if (typeof window !== "undefined") {
       sessionStorage.removeItem("ama-draft-token");
       draftToken.current = crypto.randomUUID();
