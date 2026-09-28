@@ -114,7 +114,6 @@ describe("communication center Phase 2A", () => {
   });
 });
 
-
 describe("communication center Phase 2B request automation", () => {
   test("request automation template mappings are explicit", () => {
     expect(templateKeyForRequestEvent("request_received")).toBe("request-received-email-ar");
@@ -143,8 +142,8 @@ describe("communication center Phase 2B request automation", () => {
 
   test("assignment qualifier changes when assignee changes", () => {
     expect(qualifierForRequestEvent("request_assigned", target)).toBe("user-1");
-    expect(
-      qualifierForRequestEvent("request_assigned", { ...target, assigned_to: "user-2" }),
-    ).toBe("user-2");
+    expect(qualifierForRequestEvent("request_assigned", { ...target, assigned_to: "user-2" })).toBe(
+      "user-2",
+    );
   });
 });
