@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import { isCommunicationTableMissing, interpolateTemplate, isValidEmail } from "./manual-email";
@@ -51,14 +50,14 @@ async function requirePermission(
   userId: string,
   permission: string,
 ) {
-  const { data, error } = await (client as any).rpc("has_permission", {
+  const { data, error } = await client.rpc("has_permission", {
     _user_id: userId,
     _key: permission,
   });
   if (error || data !== true) throw new Error("forbidden");
 }
 
-async function communicationPersistenceAvailable(admin: any): Promise<boolean> {
+async function communicationPersistenceAvailable(admin: ReturnType<typeof createClient>): Promise<boolean> {
   const { error } = await admin.from("communication_messages").select("id").limit(1);
   if (!error) return true;
   if (isCommunicationTableMissing(error)) return false;
@@ -85,7 +84,7 @@ function eventMatchesRequest(eventKey: AutomatedRequestEventKey, request: Reques
   return lifecycleEventForStatus(request.status) === "request_status_changed";
 }
 
-async function assigneeDisplayName(admin: any, userId: string | null): Promise<string | undefined> {
+async function assigneeDisplayName(admin: ReturnType<typeof createClient>, userId: string | null): Promise<string | undefined> {
   if (!userId) return undefined;
   const { data, error } = await admin.auth.admin.getUserById(userId);
   if (error || !data.user) return undefined;
@@ -96,7 +95,7 @@ async function assigneeDisplayName(admin: any, userId: string | null): Promise<s
 }
 
 async function deliverAutomaticEvent(
-  admin: any,
+  admin: ReturnType<typeof createClient>,
   request: RequestRow,
   eventKey: AutomatedRequestEventKey,
 ): Promise<AutomaticCommunicationResult> {
@@ -209,7 +208,7 @@ export const emitSubmittedRequestCommunication = createServerFn({ method: "POST"
       return { ok: false, status: "skipped" };
     }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: request, error } = await (supabaseAdmin as any)
+    const { data: request, error } = await (supabaseAdmin as unknown as ReturnType<typeof createClient>)
       .from("service_requests")
       .select("id,draft_token,name,email,service,status,assigned_to")
       .eq("draft_token", data.draftToken)
@@ -238,7 +237,7 @@ export const emitAdminRequestCommunication = createServerFn({ method: "POST" })
     await requirePermission(client, user.id, permission);
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: request, error } = await (supabaseAdmin as any)
+    const { data: request, error } = await (supabaseAdmin as unknown as ReturnType<typeof createClient>)
       .from("service_requests")
       .select("id,draft_token,name,email,service,status,assigned_to")
       .eq("id", data.requestId)
