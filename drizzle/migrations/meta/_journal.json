@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1790594390905,
+      "tag": "0000_communication_center_phase_1",
+      "breakpoints": true
+    }
+  ]
+}
