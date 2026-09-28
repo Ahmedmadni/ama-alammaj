@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.15"
   }
   public: {
     Tables: {
@@ -64,6 +64,142 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      communication_messages: {
+        Row: {
+          body_preview: string | null
+          channel: string
+          created_at: string
+          created_by: string | null
+          customer_user_id: string | null
+          direction: string
+          error_code: string | null
+          error_message: string | null
+          event_key: string | null
+          id: string
+          idempotency_key: string | null
+          message_type: string
+          metadata: Json
+          provider: string
+          provider_message_id: string | null
+          recipient: string
+          request_id: string | null
+          sent_at: string | null
+          status: string
+          subject: string | null
+          template_key: string | null
+        }
+        Insert: {
+          body_preview?: string | null
+          channel: string
+          created_at?: string
+          created_by?: string | null
+          customer_user_id?: string | null
+          direction?: string
+          error_code?: string | null
+          error_message?: string | null
+          event_key?: string | null
+          id?: string
+          idempotency_key?: string | null
+          message_type: string
+          metadata?: Json
+          provider: string
+          provider_message_id?: string | null
+          recipient: string
+          request_id?: string | null
+          sent_at?: string | null
+          status?: string
+          subject?: string | null
+          template_key?: string | null
+        }
+        Update: {
+          body_preview?: string | null
+          channel?: string
+          created_at?: string
+          created_by?: string | null
+          customer_user_id?: string | null
+          direction?: string
+          error_code?: string | null
+          error_message?: string | null
+          event_key?: string | null
+          id?: string
+          idempotency_key?: string | null
+          message_type?: string
+          metadata?: Json
+          provider?: string
+          provider_message_id?: string | null
+          recipient?: string
+          request_id?: string | null
+          sent_at?: string | null
+          status?: string
+          subject?: string | null
+          template_key?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "communication_messages_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "service_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      communication_outbox: {
+        Row: {
+          attempts: number
+          available_at: string
+          channels: string[]
+          created_at: string
+          customer_user_id: string | null
+          event_key: string
+          id: string
+          idempotency_key: string
+          last_error: string | null
+          payload: Json
+          processed_at: string | null
+          request_id: string | null
+          status: string
+        }
+        Insert: {
+          attempts?: number
+          available_at?: string
+          channels?: string[]
+          created_at?: string
+          customer_user_id?: string | null
+          event_key: string
+          id?: string
+          idempotency_key: string
+          last_error?: string | null
+          payload?: Json
+          processed_at?: string | null
+          request_id?: string | null
+          status?: string
+        }
+        Update: {
+          attempts?: number
+          available_at?: string
+          channels?: string[]
+          created_at?: string
+          customer_user_id?: string | null
+          event_key?: string
+          id?: string
+          idempotency_key?: string
+          last_error?: string | null
+          payload?: Json
+          processed_at?: string | null
+          request_id?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "communication_outbox_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "service_requests"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       customer_profiles: {
         Row: {
@@ -934,12 +1070,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -963,11 +1099,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -988,11 +1124,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1013,11 +1149,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1030,11 +1166,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
