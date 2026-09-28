@@ -31,9 +31,7 @@ export function automaticRequestIdempotencyKey(
   qualifier?: string | null,
 ): string {
   const suffix = qualifier?.trim();
-  return suffix
-    ? `request:${requestId}:${eventKey}:${suffix}`
-    : `request:${requestId}:${eventKey}`;
+  return suffix ? `request:${requestId}:${eventKey}:${suffix}` : `request:${requestId}:${eventKey}`;
 }
 
 export function lifecycleEventForStatus(status: string): AutomatedRequestEventKey | null {
