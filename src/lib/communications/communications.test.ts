@@ -16,6 +16,11 @@ import {
 } from "./request-automation";
 import { BUSINESS_COMMUNICATION_TEMPLATES } from "./templates";
 import { whatsappCommunicationAdapter } from "./whatsapp-adapter";
+import {
+  isWhatsAppOptOutText,
+  normalizeWhatsAppRecipient,
+  webhookStatusToDeliveryStatus,
+} from "./whatsapp";
 
 const fakeEmailAdapter = {
   channel: "email" as const,
@@ -28,6 +33,7 @@ const target = {
   id: "11111111-1111-4111-8111-111111111111",
   name: "عميل تجريبي",
   email: "customer@example.com",
+  phone: "+966500000000",
   service: "استشارة إدارية",
   status: "assigned",
   assigned_to: "user-1",
@@ -145,5 +151,27 @@ describe("communication center Phase 2B request automation", () => {
     expect(qualifierForRequestEvent("request_assigned", { ...target, assigned_to: "user-2" })).toBe(
       "user-2",
     );
+  });
+});
+
+
+describe("communication center Phase 3 WhatsApp", () => {
+  test("normalizes trusted phone recipients without accepting invalid numbers", () => {
+    expect(normalizeWhatsAppRecipient("+966 50 000 0000")).toBe("966500000000");
+    expect(normalizeWhatsAppRecipient("123")).toBeNull();
+  });
+
+  test("maps only supported WhatsApp delivery states", () => {
+    expect(webhookStatusToDeliveryStatus("sent")).toBe("sent");
+    expect(webhookStatusToDeliveryStatus("delivered")).toBe("delivered");
+    expect(webhookStatusToDeliveryStatus("read")).toBe("read");
+    expect(webhookStatusToDeliveryStatus("failed")).toBe("failed");
+    expect(webhookStatusToDeliveryStatus("unknown")).toBeNull();
+  });
+
+  test("recognizes explicit WhatsApp opt-out keywords", () => {
+    expect(isWhatsAppOptOutText("STOP")).toBe(true);
+    expect(isWhatsAppOptOutText("إلغاء")).toBe(true);
+    expect(isWhatsAppOptOutText("مرحبا")).toBe(false);
   });
 });
