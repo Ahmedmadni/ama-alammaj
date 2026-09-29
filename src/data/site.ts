@@ -452,7 +452,7 @@ export const systems = [
 ];
 
 export const contact = {
-  whatsapp: "966546688003",
+  whatsapp: "966560409811",
   email: "info@amaalammaj.com",
   phoneDisplay: "+966 54 668 8003",
 };
