@@ -12,12 +12,7 @@ export type WhatsAppRuntimeState = {
 
 export type ManualWhatsAppSendResult = {
   ok: boolean;
-  status:
-    | "sent"
-    | "failed"
-    | "suppressed"
-    | "provider_not_configured"
-    | "activation_pending";
+  status: "sent" | "failed" | "suppressed" | "provider_not_configured" | "activation_pending";
   message?: string;
 };
 
@@ -59,7 +54,11 @@ async function elevated(client: ReturnType<typeof userClient>, userId: string) {
 async function tableAvailable(client: ReturnType<typeof createClient>, table: string) {
   const { error } = await client.from(table).select("id").limit(1);
   if (!error) return true;
-  if (isCommunicationTableMissing(error) || error.code === "PGRST205" || error.code === "42P01") {
+  if (
+    isCommunicationTableMissing(error) ||
+    error.code === "PGRST205" ||
+    error.code === "42P01"
+  ) {
     return false;
   }
   throw error;
