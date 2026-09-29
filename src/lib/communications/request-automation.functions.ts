@@ -246,7 +246,9 @@ export const emitAdminRequestCommunication = createServerFn({ method: "POST" })
     await requirePermission(client, user.id, permission);
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: request, error } = await (supabaseAdmin as unknown as ReturnType<typeof createClient>)
+    const { data: request, error } = await (
+      supabaseAdmin as unknown as ReturnType<typeof createClient>
+    )
       .from("service_requests")
       .select("id,draft_token,name,email,service,status,assigned_to")
       .eq("id", data.requestId)
