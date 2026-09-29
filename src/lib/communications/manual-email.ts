@@ -6,6 +6,7 @@ export type CommunicationRequestTarget = {
   id: string;
   name: string;
   email: string | null;
+  phone: string | null;
   service: string;
   status: string;
   assigned_to: string | null;
