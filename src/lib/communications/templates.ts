@@ -45,6 +45,16 @@ export const BUSINESS_COMMUNICATION_TEMPLATES: readonly BusinessCommunicationTem
     enabled: true,
   },
   {
+    key: "request-status-changed-email-ar",
+    eventKey: "request_status_changed",
+    channel: "email",
+    language: "ar",
+    subject: "تحديث جديد على طلبك لدى AMA",
+    body: "مرحبًا {{customer_name}}، تم تحديث حالة طلبك رقم {{request_id}} إلى: {{status_label}}.",
+    requiredVariables: ["customer_name", "request_id", "status_label"],
+    enabled: true,
+  },
+  {
     key: "request-completed-email-ar",
     eventKey: "request_completed",
     channel: "email",

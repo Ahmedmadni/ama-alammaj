@@ -214,7 +214,6 @@ export function useHorizontalCarousel({
       onFocusCapture: () => setPaused(true),
       onBlurCapture: () => setPaused(false),
     },
-
   };
 }
 

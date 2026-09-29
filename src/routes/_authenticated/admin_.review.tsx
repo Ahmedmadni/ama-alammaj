@@ -8,6 +8,7 @@ import { leadStatusLabel } from "@/data/lead-status";
 import { situationById } from "@/data/journey";
 import { REVIEW_STATUSES, fetchPendingReviewCount, notifyPendingChanged } from "@/lib/admin-review";
 import { isActiveReviewRequest } from "@/lib/operational-requests";
+import { emitAdminRequestCommunication } from "@/lib/communications/request-automation.functions";
 import { PERMISSIONS } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n";
@@ -109,6 +110,20 @@ function ReviewPage() {
     else setLoading(false);
   }, [load, canApprove, canAssign]);
 
+  async function emitCommunication(
+    requestId: string,
+    eventKey: "request_approved" | "request_assigned",
+  ) {
+    try {
+      const { data } = await supabase.auth.getSession();
+      const accessToken = data.session?.access_token;
+      if (!accessToken) return;
+      await emitAdminRequestCommunication({ data: { accessToken, requestId, eventKey } });
+    } catch {
+      // Communication is best-effort and must never roll back a successful request mutation.
+    }
+  }
+
   async function assign(row: PendingRequest, assignee: string) {
     setBusyId(row.id);
     const { error } = await supabase.rpc("admin_assign_request", {
@@ -137,6 +152,7 @@ function ReviewPage() {
           ? "Assignee updated."
           : "تم تحديث الموظف المسؤول.",
     );
+    if (assignee) void emitCommunication(row.id, "request_assigned");
     void refreshCount();
   }
 
@@ -175,6 +191,7 @@ function ReviewPage() {
     }
     toast.success("تم اعتماد الطلب. اختر الموظف المسؤول لإرساله إلى التشغيل.");
     setItems((prev) => prev.map((r) => (r.id === row.id ? { ...r, status: "qualified" } : r)));
+    void emitCommunication(row.id, "request_approved");
     void refreshCount();
   }
 

@@ -9,6 +9,8 @@ import { situationById } from "@/data/journey";
 import { actionTypes, actionTypeLabel, type RequestAction } from "@/data/request-actions";
 import { notifyPendingChanged } from "@/lib/admin-review";
 import { isOperationalRequest, OPERATIONAL_STATUSES } from "@/lib/operational-requests";
+import { emitAdminRequestCommunication } from "@/lib/communications/request-automation.functions";
+import { lifecycleEventForStatus } from "@/lib/communications/request-automation";
 import { PERMISSIONS } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 
@@ -196,6 +198,20 @@ function RequestsPage() {
     setRequestPoints((prev) => ({ ...prev, [requestId]: data ?? [] }));
   }, []);
 
+  async function emitCommunication(
+    requestId: string,
+    eventKey: "request_assigned" | "request_status_changed" | "request_completed",
+  ) {
+    try {
+      const { data } = await supabase.auth.getSession();
+      const accessToken = data.session?.access_token;
+      if (!accessToken) return;
+      await emitAdminRequestCommunication({ data: { accessToken, requestId, eventKey } });
+    } catch {
+      // Communication is best-effort and must never roll back a successful request mutation.
+    }
+  }
+
   /** الإسناد يمر عبر دالة قاعدة بيانات تسجّل المُسنِد والوقت وتفرض الصلاحية. */
   async function assignRequest(id: string, assignee: string) {
     const { error } = await supabase.rpc("admin_assign_request", {
@@ -207,6 +223,7 @@ function RequestsPage() {
       return;
     }
     toast.success(assignee ? "تم إسناد مهمة التواصل." : "تم إلغاء الإسناد.");
+    if (assignee) void emitCommunication(id, "request_assigned");
     await load();
   }
 
@@ -275,6 +292,8 @@ function RequestsPage() {
   async function updateStatus(id: string, status: string) {
     const { error } = await supabase.from("service_requests").update({ status }).eq("id", id);
     if (error) return setMsg("تعذّر تحديث الحالة: " + error.message);
+    const communicationEvent = lifecycleEventForStatus(status);
+    if (communicationEvent) void emitCommunication(id, communicationEvent);
     setItems((prev) =>
       prev.map((r) => (r.id === id ? { ...r, status } : r)).filter(isOperationalRequest),
     );

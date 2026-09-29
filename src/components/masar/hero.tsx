@@ -90,9 +90,7 @@ export function Hero() {
             key={isEn ? "en" : "ar"}
             src={poster}
             alt={
-              isEn
-                ? "Digital business solutions illustration"
-                : "رسم توضيحي لحلول الأعمال الرقمية"
+              isEn ? "Digital business solutions illustration" : "رسم توضيحي لحلول الأعمال الرقمية"
             }
             width={1920}
             height={1088}

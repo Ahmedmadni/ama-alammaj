@@ -8,6 +8,12 @@ import {
   isValidEmail,
   resolveManualEmailDraft,
 } from "./manual-email";
+import {
+  automaticRequestIdempotencyKey,
+  lifecycleEventForStatus,
+  qualifierForRequestEvent,
+  templateKeyForRequestEvent,
+} from "./request-automation";
 import { BUSINESS_COMMUNICATION_TEMPLATES } from "./templates";
 import { whatsappCommunicationAdapter } from "./whatsapp-adapter";
 
@@ -105,5 +111,39 @@ describe("communication center Phase 2A", () => {
     expect(isCommunicationTableMissing({ code: "42P01" })).toBe(true);
     expect(isCommunicationTableMissing({ code: "PGRST205" })).toBe(true);
     expect(isCommunicationTableMissing({ code: "42501" })).toBe(false);
+  });
+});
+
+describe("communication center Phase 2B request automation", () => {
+  test("request automation template mappings are explicit", () => {
+    expect(templateKeyForRequestEvent("request_received")).toBe("request-received-email-ar");
+    expect(templateKeyForRequestEvent("request_approved")).toBe("request-approved-email-ar");
+    expect(templateKeyForRequestEvent("request_assigned")).toBe("request-assigned-email-ar");
+    expect(templateKeyForRequestEvent("request_status_changed")).toBe(
+      "request-status-changed-email-ar",
+    );
+    expect(templateKeyForRequestEvent("request_completed")).toBe("request-completed-email-ar");
+  });
+
+  test("automatic idempotency is deterministic and scoped to lifecycle qualifier", () => {
+    const approved = automaticRequestIdempotencyKey("request_approved", target.id);
+    expect(automaticRequestIdempotencyKey("request_approved", target.id)).toBe(approved);
+    expect(automaticRequestIdempotencyKey("request_assigned", target.id, "user-1")).not.toBe(
+      approved,
+    );
+  });
+
+  test("completed uses dedicated event instead of generic status event", () => {
+    expect(lifecycleEventForStatus("completed")).toBe("request_completed");
+    expect(lifecycleEventForStatus("contacted")).toBe("request_status_changed");
+    expect(lifecycleEventForStatus("following_up")).toBe("request_status_changed");
+    expect(lifecycleEventForStatus("assigned")).toBeNull();
+  });
+
+  test("assignment qualifier changes when assignee changes", () => {
+    expect(qualifierForRequestEvent("request_assigned", target)).toBe("user-1");
+    expect(qualifierForRequestEvent("request_assigned", { ...target, assigned_to: "user-2" })).toBe(
+      "user-2",
+    );
   });
 });

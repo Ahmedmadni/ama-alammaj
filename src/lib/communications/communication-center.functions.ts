@@ -14,6 +14,8 @@ export type CommunicationHistoryItem = {
   request_id: string | null;
   channel: string;
   message_type: string;
+  event_key: string | null;
+  template_key: string | null;
   recipient: string;
   subject: string | null;
   status: string;
@@ -112,7 +114,7 @@ export const loadCommunicationCenterData = createServerFn({ method: "POST" })
 
     const { data: historyRows } = await db
       .from("communication_messages")
-      .select("id,request_id,channel,message_type,recipient,subject,status,created_by,created_at")
+      .select("id,request_id,channel,message_type,event_key,template_key,recipient,subject,status,created_by,created_at")
       .order("created_at", { ascending: false })
       .limit(200);
 
