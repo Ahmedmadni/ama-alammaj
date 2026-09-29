@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { createClient } from "@supabase/supabase-js";
 import {
   isWhatsAppOptOutText,
   normalizeWhatsAppRecipient,
-  verifyWhatsAppWebhookSignature,
   webhookStatusToDeliveryStatus,
 } from "@/lib/communications/whatsapp";
 
@@ -30,14 +30,7 @@ type WebhookEnvelope = {
 
 async function processWebhook(payload: WebhookEnvelope) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const db = supabaseAdmin as unknown as {
-    from: (table: string) => {
-      select: (columns: string) => any;
-      insert: (value: unknown) => any;
-      update: (value: unknown) => any;
-      upsert: (value: unknown, options?: unknown) => any;
-    };
-  };
+  const db = supabaseAdmin as unknown as ReturnType<typeof createClient>;
 
   for (const entry of payload.entry ?? []) {
     for (const change of entry.changes ?? []) {
@@ -145,6 +138,9 @@ export const Route = createFileRoute("/api/communications/whatsapp/webhook")({
         if (!appSecret) return new Response("Not configured", { status: 503 });
 
         const rawBody = await request.text();
+        const { verifyWhatsAppWebhookSignature } = await import(
+          "@/lib/communications/whatsapp-webhook.server"
+        );
         if (
           !verifyWhatsAppWebhookSignature(
             rawBody,
