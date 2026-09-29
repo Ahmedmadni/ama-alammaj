@@ -1,5 +1,3 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
-
 export type WhatsAppWebhookStatus = "sent" | "delivered" | "read" | "failed";
 
 export function normalizeWhatsAppRecipient(value: string): string | null {
@@ -16,18 +14,6 @@ export function whatsappProviderConfigured(env: NodeJS.ProcessEnv = process.env)
       env["WHATSAPP_WEBHOOK_VERIFY_TOKEN"] &&
       env["WHATSAPP_APP_SECRET"],
   );
-}
-
-export function verifyWhatsAppWebhookSignature(
-  rawBody: string,
-  signatureHeader: string | null,
-  appSecret: string,
-): boolean {
-  if (!signatureHeader?.startsWith("sha256=") || !appSecret) return false;
-  const received = signatureHeader.slice("sha256=".length);
-  const expected = createHmac("sha256", appSecret).update(rawBody).digest("hex");
-  if (received.length !== expected.length) return false;
-  return timingSafeEqual(Buffer.from(received, "utf8"), Buffer.from(expected, "utf8"));
 }
 
 export function webhookStatusToDeliveryStatus(
