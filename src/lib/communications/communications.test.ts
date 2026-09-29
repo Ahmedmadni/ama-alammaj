@@ -154,7 +154,6 @@ describe("communication center Phase 2B request automation", () => {
   });
 });
 
-
 describe("communication center Phase 3 WhatsApp", () => {
   test("normalizes trusted phone recipients without accepting invalid numbers", () => {
     expect(normalizeWhatsAppRecipient("+966 50 000 0000")).toBe("966500000000");
