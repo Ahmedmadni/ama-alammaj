@@ -138,9 +138,8 @@ export const Route = createFileRoute("/api/communications/whatsapp/webhook")({
         if (!appSecret) return new Response("Not configured", { status: 503 });
 
         const rawBody = await request.text();
-        const { verifyWhatsAppWebhookSignature } = await import(
-          "@/lib/communications/whatsapp-webhook.server"
-        );
+        const { verifyWhatsAppWebhookSignature } =
+          await import("@/lib/communications/whatsapp-webhook.server");
         if (
           !verifyWhatsAppWebhookSignature(
             rawBody,
