@@ -144,18 +144,18 @@ const checks = [
     },
   },
   {
-    name: "approved contact phone is wired to footer defaults",
+    name: "approved contact phone and WhatsApp defaults are wired",
     pass: () => {
       const site = read("src/data/site.ts");
       const footer = read("src/components/masar/closing.tsx");
       const migration = read("supabase/migrations/20260825090000_update_contact_phone.sql");
       return (
-        site.includes('whatsapp: "966546688003"') &&
+        site.includes('whatsapp: "966560409811"') &&
         site.includes('phoneDisplay: "+966 54 668 8003"') &&
         footer.includes("tel:${phoneHref}") &&
         footer.includes("mailto:${settings.email}") &&
         migration.includes("'+966 54 668 8003'") &&
-        migration.includes("'966546688003'")
+        read("supabase/migrations/20260930001500_update_official_whatsapp_number.sql").includes("'966560409811'")
       );
     },
   },
