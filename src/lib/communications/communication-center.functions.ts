@@ -104,7 +104,7 @@ export const loadCommunicationCenterData = createServerFn({ method: "POST" })
     const db = client as any;
     const { data: requestRows } = await db
       .from("service_requests")
-      .select("id,name,email,service,status,assigned_to")
+      .select("id,name,email,phone,service,status,assigned_to")
       .order("created_at", { ascending: false })
       .limit(250);
 
