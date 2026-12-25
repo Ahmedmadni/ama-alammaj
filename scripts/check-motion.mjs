@@ -155,7 +155,9 @@ const checks = [
         footer.includes("tel:${phoneHref}") &&
         footer.includes("mailto:${settings.email}") &&
         migration.includes("'+966 54 668 8003'") &&
-        read("supabase/migrations/20260930001500_update_official_whatsapp_number.sql").includes("'966560409811'")
+        read("supabase/migrations/20260930001500_update_official_whatsapp_number.sql").includes(
+          "'966560409811'",
+        )
       );
     },
   },
