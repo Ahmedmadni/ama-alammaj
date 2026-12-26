@@ -287,6 +287,8 @@ export function ServiceRequestForm({
   const onFieldBlur = () => void saveDraft();
 
   const set = (k: keyof FormState, v: string) => {
+    // Editing the cleared form starts a new request, not the previous receipt.
+    setSent(false);
     if (["name", "phone", "email", "company"].includes(k)) {
       touchedContactFields.current.add(k as RequestContactField);
     }
@@ -364,9 +366,9 @@ export function ServiceRequestForm({
     } catch (error) {
       submitError = error;
     }
-    setSending(false);
     if (submitError) {
       draftCoordinator.current.resumeAutosave();
+      setSending(false);
       console.error("submit_lead_draft failed", submitError);
       toast.error(
         isEn ? "Couldn't send your request, please try again" : "تعذّر إرسال الطلب، حاول مرة أخرى",
@@ -394,8 +396,13 @@ export function ServiceRequestForm({
         source: leadSource,
       },
     }).catch(() => {});
+    // The previous token has been retired. Do not let a late blur/pagehide
+    // save its fields under the new token before React renders the cleared form.
+    latest.current = { ...latest.current, form: empty, sent: true };
     setSent(true);
     setForm(empty);
+    draftCoordinator.current.resumeAutosave();
+    setSending(false);
     toast.success(
       isEn
         ? "Your request was received, we'll be in touch soon"
