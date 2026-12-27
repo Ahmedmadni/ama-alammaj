@@ -42,3 +42,36 @@ jobs:
 
       - name: Build
         run: bun run build
+
+  request-resubmission:
+    name: Service request resubmission (isolated Chromium)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.2.14
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: bun install --frozen-lockfile
+      - run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - name: Run real form against synthetic HTTP responses only
+        shell: bash
+        run: |
+          rm -f .env
+          env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 \
+            VITE_SUPABASE_URL=http://127.0.0.1:4173/test-supabase \
+            VITE_SUPABASE_PUBLISHABLE_KEY=synthetic-public-key \
+            SUPABASE_URL=http://127.0.0.1:4173/test-supabase \
+            bun run dev --host 127.0.0.1 --port 4173 > /tmp/ama-request-dev.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 90); do
+            if curl -fsS --max-time 2 -o /dev/null http://127.0.0.1:4173/request; then break; fi
+            sleep 1
+          done
+          python scripts/request-resubmission-smoke.py || { cat /tmp/ama-request-dev.log; exit 1; }
